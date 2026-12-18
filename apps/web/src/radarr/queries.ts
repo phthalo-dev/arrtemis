@@ -1,0 +1,142 @@
+import type { RadarrComponents } from '@arrtemis/arr-client';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { arrClient } from '../api/clients.js';
+import { basePath } from '../api/basePath.js';
+import { useServices } from '../api/services.js';
+import { queryKey } from '../live/queryKeys.js';
+
+type S = RadarrComponents['schemas'];
+export type Movie = S['MovieResource'];
+
+/** True once the services query reports Radarr as `ok`; hooks never call a gated service. */
+function useRadarrEnabled(): boolean {
+  const { data } = useServices();
+  return data?.find((s) => s.name === 'radarr')?.state === 'ok';
+}
+
+function unwrap<T>(r: { data?: T; error?: unknown; response: Response }): T {
+  if (r.error !== undefined || r.data === undefined) {
+    throw new Error(`Radarr request failed: ${r.response.status}`);
+  }
+  return r.data;
+}
+
+/** The proxied (same-origin) URL of a movie's poster or fanart; never the external `remoteUrl`. */
+export function radarrImageUrl(movie: Movie, type: 'poster' | 'fanart'): string | undefined {
+  const url = movie.images?.find((i) => i.coverType === type)?.url;
+  if (!url) return undefined;
+  return `${basePath()}/api/radarr${url.startsWith('/') ? url : `/${url}`}`;
+}
+
+export function useMovies() {
+  const enabled = useRadarrEnabled();
+  return useQuery({
+    queryKey: queryKey('radarr', 'movie'),
+    enabled,
+    queryFn: async () => unwrap(await arrClient('radarr').GET('/api/v3/movie', {})),
+  });
+}
+
+export function useMovie(id: number) {
+  const enabled = useRadarrEnabled();
+  return useQuery({
+    queryKey: queryKey('radarr', 'movie', id),
+    enabled,
+    queryFn: async () =>
+      unwrap(await arrClient('radarr').GET('/api/v3/movie/{id}', { params: { path: { id } } })),
+  });
+}
+
+export function useMovieFiles(id: number) {
+  const enabled = useRadarrEnabled();
+  return useQuery({
+    queryKey: queryKey('radarr', 'moviefile', id),
+    enabled,
+    queryFn: async () =>
+      unwrap(
+        await arrClient('radarr').GET('/api/v3/moviefile', {
+          params: { query: { movieId: [id] } },
+        }),
+      ),
+  });
+}
+
+export function useMovieHistory(id: number) {
+  const enabled = useRadarrEnabled();
+  return useQuery({
+    queryKey: queryKey('radarr', 'history', 'movie', id),
+    enabled,
+    queryFn: async () =>
+      unwrap(
+        await arrClient('radarr').GET('/api/v3/history/movie', {
+          params: { query: { movieId: id } },
+        }),
+      ),
+  });
+}
+
+export function useQualityProfiles() {
+  const enabled = useRadarrEnabled();
+  return useQuery({
+    queryKey: queryKey('radarr', 'qualityprofile'),
+    enabled,
+    queryFn: async () => unwrap(await arrClient('radarr').GET('/api/v3/qualityprofile', {})),
+  });
+}
+
+export function useTags() {
+  const enabled = useRadarrEnabled();
+  return useQuery({
+    queryKey: queryKey('radarr', 'tag'),
+    enabled,
+    queryFn: async () => unwrap(await arrClient('radarr').GET('/api/v3/tag', {})),
+  });
+}
+
+export function useRootFolders() {
+  const enabled = useRadarrEnabled();
+  return useQuery({
+    queryKey: queryKey('radarr', 'rootfolder'),
+    enabled,
+    queryFn: async () => unwrap(await arrClient('radarr').GET('/api/v3/rootfolder', {})),
+  });
+}
+
+/**
+ * PUT the full movie (never a partial). The detail and list caches update immediately, roll
+ * back if the request fails, and are refetched once it settles.
+ */
+export function useUpdateMovie() {
+  const qc = useQueryClient();
+  const listKey = queryKey('radarr', 'movie');
+  return useMutation({
+    mutationFn: async (movie: Movie) =>
+      unwrap(
+        await arrClient('radarr').PUT('/api/v3/movie/{id}', {
+          params: { path: { id: String(movie.id) } },
+          body: movie,
+        }),
+      ),
+    onMutate: async (movie) => {
+      const detailKey = queryKey('radarr', 'movie', movie.id);
+      await Promise.all([
+        qc.cancelQueries({ queryKey: detailKey }),
+        qc.cancelQueries({ queryKey: listKey, exact: true }),
+      ]);
+      const prevDetail = qc.getQueryData<Movie>(detailKey);
+      const prevList = qc.getQueryData<Movie[]>(listKey);
+      qc.setQueryData<Movie>(detailKey, movie);
+      qc.setQueryData<Movie[]>(listKey, (old) => old?.map((m) => (m.id === movie.id ? movie : m)));
+      return { detailKey, prevDetail, prevList };
+    },
+    onError: (_e, _movie, ctx) => {
+      if (!ctx) return;
+      qc.setQueryData(ctx.detailKey, ctx.prevDetail);
+      qc.setQueryData(listKey, ctx.prevList);
+    },
+    onSettled: (_d, _e, movie) => {
+      void qc.invalidateQueries({ queryKey: queryKey('radarr', 'movie', movie.id) });
+      void qc.invalidateQueries({ queryKey: listKey, exact: true });
+    },
+  });
+}
