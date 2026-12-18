@@ -90,6 +90,8 @@ export class QbitSession {
 
 export interface QbitProxyOptions {
   timeoutMs?: number;
+  /** Shared session provider; defaults to a lazily created private session. */
+  getSession?: () => QbitSession | undefined;
 }
 
 export function qbitRoutes(opts: QbitProxyOptions = {}): Hono<AppEnv> {
@@ -105,8 +107,9 @@ export function qbitRoutes(opts: QbitProxyOptions = {}): Hono<AppEnv> {
     const parsed = parseProxyPath(c.req.url, `${config.basePath}/api/qbittorrent/`);
     if ('error' in parsed) return c.json({ error: parsed.error }, parsed.status);
 
-    session ??= new QbitSession(service, c.get('upstreamFetch'), timeoutMs);
-    const qbit = session;
+    const qbit =
+      opts.getSession?.() ??
+      (session ??= new QbitSession(service, c.get('upstreamFetch'), timeoutMs));
 
     const headers = forwardableHeaders(c.req.raw.headers);
     const hasBody = !['GET', 'HEAD'].includes(c.req.method);
