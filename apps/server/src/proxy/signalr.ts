@@ -84,7 +84,9 @@ export function signalrHttpRoutes(opts: { timeoutMs?: number } = {}): Hono<AppEn
 const STATUS_TEXT: Record<number, string> = {
   401: 'Unauthorized',
   403: 'Forbidden',
+  400: 'Bad Request',
   404: 'Not Found',
+  405: 'Method Not Allowed',
   502: 'Bad Gateway',
 };
 
@@ -151,6 +153,14 @@ export function attachSignalrProxy(server: Server, config: Config): void {
     const service = isService(name) ? (config.services[name] as ArrService | undefined) : undefined;
     if (!service || last !== 'messages' || extra.length > 0) return reject(socket, 404);
 
+    // Same checks ws runs in handleUpgrade, done before dialling the upstream.
+    if (req.method !== 'GET') return reject(socket, 405);
+    if (req.headers.upgrade?.toLowerCase() !== 'websocket') return reject(socket, 400);
+    const key = req.headers['sec-websocket-key'];
+    if (typeof key !== 'string' || !/^[+/0-9A-Za-z]{22}==$/.test(key)) return reject(socket, 400);
+    const version = req.headers['sec-websocket-version'];
+    if (version !== '13' && version !== '8') return reject(socket, 400);
+
     const upstream = new WebSocket(toWsUrl(service, filteredPairs(url.search)), {
       handshakeTimeout: 10_000,
       followRedirects: false,
@@ -182,8 +192,12 @@ export function attachSignalrProxy(server: Server, config: Config): void {
       socket.off('close', abandon);
       upstream.removeAllListeners('error');
       upstream.removeAllListeners('unexpected-response');
+      // Never let an upstream error escape, even before the client is wired.
+      upstream.on('error', () => upstream.terminate());
 
+      let wired = false;
       wss.handleUpgrade(req, socket, head, (client) => {
+        wired = true;
         const onClientMessage = relay(upstream);
         const onUpstreamMessage = relay(client);
         client.on('message', onClientMessage);
@@ -201,8 +215,11 @@ export function attachSignalrProxy(server: Server, config: Config): void {
           closeWith(client, code, reason);
         });
         client.on('error', () => client.terminate());
-        upstream.on('error', () => upstream.terminate());
       });
+      if (!wired) {
+        upstream.terminate();
+        socket.destroy();
+      }
     });
   };
 

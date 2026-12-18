@@ -91,7 +91,12 @@ async function loginCookie(config: Config): Promise<string> {
 }
 
 /** Sends a raw upgrade request and returns the response status line. */
-function rawUpgrade(port: number, path: string, headers: Record<string, string> = {}) {
+function rawUpgrade(
+  port: number,
+  path: string,
+  headers: Record<string, string | undefined> = {},
+  method = 'GET',
+) {
   return new Promise<{ status: number; closed: boolean }>((resolve, reject) => {
     const sock = connect(port, '127.0.0.1');
     let buf = '';
@@ -105,7 +110,8 @@ function rawUpgrade(port: number, path: string, headers: Record<string, string> 
         ...headers,
       };
       sock.write(
-        `GET ${path} HTTP/1.1\r\n${Object.entries(h)
+        `${method} ${path} HTTP/1.1\r\n${Object.entries(h)
+          .filter(([, v]) => v !== undefined)
           .map(([k, v]) => `${k}: ${v}`)
           .join('\r\n')}\r\n\r\n`,
       );
@@ -307,4 +313,43 @@ test('negotiate POST is proxied with X-Api-Key (session required in password mod
   expect(req.method).toBe('POST');
   expect(req.headers.get('x-api-key')).toBe(KEY);
   expect(req.headers.get('cookie')).toBeNull();
+});
+
+test('malformed handshake is rejected before the upstream is dialled', async () => {
+  const up = await startUpstreamWs();
+  const config = noneCfg({
+    radarr: { name: 'radarr', url: `http://127.0.0.1:${up.port}`, apiKey: KEY },
+  });
+  const port = await startProxy(config);
+  let dialled = false;
+  upstreamWss!.on('connection', () => (dialled = true));
+  expect(
+    await rawUpgrade(port, '/signalr/radarr/messages?id=1', { 'Sec-WebSocket-Key': undefined }),
+  ).toEqual({ status: 400, closed: true });
+  expect(
+    await rawUpgrade(port, '/signalr/radarr/messages?id=1', { 'Sec-WebSocket-Version': '7' }),
+  ).toEqual({ status: 400, closed: true });
+  expect(await rawUpgrade(port, '/signalr/radarr/messages?id=1', {}, 'POST')).toEqual({
+    status: 405,
+    closed: true,
+  });
+  await new Promise((r) => setTimeout(r, 50));
+  expect(dialled).toBe(false);
+});
+
+test('upstream is terminated when the client hand-off fails after it opened', async () => {
+  const up = await startUpstreamWs();
+  const config = noneCfg({
+    radarr: { name: 'radarr', url: `http://127.0.0.1:${up.port}`, apiKey: KEY },
+  });
+  const port = await startProxy(config);
+  // Bad Sec-WebSocket-Protocol passes our pre-checks but ws rejects it (400).
+  const upClosed = new Promise<void>((r) =>
+    upstreamWss!.once('connection', (ws) => ws.once('close', () => r())),
+  );
+  const res = await rawUpgrade(port, '/signalr/radarr/messages?id=1', {
+    'Sec-WebSocket-Protocol': 'bad protocol,,',
+  });
+  expect(res.status).toBe(400);
+  await upClosed;
 });
