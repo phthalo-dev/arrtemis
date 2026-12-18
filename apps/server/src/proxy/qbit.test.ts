@@ -344,3 +344,14 @@ test('stale session: concurrent requests that both get 403 trigger a single re-l
   expect(rs.map((r) => r.status)).toEqual([200, 200, 200]);
   expect(logins()).toHaveLength(2);
 });
+
+test('BASE_PATH=/arrtemis: qBittorrent proxied under the prefix; the bare path is 404', async () => {
+  ups = await startFakeUpstream((req) => (isLogin(req) ? loginOk() : new Response('v5.3.1')));
+  const app = createApp({ ...cfg(), basePath: '/arrtemis' });
+  const r = await app.request('/arrtemis/api/qbittorrent/api/v2/app/version');
+  expect(r.status).toBe(200);
+  expect(await r.text()).toBe('v5.3.1');
+  expect(new URL(ups.requests[1]!.url).pathname).toBe('/api/v2/app/version');
+  expect((await app.request('/api/qbittorrent/api/v2/app/version')).status).toBe(404);
+  expect(ups.requests).toHaveLength(2);
+});

@@ -363,3 +363,33 @@ test('negotiate: upstream 401 → 502 upstream_unauthorized, never a 401', async
   expect(r.status).toBe(502);
   expect(await r.json()).toEqual({ error: 'upstream_unauthorized', service: 'sonarr' });
 });
+
+test('BASE_PATH=/arrtemis: negotiate proxied under the prefix; the bare path is 404', async () => {
+  httpUps = await startFakeUpstream(() => Response.json({ connectionId: 'c1' }));
+  const config = noneCfg(
+    { radarr: { name: 'radarr', url: httpUps.url, apiKey: KEY } },
+    '/arrtemis',
+  );
+  const app = createApp(config);
+  const r = await app.request('/arrtemis/signalr/radarr/messages/negotiate?negotiateVersion=1', {
+    method: 'POST',
+  });
+  expect(r.status).toBe(200);
+  expect(await r.json()).toEqual({ connectionId: 'c1' });
+  expect(new URL(httpUps.requests[0]!.url).pathname).toBe('/signalr/messages/negotiate');
+  const bare = await app.request('/signalr/radarr/messages/negotiate', { method: 'POST' });
+  expect(bare.status).toBe(404);
+  expect(httpUps.requests).toHaveLength(1);
+});
+
+test('BASE_PATH=/arrtemis: websocket upgrade under the prefix connects', async () => {
+  const up = await startUpstreamWs();
+  const config = noneCfg(
+    { radarr: { name: 'radarr', url: `http://127.0.0.1:${up.port}`, apiKey: KEY } },
+    '/arrtemis',
+  );
+  const port = await startProxy(config);
+  const ws = await open(`ws://127.0.0.1:${port}/arrtemis/signalr/radarr/messages?id=1`);
+  expect(ws.readyState).toBe(WebSocket.OPEN);
+  expect(new URL(up.seen.url!, 'http://x').pathname).toBe('/signalr/messages');
+});

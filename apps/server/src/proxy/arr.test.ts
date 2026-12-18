@@ -385,3 +385,15 @@ test('request bodies over 100 MB → 413 payload_too_large (content-length and c
   expect(r2.status).toBe(413);
   expect(ups.requests).toHaveLength(0);
 });
+
+test('BASE_PATH=/arrtemis: REST proxied under the prefix; the bare path is 404', async () => {
+  ups = await startFakeUpstream(() => Response.json({ ok: 1 }));
+  const app = createApp(cfg({ basePath: '/arrtemis' }));
+  const r = await app.request('/arrtemis/api/radarr/api/v3/movie?x=1');
+  expect(r.status).toBe(200);
+  expect(await r.json()).toEqual({ ok: 1 });
+  const u = new URL(ups.requests[0]!.url);
+  expect(u.pathname + u.search).toBe('/api/v3/movie?x=1');
+  expect((await app.request('/api/radarr/api/v3/movie')).status).toBe(404);
+  expect(ups.requests).toHaveLength(1);
+});
