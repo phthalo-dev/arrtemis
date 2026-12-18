@@ -56,7 +56,8 @@ export class QbitSession {
       signal: AbortSignal.timeout(this.loginTimeoutMs),
     });
     const body = (await res.text()).trim();
-    if (res.status !== 200 || body !== 'Ok.') throw new QbitAuthError();
+    // qBittorrent <=5.0 answers 200 "Ok."; 5.x answers 204 with an empty body.
+    if (res.status < 200 || res.status > 299 || body === 'Fails.') throw new QbitAuthError();
     for (const sc of res.headers.getSetCookie()) {
       const pair = sc.split(';')[0] ?? '';
       const eq = pair.indexOf('=');

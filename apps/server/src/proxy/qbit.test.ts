@@ -195,3 +195,49 @@ test('unreachable upstream → 502 upstream_unreachable', async () => {
   expect(await r.json()).toEqual({ error: 'upstream_unreachable' });
   ups = undefined;
 });
+
+test('login: 204 empty body with SID cookie succeeds (qBittorrent 5.3)', async () => {
+  ups = await startFakeUpstream((req) =>
+    isLogin(req)
+      ? new Response(null, { status: 204, headers: { 'set-cookie': 'SID=n1; path=/' } })
+      : Response.json({ ok: true }),
+  );
+  const r = await createApp(cfg()).request('/api/qbittorrent/api/v2/app/version');
+  expect(r.status).toBe(200);
+  expect(ups.requests[1]!.headers.get('cookie')).toBe('SID=n1');
+});
+
+test('login: 401 Unauthorized → 502 upstream_auth_failed', async () => {
+  ups = await startFakeUpstream(() => new Response('Unauthorized', { status: 401 }));
+  const r = await createApp(cfg()).request('/api/qbittorrent/api/v2/app/version');
+  expect(r.status).toBe(502);
+  expect(await r.json()).toEqual({ error: 'upstream_auth_failed' });
+});
+
+test('login: 204 without a SID cookie → upstream_auth_failed', async () => {
+  ups = await startFakeUpstream(() => new Response(null, { status: 204 }));
+  const r = await createApp(cfg()).request('/api/qbittorrent/api/v2/app/version');
+  expect(r.status).toBe(502);
+  expect(await r.json()).toEqual({ error: 'upstream_auth_failed' });
+});
+
+const live = process.env.QBIT_LIVE_URL;
+test.skipIf(!live)('live qBittorrent: proxied app/version works', async () => {
+  const config: Config = {
+    port: 3000,
+    basePath: '',
+    trustProxy: false,
+    auth: { mode: 'none' } as Config['auth'],
+    services: {
+      qbittorrent: {
+        name: 'qbittorrent',
+        url: live!,
+        username: process.env.QBIT_LIVE_USER ?? 'admin',
+        password: process.env.QBIT_LIVE_PASS ?? '',
+      },
+    },
+  };
+  const r = await createApp(config).request('/api/qbittorrent/api/v2/app/version');
+  console.log('live version', r.status, await r.clone().text());
+  expect(r.status).toBe(200);
+});
