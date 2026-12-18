@@ -4,6 +4,7 @@ import { authRoutes, sessionHandler } from './auth/routes.js';
 import { requireSession } from './auth/session.js';
 import { arrRoutes } from './proxy/arr.js';
 import { QbitSession, qbitRoutes } from './proxy/qbit.js';
+import { staticRoutes } from './static.js';
 import { servicesRoutes } from './services.js';
 import { signalrHttpRoutes } from './proxy/signalr.js';
 import type { Config, QbitService } from './config.js';
@@ -69,5 +70,7 @@ export function createApp(config: Config, deps: AppDeps = {}): Hono<AppEnv> {
 
   app.route(base || '/', api);
   app.route(base || '/', signalr);
+  const web = config.webDist ? staticRoutes(config.webDist, base) : undefined;
+  if (web) app.route(base || '/', web);
   return app;
 }

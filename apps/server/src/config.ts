@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { hash } from '@node-rs/argon2';
 
 export type ServiceName = 'radarr' | 'sonarr' | 'prowlarr' | 'qbittorrent';
@@ -16,6 +17,8 @@ export type ServiceConfig = ArrService | QbitService;
 export interface Config {
   port: number;
   basePath: string;
+  /** Directory holding the built SPA (`WEB_DIST`). Unset: no static serving. */
+  webDist?: string;
   /** Trust the reverse proxy's X-Forwarded-For (rightmost entry) for client IPs. */
   trustProxy: boolean;
   auth:
@@ -127,6 +130,7 @@ export async function loadConfig(env: Env): Promise<Config> {
   return {
     port: parsePort(env.PORT),
     basePath: parseBasePath(env.BASE_PATH),
+    webDist: nonEmpty(env.WEB_DIST) ?? fileURLToPath(new URL('../../web/dist', import.meta.url)),
     trustProxy: parseTrustProxy(env.TRUST_PROXY),
     auth: await parseAuth(env),
     services: parseServices(env),
