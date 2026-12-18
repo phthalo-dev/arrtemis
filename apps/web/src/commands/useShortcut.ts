@@ -33,6 +33,8 @@ const NAMED_KEYS: Record<string, string> = {
   arrowdown: '↓',
   arrowleft: '←',
   arrowright: '→',
+  backspace: '⌫',
+  delete: 'Del',
 };
 
 /** Key caps for a combo: `'g m'` → `['G', 'M']`, `'mod+k'` → `['⌘', 'K']` (or `['Ctrl', 'K']`). */

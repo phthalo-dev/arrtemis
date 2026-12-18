@@ -125,4 +125,11 @@ describe('mergeMaindata', () => {
     expect(out.server_state.connection_status).toBe('connected');
     expect(out.torrents).toEqual({});
   });
+
+  it('keeps the identity of torrents a delta did not touch', () => {
+    const prev: Maindata = { ...base(), torrents: { A: torrent('A'), B: torrent('B') } };
+    const out = mergeMaindata(prev, { rid: 2, torrents: { A: { progress: 0.5 } } });
+    expect(out.torrents.B).toBe(prev.torrents.B);
+    expect(out.torrents.A).not.toBe(prev.torrents.A);
+  });
 });

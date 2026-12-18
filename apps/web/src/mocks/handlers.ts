@@ -1,7 +1,7 @@
 import { delay, http, HttpResponse } from 'msw';
 import type { Provider } from '../settings/provider/model.js';
 import { listProviders, saveProvider, schemaFor } from './providers.js';
-import { maindata, torrentList } from './qbit.js';
+import { qbitHandlers } from './qbit.js';
 import { radarrHandlers } from './radarr/handlers.js';
 import { getScenario, session, setScenario } from './store.js';
 import { servicesFor } from './services.js';
@@ -58,12 +58,7 @@ export const handlers = [
   http.get('/api/services', () => HttpResponse.json(servicesFor(getScenario()))),
 
   // qBittorrent through the proxy.
-  http.get('/api/qbittorrent/api/v2/app/version', () => HttpResponse.text('v5.0.4')),
-  http.get('/api/qbittorrent/api/v2/sync/maindata', ({ request }) => {
-    const rid = Number(new URL(request.url).searchParams.get('rid') ?? 0);
-    return HttpResponse.json(maindata(Number.isFinite(rid) ? rid : 0));
-  }),
-  http.get('/api/qbittorrent/api/v2/torrents/info', () => HttpResponse.json(torrentList())),
+  ...qbitHandlers,
 
   // Radarr library (before the generic provider routes, which would swallow `movie`, `tag`, ...).
   ...radarrHandlers,

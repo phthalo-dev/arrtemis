@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, vi } from 'vitest';
+import { resetQbit } from '../mocks/qbit.js';
 import { resetRadarr } from '../mocks/radarr/handlers.js';
 import { server } from './server.js';
 
@@ -122,6 +123,7 @@ afterEach(() => {
   cleanup();
   server.resetHandlers();
   resetRadarr();
+  resetQbit();
   localStorage.clear();
   document.querySelectorAll('base').forEach((b) => b.remove());
   window.history.replaceState(null, '', '/');

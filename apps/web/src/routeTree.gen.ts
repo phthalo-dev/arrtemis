@@ -14,6 +14,7 @@ import { Route as ServiceRouteRouteImport } from './routes/$service/route'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ServiceIndexRouteImport } from './routes/$service/index'
 import { Route as ServiceSectionRouteImport } from './routes/$service/$section'
+import { Route as ServiceTorrentsRouteImport } from './routes/$service/torrents'
 import { Route as DevProviderFormRouteImport } from './routes/dev/provider-form'
 import { Route as ServiceMoviesIndexRouteImport } from './routes/$service/movies.index'
 import { Route as ServiceMoviesMovieIdRouteImport } from './routes/$service/movies.$movieId'
@@ -44,6 +45,11 @@ const ServiceIndexRoute = ServiceIndexRouteImport.update({
 const ServiceSectionRoute = ServiceSectionRouteImport.update({
   id: '/$section',
   path: '/$section',
+  getParentRoute: () => ServiceRouteRoute,
+} as any)
+const ServiceTorrentsRoute = ServiceTorrentsRouteImport.update({
+  id: '/torrents',
+  path: '/torrents',
   getParentRoute: () => ServiceRouteRoute,
 } as any)
 const DevProviderFormRoute = DevProviderFormRouteImport.update({
@@ -84,6 +90,7 @@ export interface FileRoutesByFullPath {
   '/$service': typeof ServiceRouteRouteWithChildren
   '/login': typeof LoginRoute
   '/$service/$section': typeof ServiceSectionRoute
+  '/$service/torrents': typeof ServiceTorrentsRoute
   '/dev/provider-form': typeof DevProviderFormRoute
   '/$service/': typeof ServiceIndexRoute
   '/$service/movies/$movieId': typeof ServiceMoviesMovieIdRoute
@@ -96,6 +103,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/$service/$section': typeof ServiceSectionRoute
+  '/$service/torrents': typeof ServiceTorrentsRoute
   '/dev/provider-form': typeof DevProviderFormRoute
   '/$service': typeof ServiceIndexRoute
   '/$service/movies/$movieId': typeof ServiceMoviesMovieIdRoute
@@ -110,6 +118,7 @@ export interface FileRoutesById {
   '/$service': typeof ServiceRouteRouteWithChildren
   '/login': typeof LoginRoute
   '/$service/$section': typeof ServiceSectionRoute
+  '/$service/torrents': typeof ServiceTorrentsRoute
   '/dev/provider-form': typeof DevProviderFormRoute
   '/$service/': typeof ServiceIndexRoute
   '/$service/movies/$movieId': typeof ServiceMoviesMovieIdRoute
@@ -125,6 +134,7 @@ export interface FileRouteTypes {
     | '/$service'
     | '/login'
     | '/$service/$section'
+    | '/$service/torrents'
     | '/dev/provider-form'
     | '/$service/'
     | '/$service/movies/$movieId'
@@ -137,6 +147,7 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/$service/$section'
+    | '/$service/torrents'
     | '/dev/provider-form'
     | '/$service'
     | '/$service/movies/$movieId'
@@ -150,6 +161,7 @@ export interface FileRouteTypes {
     | '/$service'
     | '/login'
     | '/$service/$section'
+    | '/$service/torrents'
     | '/dev/provider-form'
     | '/$service/'
     | '/$service/movies/$movieId'
@@ -203,6 +215,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServiceSectionRouteImport
       parentRoute: typeof ServiceRouteRoute
     }
+    '/$service/torrents': {
+      id: '/$service/torrents'
+      path: '/torrents'
+      fullPath: '/$service/torrents'
+      preLoaderRoute: typeof ServiceTorrentsRouteImport
+      parentRoute: typeof ServiceRouteRoute
+    }
     '/dev/provider-form': {
       id: '/dev/provider-form'
       path: '/dev/provider-form'
@@ -250,6 +269,7 @@ declare module '@tanstack/react-router' {
 
 interface ServiceRouteRouteChildren {
   ServiceSectionRoute: typeof ServiceSectionRoute
+  ServiceTorrentsRoute: typeof ServiceTorrentsRoute
   ServiceIndexRoute: typeof ServiceIndexRoute
   ServiceMoviesMovieIdRoute: typeof ServiceMoviesMovieIdRoute
   ServiceSettingsMediaManagementRoute: typeof ServiceSettingsMediaManagementRoute
@@ -260,6 +280,7 @@ interface ServiceRouteRouteChildren {
 
 const ServiceRouteRouteChildren: ServiceRouteRouteChildren = {
   ServiceSectionRoute: ServiceSectionRoute,
+  ServiceTorrentsRoute: ServiceTorrentsRoute,
   ServiceIndexRoute: ServiceIndexRoute,
   ServiceMoviesMovieIdRoute: ServiceMoviesMovieIdRoute,
   ServiceSettingsMediaManagementRoute: ServiceSettingsMediaManagementRoute,

@@ -20,6 +20,12 @@ export interface QbitClient {
   version(): Promise<string>;
   maindata(rid: number): Promise<MaindataDelta>;
   torrents(filter?: Record<string, string>): Promise<Torrent[]>;
+  /** Stops (pauses) torrents. 5.x `torrents/stop`, falling back to 4.x `torrents/pause` on 404. */
+  stop(hashes: string[]): Promise<void>;
+  /** Starts (resumes) torrents. 5.x `torrents/start`, falling back to 4.x `torrents/resume` on 404. */
+  start(hashes: string[]): Promise<void>;
+  /** Removes torrents; `deleteFiles` also deletes their downloaded data from disk. */
+  delete(hashes: string[], deleteFiles: boolean): Promise<void>;
 }
 
 /** Talks to the arrtemis server proxy, which holds the qBittorrent session. */
@@ -34,6 +40,29 @@ export function createQbitClient(opts: QbitClientOptions): QbitClient {
     return res;
   }
 
+  async function post(path: string, form: Record<string, string>): Promise<Response> {
+    const res = await doFetch(`${root}/${path}`, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams(form).toString(),
+    });
+    if (!res.ok) throw new QbitHttpError(res.status, await res.text());
+    return res;
+  }
+
+  /** qBittorrent 5.0 renamed pause/resume to stop/start; 4.x answers the new names with 404. */
+  async function postRenamed(path: string, legacy: string, form: Record<string, string>) {
+    try {
+      await post(path, form);
+    } catch (e) {
+      if (!(e instanceof QbitHttpError) || e.status !== 404) throw e;
+      await post(legacy, form);
+    }
+  }
+
+  const hashList = (hashes: string[]) => hashes.join('|');
+
   return {
     async version() {
       return (await (await get('app/version')).text()).trim().replace(/^v/, '');
@@ -43,6 +72,15 @@ export function createQbitClient(opts: QbitClientOptions): QbitClient {
     },
     async torrents(filter) {
       return (await get('torrents/info', filter)).json() as Promise<Torrent[]>;
+    },
+    async stop(hashes) {
+      await postRenamed('torrents/stop', 'torrents/pause', { hashes: hashList(hashes) });
+    },
+    async start(hashes) {
+      await postRenamed('torrents/start', 'torrents/resume', { hashes: hashList(hashes) });
+    },
+    async delete(hashes, deleteFiles) {
+      await post('torrents/delete', { hashes: hashList(hashes), deleteFiles: String(deleteFiles) });
     },
   };
 }

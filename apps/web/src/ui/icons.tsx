@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 /**
- * A few glyphs Var UI's icon registry lacks (filter, plus, list, grid, view options, edit, delete), drawn on
+ * A few glyphs Var UI's icon registry lacks (filter, plus, list, grid, view options, edit, delete, play, pause), drawn on
  * the same 16px grid with a 1.5 stroke in `currentColor`. Pass them as an `icon` node.
  */
 function Glyph({ children }: { children: ReactNode }) {
@@ -73,5 +73,17 @@ export const PencilIcon = () => (
 export const TrashIcon = () => (
   <Glyph>
     <path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5" />
+  </Glyph>
+);
+
+export const PlayIcon = () => (
+  <Glyph>
+    <path d="M5 3.5v9l7-4.5-7-4.5z" />
+  </Glyph>
+);
+
+export const PauseIcon = () => (
+  <Glyph>
+    <path d="M5.5 3.5v9M10.5 3.5v9" />
   </Glyph>
 );
