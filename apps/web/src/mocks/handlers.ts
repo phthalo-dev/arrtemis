@@ -1,7 +1,8 @@
 import { delay, http, HttpResponse } from 'msw';
 import type { Provider } from '../settings/provider/model.js';
 import { listProviders, saveProvider, schemaFor } from './providers.js';
-import { maindata } from './qbit.js';
+import { maindata, torrentList } from './qbit.js';
+import { radarrHandlers } from './radarr/handlers.js';
 import { getScenario, session, setScenario } from './store.js';
 import { servicesFor } from './services.js';
 
@@ -62,7 +63,10 @@ export const handlers = [
     const rid = Number(new URL(request.url).searchParams.get('rid') ?? 0);
     return HttpResponse.json(maindata(Number.isFinite(rid) ? rid : 0));
   }),
-  http.get('/api/qbittorrent/api/v2/torrents/info', () => HttpResponse.json([])),
+  http.get('/api/qbittorrent/api/v2/torrents/info', () => HttpResponse.json(torrentList())),
+
+  // Radarr library (before the generic provider routes, which would swallow `movie`, `tag`, ...).
+  ...radarrHandlers,
 
   // *arr provider endpoints used by the dev harness (`v3` for Radarr/Sonarr, `v1` for Prowlarr).
   http.get('/api/:service/api/:version/:kind/schema', ({ params }) =>

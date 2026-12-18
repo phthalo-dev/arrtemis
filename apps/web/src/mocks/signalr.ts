@@ -7,6 +7,18 @@ const EVENT_MS = 20_000;
 // The SPA negotiates over HTTP, then upgrades to a WebSocket at `.../messages?id=<token>`.
 const hub = ws.link('*/signalr/:service/messages');
 
+interface Conn {
+  service: string;
+  send: (frame: string) => void;
+}
+const open = new Set<Conn>();
+
+/** Push a `receiveMessage` invocation to every open connection for `service`. */
+export function pushEvent(service: string, message: { name: string; body: unknown }): void {
+  const frame = JSON.stringify({ type: 1, target: 'receiveMessage', arguments: [message] }) + RS;
+  for (const c of open) if (c.service === service) c.send(frame);
+}
+
 export const signalrHandlers = [
   http.post('/signalr/:service/messages/negotiate', async () => {
     await delay(50);
@@ -18,8 +30,10 @@ export const signalrHandlers = [
     });
   }),
 
-  hub.addEventListener('connection', ({ client }) => {
+  hub.addEventListener('connection', ({ client, params }) => {
     const timers: ReturnType<typeof setInterval>[] = [];
+    const conn: Conn = { service: String(params.service), send: (f) => client.send(f) };
+    open.add(conn);
     let ready = false;
 
     client.addEventListener('message', (event) => {
@@ -50,6 +64,9 @@ export const signalrHandlers = [
         // type 6 (client ping) needs no reply.
       }
     });
-    client.addEventListener('close', () => timers.forEach(clearInterval));
+    client.addEventListener('close', () => {
+      open.delete(conn);
+      timers.forEach(clearInterval);
+    });
   }),
 ];
