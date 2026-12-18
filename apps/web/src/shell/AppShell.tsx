@@ -44,7 +44,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 const ARR_SERVICES = ['radarr', 'sonarr', 'prowlarr'] as const;
 
 /** One SignalR connection per *arr service that is `ok`; gated services are never contacted. */
-function LiveUpdates() {
+export function LiveUpdates() {
   const { data: services } = useServices();
   return (
     <>

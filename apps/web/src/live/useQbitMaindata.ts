@@ -29,9 +29,13 @@ export function useQbitMaindata(): UseQueryResult<Maindata> {
     queryFn: async () => {
       const prev = queryClient.getQueryData<Maindata>(KEY);
       const rid = fullRefresh.current ? 0 : (prev?.rid ?? 0);
-      fullRefresh.current = false;
       const client = createQbitClient({ baseUrl: window.location.origin + basePath() });
-      return mergeMaindata(prev, await client.maindata(rid));
+      const delta = await client.maindata(rid);
+      // Cleared only on success, so a failed rid-0 request is retried as rid 0. An in-flight
+      // old-rid delta racing a visibility reset is benign: React Query dedupes the fetches and
+      // the next tick does the full_update.
+      if (rid === 0) fullRefresh.current = false;
+      return mergeMaindata(prev, delta);
     },
   });
 

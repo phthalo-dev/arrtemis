@@ -32,9 +32,33 @@ export function connectArrHub(
 
   connection.on('receiveMessage', onMessage);
   if (onReconnected) connection.onreconnected(() => onReconnected());
-  // A failed initial start is not retried by withAutomaticReconnect; the services poll and the
-  // next mount (or page load) will reconnect. Live updates are best-effort.
-  connection.start().catch(() => {});
 
-  return { stop: () => connection.stop() };
+  // `withAutomaticReconnect` only covers drops after a successful start, so retry the initial
+  // start ourselves with capped exponential backoff (1 s, 2 s, 4 s ... 30 s).
+  let stopped = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let failures = 0;
+  const attempt = () => {
+    if (stopped) return;
+    connection.start().then(
+      () => {
+        // Events were missed while we were offline.
+        if (failures > 0 && !stopped) onReconnected?.();
+      },
+      () => {
+        if (stopped) return;
+        timer = setTimeout(attempt, Math.min(1000 * 2 ** failures, 30_000));
+        failures += 1;
+      },
+    );
+  };
+  attempt();
+
+  return {
+    stop: () => {
+      stopped = true;
+      clearTimeout(timer);
+      return connection.stop();
+    },
+  };
 }
