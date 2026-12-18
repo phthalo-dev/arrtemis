@@ -1,7 +1,7 @@
-import { createQbitClient, mergeMaindata, type Maindata } from '@arrtemis/qbit-client';
+import { mergeMaindata, type Maindata } from '@arrtemis/qbit-client';
 import { useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import { basePath } from '../api/basePath.js';
+import { qbitClient } from '../api/clients.js';
 import { useServices } from '../api/services.js';
 
 export const QBIT_POLL_MS = 1500;
@@ -29,8 +29,7 @@ export function useQbitMaindata(): UseQueryResult<Maindata> {
     queryFn: async () => {
       const prev = queryClient.getQueryData<Maindata>(KEY);
       const rid = fullRefresh.current ? 0 : (prev?.rid ?? 0);
-      const client = createQbitClient({ baseUrl: window.location.origin + basePath() });
-      const delta = await client.maindata(rid);
+      const delta = await qbitClient().maindata(rid);
       // Cleared only on success, so a failed rid-0 request is retried as rid 0. An in-flight
       // old-rid delta racing a visibility reset is benign: React Query dedupes the fetches and
       // the next tick does the full_update.

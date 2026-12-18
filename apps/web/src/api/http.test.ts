@@ -2,7 +2,7 @@ import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { server } from '../test/server.js';
 import { basePath } from './basePath.js';
-import { apiFetch, setNavigator } from './http.js';
+import { apiFetch, setNavigator, setUpstreamUnauthorizedHandler } from './http.js';
 
 const unauthenticated = () => HttpResponse.json({ error: 'unauthenticated' }, { status: 401 });
 
@@ -13,7 +13,47 @@ function setBase(href: string) {
 }
 
 describe('apiFetch', () => {
-  afterEach(() => setNavigator(undefined));
+  afterEach(() => {
+    setNavigator(undefined);
+    setUpstreamUnauthorizedHandler(undefined);
+  });
+
+  test('a 401 that is not arrtemis\' own (no {error:"unauthenticated"}) does not navigate', async () => {
+    window.history.replaceState(null, '', '/radarr/movies');
+    server.use(
+      http.get(
+        '*/api/radarr/api/v3/movie',
+        () => new HttpResponse('Unauthorized', { status: 401 }),
+      ),
+    );
+    const navigate = vi.fn();
+    setNavigator(navigate);
+
+    const res = await apiFetch('/api/radarr/api/v3/movie');
+
+    expect(res.status).toBe(401);
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  test('502 upstream_unauthorized does not navigate; it reports the service', async () => {
+    window.history.replaceState(null, '', '/radarr/movies');
+    server.use(
+      http.get('*/api/radarr/api/v3/movie', () =>
+        HttpResponse.json({ error: 'upstream_unauthorized', service: 'radarr' }, { status: 502 }),
+      ),
+    );
+    const navigate = vi.fn();
+    const onUpstream = vi.fn();
+    setNavigator(navigate);
+    setUpstreamUnauthorizedHandler(onUpstream);
+
+    const res = await apiFetch('/api/radarr/api/v3/movie');
+
+    expect(res.status).toBe(502);
+    expect(await res.json()).toEqual({ error: 'upstream_unauthorized', service: 'radarr' });
+    expect(navigate).not.toHaveBeenCalled();
+    expect(onUpstream).toHaveBeenCalledExactlyOnceWith('radarr');
+  });
 
   test('401 from any /api call navigates to /login?redirect=<current path>', async () => {
     window.history.replaceState(null, '', '/movies?sort=title');

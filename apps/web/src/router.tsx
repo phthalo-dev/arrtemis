@@ -6,8 +6,8 @@ import { defaultIcons } from '@var-ui/icons';
 import { useEffect } from 'react';
 import { RouterProvider as AriaRouterProvider } from 'react-aria-components';
 import { basePath } from './api/basePath.js';
-import { setNavigator } from './api/http.js';
-import { sessionQuery } from './api/session.js';
+import { setNavigator, setUpstreamUnauthorizedHandler } from './api/http.js';
+import { servicesQuery } from './api/services.js';
 import { routeTree } from './routeTree.gen.js';
 import { ServerError } from './shell/ServerError.js';
 import { useResolvedTheme, useThemePreference } from './theme/useThemePreference.js';
@@ -47,15 +47,23 @@ export function App({ router }: { router: AppRouter }) {
   const mode = useResolvedTheme(preference);
 
   useEffect(() => {
-    // A 401 from the API means the session is gone: drop the cached one so the gate re-checks.
+    // arrtemis' own 401 means the session is gone: drop everything cached for it (the next
+    // user must not see this one's data) so the login gate re-checks.
     setNavigator(
       (href) => {
-        queryClient.removeQueries({ queryKey: sessionQuery.queryKey });
+        queryClient.clear();
         void router.navigate({ href });
       },
       () => router.state.location.href,
     );
-    return () => setNavigator(undefined);
+    // A service rejected arrtemis' credentials: refetch statuses so its gate shows.
+    setUpstreamUnauthorizedHandler(
+      () => void queryClient.invalidateQueries({ queryKey: servicesQuery.queryKey }),
+    );
+    return () => {
+      setNavigator(undefined);
+      setUpstreamUnauthorizedHandler(undefined);
+    };
   }, [router, queryClient]);
 
   return (
