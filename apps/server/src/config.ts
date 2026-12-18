@@ -127,7 +127,7 @@ async function parseAuth(env: Env): Promise<Config['auth']> {
       throw new ConfigError(
         'AUTH_PASSWORD_HASH is not a valid argon2 hash (expected a PHC string starting with ' +
           "'$argon2'). Generate one with the hash-password command, e.g. " +
-          '`docker run --rm -it ghcr.io/OWNER/arrtemis hash-password`. In a compose file, ' +
+          '`docker run --rm -it ghcr.io/phthalo-dev/arrtemis hash-password`. In a compose file, ' +
           "write every '$' as '$$'.",
       );
     }

@@ -1,8 +1,7 @@
 # Example deployment. Copy this file, fill in the values, and run `docker compose up -d`.
 services:
   arrtemis:
-    # TODO: replace OWNER with the GitHub account that publishes the image.
-    image: ghcr.io/OWNER/arrtemis:latest
+    image: ghcr.io/phthalo-dev/arrtemis:latest
     restart: unless-stopped
     ports:
       - '3000:3000'
@@ -18,14 +17,15 @@ services:
       QBITTORRENT_USERNAME: admin
       QBITTORRENT_PASSWORD: changeme
 
-      # Login. Generate a hash with: docker run --rm -i ghcr.io/OWNER/arrtemis hash-password
+      # Login. Generate a hash with: docker run --rm -i ghcr.io/phthalo-dev/arrtemis hash-password
       # In a compose file every "$" in the hash must be doubled ("$$").
       # arrtemis refuses to start while this is not a real argon2 hash.
       AUTH: password
       AUTH_USERNAME: admin
       AUTH_PASSWORD_HASH: changeme
-      # Required, at least 32 characters. Put it in a `.env` file next to this one
-      # (SESSION_SECRET=$(openssl rand -hex 32)). Compose refuses to start without it.
+      # Required, at least 32 characters. Create a `.env` file next to this one with:
+      #   echo "SESSION_SECRET=$(openssl rand -hex 32)" > .env
+      # Compose refuses to start without it.
       # Rotating it signs everyone out.
       SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET (openssl rand -hex 32)}
 

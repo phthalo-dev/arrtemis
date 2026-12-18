@@ -12,13 +12,11 @@ Vite/React single-page app.
 ## Quick start
 
 1. Copy [`docker-compose.example.yml`](docker-compose.example.yml) next to your other compose files.
-2. In it, replace `OWNER` in the image name with the GitHub account that publishes the image
-   (TODO: `ghcr.io/OWNER/arrtemis` until the repository has a home).
-3. Set the URL and credentials for each service you run. Leave out the ones you do not.
-4. Generate a password hash and set `AUTH_PASSWORD_HASH` (see below), and put `SESSION_SECRET` in a `.env`
-   file next to the compose file (`SESSION_SECRET=$(openssl rand -hex 32)`). Compose refuses to
-   start without it.
-5. `docker compose up -d`, then open `http://localhost:3000`.
+2. Set the URL and credentials for each service you run. Leave out the ones you do not.
+3. Generate a password hash and set `AUTH_PASSWORD_HASH` (see below), and create a `.env` file
+   next to the compose file holding `SESSION_SECRET`:
+   `echo "SESSION_SECRET=$(openssl rand -hex 32)" > .env`. Compose refuses to start without it.
+4. `docker compose up -d`, then open `http://localhost:3000`.
 
 The image is published for `linux/amd64` and `linux/arm64`, runs as a non-root user, listens on
 port 3000 and has a health check on `{BASE_PATH}/healthz`.
@@ -54,9 +52,9 @@ with a message naming the variable.
 ### Generating a password hash
 
 ```sh
-docker run --rm -it ghcr.io/OWNER/arrtemis hash-password
+docker run --rm -it ghcr.io/phthalo-dev/arrtemis hash-password
 # or non-interactively
-printf '%s' 'my password' | docker run --rm -i ghcr.io/OWNER/arrtemis hash-password
+printf '%s' 'my password' | docker run --rm -i ghcr.io/phthalo-dev/arrtemis hash-password
 ```
 
 It prompts without echo on a terminal and reads stdin otherwise, then prints an argon2id hash. In a
