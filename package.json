@@ -8,6 +8,9 @@
   },
   "scripts": {
     "dev": "pnpm -r --parallel --filter @arrtemis/server --filter @arrtemis/web dev",
+    "dev:mock": "pnpm --filter @arrtemis/web dev:mock",
+    "dev:local": "node scripts/dev-env.mjs .env.dev",
+    "dev:live": "node scripts/dev-env.mjs .env.live",
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint . && prettier --check .",
     "test": "vitest run --passWithNoTests",

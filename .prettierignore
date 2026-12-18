@@ -5,3 +5,4 @@ packages/arr-client/fixtures
 packages/arr-client/src/generated
 packages/arr-client/openapi
 apps/web/src/routeTree.gen.ts
+apps/web/mock-public

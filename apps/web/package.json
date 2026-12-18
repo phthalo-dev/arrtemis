@@ -9,7 +9,9 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "dev:mock": "vite --mode mock",
+    "mock:worker": "msw init mock-public --no-save"
   },
   "devDependencies": {
     "@arrtemis/server": "workspace:*",
@@ -41,5 +43,10 @@
     "react-aria-components": "^1.23.0",
     "react-dom": "^19.3.1",
     "typestyles": "^0.39.1"
+  },
+  "msw": {
+    "workerDirectory": [
+      "mock-public"
+    ]
   }
 }

@@ -134,9 +134,21 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). In short:
 
 ```sh
 pnpm install
+pnpm dev:mock      # web only, mocked backend in the browser; no server, no Docker
 pnpm dev:stack     # pinned Radarr, Sonarr, Prowlarr, qBittorrent in Docker
-pnpm dev           # server and web with hot reload (load .env.dev first)
+pnpm dev:local     # server and web against that stack (reads .env.dev)
+pnpm dev:live      # server and web against your real stack (reads .env.live)
 ```
+
+- **`pnpm dev:mock`**: nothing to configure. Sign in with any username and password (`wrong` is
+  rejected). Pick a scenario with `?mock=<name>` (remembered in `localStorage`) or from the command
+  palette's `Mock:` commands: `default`, `radarr-down`, `sonarr-bad-key`, `qbit-bad-login`,
+  `prowlarr-old-version`, `no-services`, `slow`, `session-expired`. A "Mock data" badge shows
+  while it is on.
+- **`pnpm dev:local`**: needs `cp .env.dev.example .env.dev` first (public dev credentials).
+- **`pnpm dev:live`**: `cp .env.live.example .env.live` and fill in your real URLs and keys. Use
+  Tailscale MagicDNS hostnames and it works at home and away. This is real data: saving changes
+  your real apps.
 
 The dev stack binds to `127.0.0.1` only and uses public, seeded credentials. Do not expose it.
 

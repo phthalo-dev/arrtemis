@@ -5,7 +5,9 @@ import { defineConfig } from 'vite';
 
 const server = 'http://localhost:3000';
 
-export default defineConfig(({ command }) => ({
+export default defineConfig(({ command, mode }) => ({
+  // The MSW worker script lives apart from any public dir so it can never reach a production build.
+  ...(mode === 'mock' ? { publicDir: 'mock-public' } : {}),
   // Relative asset URLs in production: the server serves the app under BASE_PATH and injects
   // `<base href>`, so one build works at any mount point.
   base: command === 'build' ? './' : '/',
