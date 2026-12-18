@@ -1,5 +1,7 @@
 import { expect, test } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { ConfigError, loadConfig } from './config.js';
+import { hashPassword } from './hash-password.js';
 
 test('service omitted when its URL is unset', async () => {
   const c = await loadConfig({ AUTH: 'none' });
@@ -34,12 +36,9 @@ test('plain AUTH_PASSWORD is hashed with argon2; AUTH_PASSWORD_HASH used verbati
   const s = 'x'.repeat(32);
   const a = await loadConfig({ AUTH_USERNAME: 'a', AUTH_PASSWORD: 'p', SESSION_SECRET: s });
   expect(a.auth.mode === 'password' && a.auth.passwordHash.startsWith('$argon2id$')).toBe(true);
-  const b = await loadConfig({
-    AUTH_USERNAME: 'a',
-    AUTH_PASSWORD_HASH: '$argon2id$v=19$abc',
-    SESSION_SECRET: s,
-  });
-  expect(b.auth.mode === 'password' && b.auth.passwordHash).toBe('$argon2id$v=19$abc');
+  const preset = await hashPassword('p');
+  const b = await loadConfig({ AUTH_USERNAME: 'a', AUTH_PASSWORD_HASH: preset, SESSION_SECRET: s });
+  expect(b.auth.mode === 'password' && b.auth.passwordHash).toBe(preset);
 });
 test('invalid URL is a ConfigError', async () => {
   await expect(
@@ -83,4 +82,38 @@ test('TRUST_PROXY defaults to false, accepts true/false, rejects anything else',
   expect((await loadConfig({ AUTH: 'none', TRUST_PROXY: 'false' })).trustProxy).toBe(false);
   for (const v of ['1', 'yes', 'on', 'maybe'])
     await expect(loadConfig({ AUTH: 'none', TRUST_PROXY: v })).rejects.toThrow(/TRUST_PROXY/);
+});
+
+test.each([
+  'changeme',
+  '$argon2id$v=19$abc',
+  '$$argon2id$$v=19$$m=19456,t=2,p=1$$c2FsdHNhbHQ$$aGFzaA',
+  'argon2id$v=19$m=19456,t=2,p=1$c2FsdHNhbHQ$aGFzaGhhc2g',
+  '$2b$10$abcdefghijklmnopqrstuv',
+])('AUTH_PASSWORD_HASH that is not an argon2 PHC string (%s) fails fast', async (bad) => {
+  const err = await loadConfig({
+    AUTH_USERNAME: 'a',
+    AUTH_PASSWORD_HASH: bad,
+    SESSION_SECRET: 'x'.repeat(32),
+  }).catch((e: unknown) => e);
+  expect(err).toBeInstanceOf(ConfigError);
+  expect((err as Error).message).toMatch(/AUTH_PASSWORD_HASH/);
+  expect((err as Error).message).toMatch(/hash-password/);
+  expect((err as Error).message).not.toContain(bad);
+});
+
+test('the compose example placeholder hash fails fast', async () => {
+  const compose = readFileSync(
+    new URL('../../../docker-compose.example.yml', import.meta.url),
+    'utf8',
+  );
+  const placeholder = /AUTH_PASSWORD_HASH:\s*(\S+)/.exec(compose)?.[1];
+  expect(placeholder).toBeDefined();
+  await expect(
+    loadConfig({
+      AUTH_USERNAME: 'admin',
+      AUTH_PASSWORD_HASH: placeholder,
+      SESSION_SECRET: 'x'.repeat(32),
+    }),
+  ).rejects.toThrow(/AUTH_PASSWORD_HASH/);
 });

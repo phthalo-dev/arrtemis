@@ -106,6 +106,10 @@ function parseServices(env: Env): Config['services'] {
   return services;
 }
 
+/** `$argon2id$v=19$m=…,t=…,p=…$<salt>$<hash>` (argon2i/argon2d accepted too). */
+const ARGON2_PHC =
+  /^\$argon2(id|i|d)\$v=\d+\$m=\d+,t=\d+,p=\d+(,[a-z]+=[^$,]+)*\$[A-Za-z0-9+/]+={0,2}\$[A-Za-z0-9+/]+={0,2}$/;
+
 async function parseAuth(env: Env): Promise<Config['auth']> {
   const mode = nonEmpty(env.AUTH) ?? 'password';
   if (mode === 'none') return { mode: 'none' };
@@ -118,7 +122,17 @@ async function parseAuth(env: Env): Promise<Config['auth']> {
     throw new ConfigError('SESSION_SECRET must be at least 32 characters');
   }
   const presetHash = nonEmpty(env.AUTH_PASSWORD_HASH);
-  if (presetHash) return { mode: 'password', username, passwordHash: presetHash, sessionSecret };
+  if (presetHash) {
+    if (!ARGON2_PHC.test(presetHash)) {
+      throw new ConfigError(
+        'AUTH_PASSWORD_HASH is not a valid argon2 hash (expected a PHC string starting with ' +
+          "'$argon2'). Generate one with the hash-password command, e.g. " +
+          '`docker run --rm -it ghcr.io/OWNER/arrtemis hash-password`. In a compose file, ' +
+          "write every '$' as '$$'.",
+      );
+    }
+    return { mode: 'password', username, passwordHash: presetHash, sessionSecret };
+  }
   const password = nonEmpty(env.AUTH_PASSWORD);
   if (!password) {
     throw new ConfigError('AUTH_PASSWORD or AUTH_PASSWORD_HASH is required');

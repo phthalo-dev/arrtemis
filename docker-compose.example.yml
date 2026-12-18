@@ -20,6 +20,7 @@ services:
 
       # Login. Generate a hash with: docker run --rm -i ghcr.io/OWNER/arrtemis hash-password
       # In a compose file every "$" in the hash must be doubled ("$$").
+      # arrtemis refuses to start while this is not a real argon2 hash.
       AUTH: password
       AUTH_USERNAME: admin
       AUTH_PASSWORD_HASH: changeme
