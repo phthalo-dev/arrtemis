@@ -34,7 +34,9 @@ import {
   canonicalSearch,
   defaultDir,
   FROM_MOVIE_LIST,
+  peekListReturnFocus,
   resolveSearch,
+  setListReturnFocus,
   useMovieViewPrefs,
   validateMoviesSearch,
   type MoviesSearch,
@@ -216,6 +218,18 @@ function MoviesPage() {
     layout: view,
     commands: { group: 'Movies', noun: 'movie' },
   });
+
+  // Back from a movie's page: focus its row again (scroll is already restored), once the rows
+  // are there. A first visit takes no focus.
+  const [returnTo, setReturnTo] = useState(peekListReturnFocus);
+  useEffect(() => setListReturnFocus(null), []);
+  const { focusIndex } = list;
+  useEffect(() => {
+    if (returnTo === null || !movies.data) return;
+    setReturnTo(null);
+    const i = visibleRef.current.findIndex((m) => String(m.id) === returnTo);
+    if (i >= 0) focusIndex(i, { scroll: false });
+  }, [returnTo, movies.data, focusIndex]);
 
   const setSort = useCallback((s: MovieSort, d: SortDir) => update({ sort: s, dir: d }), [update]);
 

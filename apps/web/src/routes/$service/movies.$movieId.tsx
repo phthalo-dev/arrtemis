@@ -6,7 +6,7 @@ import {
   useRouterState,
 } from '@tanstack/react-router';
 import { useCallback } from 'react';
-import { openedFromMovieList } from '../../radarr/movieView.js';
+import { openedFromMovieList, setListReturnFocus } from '../../radarr/movieView.js';
 import { MOVIE_TABS, MovieDetail, MovieNotFound, type MovieTab } from '../../radarr/MovieDetail.js';
 
 export interface MovieDetailSearch {
@@ -48,11 +48,14 @@ function MoviePage() {
   );
 
   // Opened from the list, the previous entry IS that list (with its view, sort and filters), so
-  // going back restores it exactly, scroll included. Opened any other way: the bare list.
+  // going back restores it exactly, scroll included, and focus returns to this movie's row.
+  // Opened any other way: the bare list.
   const onBack = useCallback(() => {
-    if (fromList && router.history.canGoBack()) router.history.back();
-    else void navigate({ to: '/$service/movies', params: { service: 'radarr' } });
-  }, [fromList, navigate, router]);
+    if (fromList && router.history.canGoBack()) {
+      setListReturnFocus(movieId);
+      router.history.back();
+    } else void navigate({ to: '/$service/movies', params: { service: 'radarr' } });
+  }, [fromList, movieId, navigate, router]);
 
   return (
     <MovieDetail movieId={Number(movieId)} tab={tab} onTabChange={onTabChange} onBack={onBack} />

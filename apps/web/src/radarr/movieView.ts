@@ -116,3 +116,15 @@ export const FROM_MOVIE_LIST = { fromMovieList: true } as unknown as HistoryStat
 /** Whether this history entry was opened from the movie list. */
 export const openedFromMovieList = (state: HistoryState): boolean =>
   (state as { fromMovieList?: unknown }).fromMovieList === true;
+
+/**
+ * The movie whose detail page just went back to the list, so the list can put keyboard focus
+ * back on its row (and `j`/`k` carry on from there). Set by the detail page's Back; the list
+ * reads it once when it mounts. Module state rather than history state: going back can't write
+ * to the entry it returns to.
+ */
+let returnToMovie: string | null = null;
+export const setListReturnFocus = (movieId: string | null) => {
+  returnToMovie = movieId;
+};
+export const peekListReturnFocus = () => returnToMovie;

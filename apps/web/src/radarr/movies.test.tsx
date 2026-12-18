@@ -123,6 +123,31 @@ describe('/radarr/movies list', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe(`/radarr/movies/${secondId}`));
   });
 
+  test('Esc back from a movie opened with Enter puts focus back on its row; j continues', async () => {
+    const { router } = renderApp('/radarr/movies');
+    await bodyRows();
+    const user = userEvent.setup();
+    await user.keyboard('jjj');
+    const opened = (await bodyRows())[2]!.getAttribute('data-key');
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/radarr/movies/${opened}`));
+    await screen.findByTestId('movie-backdrop', {}, { timeout: 5000 });
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/radarr/movies'));
+    let rows = await bodyRows();
+    await waitFor(() => expect(rows[2]).toHaveFocus());
+    await user.keyboard('j');
+    rows = await bodyRows();
+    expect(rows[3]).toHaveFocus();
+  });
+
+  test('a first visit to the list takes no focus', async () => {
+    renderApp('/radarr/movies');
+    await bodyRows();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(document.activeElement).toBe(document.body);
+  });
+
   test('/ focuses the filter input, and Esc clears it', async () => {
     renderApp('/radarr/movies');
     await table();

@@ -96,7 +96,7 @@ export function useListKeyboard({
   }, []);
 
   const focusIndex = useCallback(
-    (index: number) => {
+    (index: number, { scroll = true }: { scroll?: boolean } = {}) => {
       const { count } = latest.current;
       if (!count) return;
       const i = Math.max(0, Math.min(count - 1, index));
@@ -109,7 +109,7 @@ export function useListKeyboard({
       });
       el.tabIndex = 0;
       el.focus({ preventScroll: true });
-      el.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+      if (scroll) el.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
     },
     [keyAt, remember],
   );
