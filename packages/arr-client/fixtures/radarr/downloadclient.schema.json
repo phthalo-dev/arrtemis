@@ -1,0 +1,2528 @@
+[
+  {
+    "enable": false,
+    "protocol": "torrent",
+    "priority": 1,
+    "removeCompletedDownloads": true,
+    "removeFailedDownloads": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "host",
+        "label": "Host",
+        "value": "localhost",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "port",
+        "label": "Port",
+        "value": 6800,
+        "type": "number",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "rpcPath",
+        "label": "XML RPC Path",
+        "value": "/rpc",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "useSsl",
+        "label": "Use SSL",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "secretToken",
+        "label": "Secret Token",
+        "value": "********",
+        "type": "password",
+        "advanced": false,
+        "privacy": "password",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "directory",
+        "label": "Directory",
+        "helpText": "Optional location to put downloads in, leave blank to use the default Aria2 location",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Aria2",
+    "implementation": "Aria2",
+    "configContract": "Aria2Settings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#aria2",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "enable": false,
+    "protocol": "torrent",
+    "priority": 1,
+    "removeCompletedDownloads": true,
+    "removeFailedDownloads": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "host",
+        "label": "Host",
+        "value": "localhost",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "port",
+        "label": "Port",
+        "value": 8112,
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "useSsl",
+        "label": "Use SSL",
+        "helpText": "Use secure connection when connection to Deluge",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "urlBase",
+        "label": "URL Base",
+        "helpText": "Adds a prefix to the deluge json url, see http://[host]:[port]/[urlBase]/json",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "password",
+        "label": "Password",
+        "value": "********",
+        "type": "password",
+        "advanced": false,
+        "privacy": "password",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "movieCategory",
+        "label": "Category",
+        "helpText": "Adding a category specific to Radarr avoids conflicts with unrelated non-Radarr downloads. Using a category is optional, but strongly recommended.",
+        "value": "radarr",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "movieImportedCategory",
+        "label": "Post-Import Category",
+        "helpText": "Category for Radarr to set after it has imported the download. Radarr will not remove torrents in that category even if seeding finished. Leave blank to keep same category.",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 7,
+        "name": "recentMoviePriority",
+        "label": "Recent Priority",
+        "helpText": "Priority to use when grabbing movies that aired within the last 21 days",
+        "value": 0,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "Last",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "First",
+            "order": 1,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 8,
+        "name": "olderMoviePriority",
+        "label": "Older Priority",
+        "helpText": "Priority to use when grabbing movies that aired over 21 days ago",
+        "value": 0,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "Last",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "First",
+            "order": 1,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 9,
+        "name": "addPaused",
+        "label": "Add Paused",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 10,
+        "name": "downloadDirectory",
+        "label": "Download Directory",
+        "helpText": "Optional location to put downloads in, leave blank to use the default Deluge location",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 11,
+        "name": "completedDirectory",
+        "label": "Move When Completed Directory",
+        "helpText": "Optional location to move completed downloads to, leave blank to use the default Deluge location",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Deluge",
+    "implementation": "Deluge",
+    "configContract": "DelugeSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#deluge",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "enable": false,
+    "protocol": "torrent",
+    "priority": 1,
+    "removeCompletedDownloads": true,
+    "removeFailedDownloads": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "host",
+        "label": "Host",
+        "value": "127.0.0.1",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "port",
+        "label": "Port",
+        "value": 5000,
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "useSsl",
+        "label": "Use SSL",
+        "helpText": "Use secure connection when connection to Download Station",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "username",
+        "label": "Username",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "userName",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "password",
+        "label": "Password",
+        "type": "password",
+        "advanced": false,
+        "privacy": "password",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "tvCategory",
+        "label": "Category",
+        "helpText": "Adding a category specific to Radarr avoids conflicts with unrelated non-Radarr downloads. Using a category is optional, but strongly recommended. Creates a [category] subdirectory in the output directory.",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "tvDirectory",
+        "label": "Directory",
+        "helpText": "Optional shared folder to put downloads into, leave blank to use the default Download Station location",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Download Station",
+    "implementation": "TorrentDownloadStation",
+    "configContract": "DownloadStationSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#torrentdownloadstation",
+    "message": {
+      "message": "Radarr is unable to connect to Download Station if 2-Factor Authentication is enabled on your DSM account",
+      "type": "warning"
+    },
+    "tags": [],
+    "presets": []
+  },
+  {
+    "enable": false,
+    "protocol": "usenet",
+    "priority": 1,
+    "removeCompletedDownloads": true,
+    "removeFailedDownloads": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "host",
+        "label": "Host",
+        "value": "127.0.0.1",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "port",
+        "label": "Port",
+        "value": 5000,
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "useSsl",
+        "label": "Use SSL",
+        "helpText": "Use secure connection when connection to Download Station",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "username",
+        "label": "Username",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "userName",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "password",
+        "label": "Password",
+        "type": "password",
+        "advanced": false,
+        "privacy": "password",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "tvCategory",
+        "label": "Category",
+        "helpText": "Adding a category specific to Radarr avoids conflicts with unrelated non-Radarr downloads. Using a category is optional, but strongly recommended. Creates a [category] subdirectory in the output directory.",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "tvDirectory",
+        "label": "Directory",
+        "helpText": "Optional shared folder to put downloads into, leave blank to use the default Download Station location",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Download Station",
+    "implementation": "UsenetDownloadStation",
+    "configContract": "DownloadStationSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#usenetdownloadstation",
+    "message": {
+      "message": "Radarr is unable to connect to Download Station if 2-Factor Authentication is enabled on your DSM account",
+      "type": "warning"
+    },
+    "tags": [],
+    "presets": []
+  },
+  {
+    "enable": false,
+    "protocol": "torrent",
+    "priority": 1,
+    "removeCompletedDownloads": true,
+    "removeFailedDownloads": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "host",
+        "label": "Host",
+        "value": "localhost",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "port",
+        "label": "Port",
+        "value": 3000,
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "useSsl",
+        "label": "Use SSL",
+        "helpText": "Use secure connection when connection to Flood",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "urlBase",
+        "label": "URL Base",
+        "helpText": "Adds a prefix to the Flood API, such as [protocol]://[host]:[port]/[urlBase]/api",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "username",
+        "label": "Username",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "userName",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "password",
+        "label": "Password",
+        "type": "password",
+        "advanced": false,
+        "privacy": "password",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "destination",
+        "label": "Destination",
+        "helpText": "Manually specifies download destination, leave blank to use the default",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 7,
+        "name": "tags",
+        "label": "Tags",
+        "helpText": "Initial tags of a download. To be recognized, a download must have all initial tags. This avoids conflicts with unrelated downloads.",
+        "value": [
+          "radarr"
+        ],
+        "type": "tag",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 8,
+        "name": "postImportTags",
+        "label": "Post-Import Tags",
+        "helpText": "Appends tags after a download is imported.",
+        "type": "tag",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 9,
+        "name": "additionalTags",
+        "label": "Additional Tags",
+        "helpText": "Adds properties of media as tags. Hints are examples.",
+        "value": [],
+        "type": "select",
+        "advanced": true,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "Collection",
+            "order": 7,
+            "hint": "Big Buck Bunny Series",
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "Quality",
+            "order": 10,
+            "hint": "Bluray-2160p",
+            "dividerAfter": false
+          },
+          {
+            "value": 2,
+            "name": "Languages",
+            "order": 13,
+            "hint": "English",
+            "dividerAfter": false
+          },
+          {
+            "value": 3,
+            "name": "ReleaseGroup",
+            "order": 16,
+            "hint": "Example-Raws",
+            "dividerAfter": false
+          },
+          {
+            "value": 4,
+            "name": "Year",
+            "order": 19,
+            "hint": "2020",
+            "dividerAfter": false
+          },
+          {
+            "value": 5,
+            "name": "Indexer",
+            "order": 22,
+            "hint": "Torznab",
+            "dividerAfter": false
+          },
+          {
+            "value": 6,
+            "name": "Studio",
+            "order": 25,
+            "hint": "C-SPAN",
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 10,
+        "name": "addPaused",
+        "label": "Add Paused",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Flood",
+    "implementation": "Flood",
+    "configContract": "FloodSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#flood",
+    "message": {
+      "message": "Radarr will handle automatic removal of torrents based on the current seed criteria in Settings -> Indexers",
+      "type": "info"
+    },
+    "tags": [],
+    "presets": []
+  },
+  {
+    "enable": false,
+    "protocol": "torrent",
+    "priority": 1,
+    "removeCompletedDownloads": true,
+    "removeFailedDownloads": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "host",
+        "label": "Host",
+        "helpText": "Hostname or host IP address of the Freebox, defaults to 'mafreebox.freebox.fr' (will only work if on same network)",
+        "value": "mafreebox.freebox.fr",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "port",
+        "label": "Port",
+        "helpText": "Port used to access Freebox interface, defaults to '443'",
+        "value": 443,
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "useSsl",
+        "label": "Use SSL",
+        "helpText": "Use secure connection when connection to Freebox API",
+        "value": true,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "apiUrl",
+        "label": "API URL",
+        "helpText": "Define Freebox API base URL with API version, eg 'http://[host]:[port]/[api_base_url]/[api_version]/', defaults to '/api/v1/'",
+        "value": "/api/v1/",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "appId",
+        "label": "App ID",
+        "helpText": "App ID given when creating access to Freebox API (ie 'app_id')",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "appToken",
+        "label": "App Token",
+        "helpText": "App token retrieved when creating access to Freebox API (ie 'app_token')",
+        "type": "password",
+        "advanced": false,
+        "privacy": "password",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "destinationDirectory",
+        "label": "Destination",
+        "helpText": "Manually specifies download destination, leave blank to use the default",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 7,
+        "name": "category",
+        "label": "Category",
+        "helpText": "Adding a category specific to Radarr avoids conflicts with unrelated non-Radarr downloads. Using a category is optional, but strongly recommended. Creates a [category] subdirectory in the output directory.",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 8,
+        "name": "recentPriority",
+        "label": "Recent Priority",
+        "helpText": "Priority to use when grabbing movies that aired within the last 21 days",
+        "value": 0,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "Last",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "First",
+            "order": 1,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 9,
+        "name": "olderPriority",
+        "label": "Older Priority",
+        "helpText": "Priority to use when grabbing movies that aired over 21 days ago",
+        "value": 0,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "Last",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "First",
+            "order": 1,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 10,
+        "name": "addPaused",
+        "label": "Add Paused",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Freebox Download",
+    "implementation": "TorrentFreeboxDownload",
+    "configContract": "FreeboxDownloadSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#torrentfreeboxdownload",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "enable": false,
+    "protocol": "torrent",
+    "priority": 1,
+    "removeCompletedDownloads": true,
+    "removeFailedDownloads": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "host",
+        "label": "Host",
+        "value": "localhost",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "port",
+        "label": "Port",
+        "value": 7070,
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "useSsl",
+        "label": "Use SSL",
+        "helpText": "Use secure connection when connection to Hadouken",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "urlBase",
+        "label": "URL Base",
+        "helpText": "Adds a prefix to the Hadouken url, such as http://[host]:[port]/[urlBase]/api",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "username",
+        "label": "Username",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "userName",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "password",
+        "label": "Password",
+        "type": "password",
+        "advanced": false,
+        "privacy": "password",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "category",
+        "label": "Category",
+        "helpText": "Adding a category specific to Radarr avoids conflicts with unrelated non-Radarr downloads. Using a category is optional, but strongly recommended.",
+        "value": "radarr",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Hadouken",
+    "implementation": "Hadouken",
+    "configContract": "HadoukenSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#hadouken",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "enable": false,
+    "protocol": "usenet",
+    "priority": 1,
+    "removeCompletedDownloads": true,
+    "removeFailedDownloads": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "host",
+        "label": "Host",
+        "value": "localhost",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "port",
+        "label": "Port",
+        "value": 6789,
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "useSsl",
+        "label": "Use SSL",
+        "helpText": "Use secure connection when connection to NZBGet",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "urlBase",
+        "label": "URL Base",
+        "helpText": "Adds a prefix to the NZBGet url, such as http://[host]:[port]/[urlBase]/jsonrpc",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "username",
+        "label": "Username",
+        "value": "nzbget",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "userName",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "password",
+        "label": "Password",
+        "value": "********",
+        "type": "password",
+        "advanced": false,
+        "privacy": "password",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "movieCategory",
+        "label": "Category",
+        "helpText": "Adding a category specific to Radarr avoids conflicts with unrelated non-Radarr downloads. Using a category is optional, but strongly recommended.",
+        "value": "Movies",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 7,
+        "name": "recentMoviePriority",
+        "label": "Recent Priority",
+        "helpText": "Priority to use when grabbing movies that aired within the last 21 days",
+        "value": 0,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": -100,
+            "name": "VeryLow",
+            "order": -100,
+            "dividerAfter": false
+          },
+          {
+            "value": -50,
+            "name": "Low",
+            "order": -50,
+            "dividerAfter": false
+          },
+          {
+            "value": 0,
+            "name": "Normal",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 50,
+            "name": "High",
+            "order": 50,
+            "dividerAfter": false
+          },
+          {
+            "value": 100,
+            "name": "VeryHigh",
+            "order": 100,
+            "dividerAfter": false
+          },
+          {
+            "value": 900,
+            "name": "Force",
+            "order": 900,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 8,
+        "name": "olderMoviePriority",
+        "label": "Older Priority",
+        "helpText": "Priority to use when grabbing movies that aired over 21 days ago",
+        "value": 0,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": -100,
+            "name": "VeryLow",
+            "order": -100,
+            "dividerAfter": false
+          },
+          {
+            "value": -50,
+            "name": "Low",
+            "order": -50,
+            "dividerAfter": false
+          },
+          {
+            "value": 0,
+            "name": "Normal",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 50,
+            "name": "High",
+            "order": 50,
+            "dividerAfter": false
+          },
+          {
+            "value": 100,
+            "name": "VeryHigh",
+            "order": 100,
+            "dividerAfter": false
+          },
+          {
+            "value": 900,
+            "name": "Force",
+            "order": 900,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 9,
+        "name": "addPaused",
+        "label": "Add Paused",
+        "helpText": "This option requires at least NzbGet version 16.0",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "NZBGet",
+    "implementation": "Nzbget",
+    "configContract": "NzbgetSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#nzbget",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "enable": false,
+    "protocol": "usenet",
+    "priority": 1,
+    "removeCompletedDownloads": true,
+    "removeFailedDownloads": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "host",
+        "label": "Host",
+        "value": "localhost",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "port",
+        "label": "Port",
+        "value": 4321,
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "urlBase",
+        "label": "URL Base",
+        "helpText": "Adds a prefix to the NZBVortex url, such as http://[host]:[port]/[urlBase]/api",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "apiKey",
+        "label": "API Key",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "apiKey",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "tvCategory",
+        "label": "Group",
+        "helpText": "Adding a category specific to Radarr avoids conflicts with unrelated non-Radarr downloads. Using a category is optional, but strongly recommended.",
+        "value": "Movies",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "recentMoviePriority",
+        "label": "Recent Priority",
+        "helpText": "Priority to use when grabbing movies that aired within the last 21 days",
+        "value": 0,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": -1,
+            "name": "Low",
+            "order": -1,
+            "dividerAfter": false
+          },
+          {
+            "value": 0,
+            "name": "Normal",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "High",
+            "order": 1,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "olderMoviePriority",
+        "label": "Older Priority",
+        "helpText": "Priority to use when grabbing movies that aired over 21 days ago",
+        "value": 0,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": -1,
+            "name": "Low",
+            "order": -1,
+            "dividerAfter": false
+          },
+          {
+            "value": 0,
+            "name": "Normal",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "High",
+            "order": 1,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "NZBVortex",
+    "implementation": "NzbVortex",
+    "configContract": "NzbVortexSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#nzbvortex",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "enable": false,
+    "protocol": "usenet",
+    "priority": 1,
+    "removeCompletedDownloads": true,
+    "removeFailedDownloads": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "nzbFolder",
+        "label": "Nzb Folder",
+        "helpText": "This folder will need to be reachable from XBMC",
+        "type": "path",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "strmFolder",
+        "label": "Strm Folder",
+        "helpText": ".strm files in this folder will be import by drone",
+        "type": "path",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Pneumatic",
+    "implementation": "Pneumatic",
+    "configContract": "PneumaticSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#pneumatic",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "enable": false,
+    "protocol": "torrent",
+    "priority": 1,
+    "removeCompletedDownloads": true,
+    "removeFailedDownloads": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "host",
+        "label": "Host",
+        "value": "localhost",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "port",
+        "label": "Port",
+        "value": 8080,
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "useSsl",
+        "label": "Use SSL",
+        "helpText": "Use a secure connection. See Options -> Web UI -> 'Use HTTPS instead of HTTP' in qBittorrent.",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "urlBase",
+        "label": "URL Base",
+        "helpText": "Adds a prefix to the qBittorrent url, such as http://[host]:[port]/[urlBase]/api",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "apiKey",
+        "label": "API Key",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "apiKey",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "username",
+        "label": "Username",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "userName",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "password",
+        "label": "Password",
+        "type": "password",
+        "advanced": false,
+        "privacy": "password",
+        "isFloat": false
+      },
+      {
+        "order": 7,
+        "name": "movieCategory",
+        "label": "Category",
+        "helpText": "Adding a category specific to Radarr avoids conflicts with unrelated non-Radarr downloads. Using a category is optional, but strongly recommended.",
+        "value": "radarr",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 8,
+        "name": "movieImportedCategory",
+        "label": "Post-Import Category",
+        "helpText": "Category for Radarr to set after it has imported the download. Radarr will not remove torrents in that category even if seeding finished. Leave blank to keep same category.",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 9,
+        "name": "recentMoviePriority",
+        "label": "Recent Priority",
+        "helpText": "Priority to use when grabbing movies that aired within the last 21 days",
+        "value": 0,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "Last",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "First",
+            "order": 1,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 10,
+        "name": "olderMoviePriority",
+        "label": "Older Priority",
+        "helpText": "Priority to use when grabbing movies that aired over 21 days ago",
+        "value": 0,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "Last",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "First",
+            "order": 1,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 11,
+        "name": "initialState",
+        "label": "Initial State",
+        "helpText": "Initial state for torrents added to qBittorrent. Note that Forced Torrents do not abide by seed restrictions",
+        "value": 0,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "Started",
+            "order": 7,
+            "hint": "(0)",
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "Force Started",
+            "order": 10,
+            "hint": "(1)",
+            "dividerAfter": false
+          },
+          {
+            "value": 2,
+            "name": "Stopped",
+            "order": 13,
+            "hint": "(2)",
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 12,
+        "name": "sequentialOrder",
+        "label": "Sequential Order",
+        "helpText": "Download in sequential order (qBittorrent 4.1.0+)",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 13,
+        "name": "firstAndLast",
+        "label": "First and Last First",
+        "helpText": "Download first and last pieces first (qBittorrent 4.1.0+)",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 14,
+        "name": "contentLayout",
+        "label": "Content Layout",
+        "helpText": "Whether to use qBittorrent's configured content layout, the original layout from the torrent or always create a subfolder (qBittorrent 4.3.2+)",
+        "value": 0,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "Default",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "Original",
+            "order": 1,
+            "dividerAfter": false
+          },
+          {
+            "value": 2,
+            "name": "Subfolder",
+            "order": 2,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "qBittorrent",
+    "implementation": "QBittorrent",
+    "configContract": "QBittorrentSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#qbittorrent",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "enable": false,
+    "protocol": "torrent",
+    "priority": 1,
+    "removeCompletedDownloads": true,
+    "removeFailedDownloads": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "host",
+        "label": "Host",
+        "value": "localhost",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "port",
+        "label": "Port",
+        "value": 3030,
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "useSsl",
+        "label": "Use SSL",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "urlBase",
+        "label": "URL Base",
+        "value": "/",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "RQBit",
+    "implementation": "RQBit",
+    "configContract": "RQbitSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#rqbit",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "enable": false,
+    "protocol": "torrent",
+    "priority": 1,
+    "removeCompletedDownloads": true,
+    "removeFailedDownloads": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "host",
+        "label": "Host",
+        "value": "localhost",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "port",
+        "label": "Port",
+        "value": 8080,
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "useSsl",
+        "label": "Use SSL",
+        "helpText": "Use secure connection when connection to rTorrent",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "urlBase",
+        "label": "Url Path",
+        "helpText": "Path to the XMLRPC endpoint, see http(s)://[host]:[port]/[urlPath]. This is usually RPC2 or [path to ruTorrent]/plugins/rpc/rpc.php when using ruTorrent.",
+        "value": "RPC2",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "username",
+        "label": "Username",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "userName",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "password",
+        "label": "Password",
+        "type": "password",
+        "advanced": false,
+        "privacy": "password",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "movieCategory",
+        "label": "Category",
+        "helpText": "Adding a category specific to Radarr avoids conflicts with unrelated non-Radarr downloads. Using a category is optional, but strongly recommended.",
+        "value": "radarr",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 7,
+        "name": "movieImportedCategory",
+        "label": "Post-Import Category",
+        "helpText": "Category for Radarr to set after it has imported the download. Radarr will not remove torrents in that category even if seeding finished. Leave blank to keep same category.",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 8,
+        "name": "movieDirectory",
+        "label": "Directory",
+        "helpText": "Optional location to put downloads in, leave blank to use the default rTorrent location",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 9,
+        "name": "recentMoviePriority",
+        "label": "Recent Priority",
+        "helpText": "Priority to use when grabbing movies that aired within the last 21 days",
+        "value": 2,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "DoNotDownload",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "Low",
+            "order": 1,
+            "dividerAfter": false
+          },
+          {
+            "value": 2,
+            "name": "Normal",
+            "order": 2,
+            "dividerAfter": false
+          },
+          {
+            "value": 3,
+            "name": "High",
+            "order": 3,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 10,
+        "name": "olderMoviePriority",
+        "label": "Older Priority",
+        "helpText": "Priority to use when grabbing movies that aired over 21 days ago",
+        "value": 2,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "DoNotDownload",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "Low",
+            "order": 1,
+            "dividerAfter": false
+          },
+          {
+            "value": 2,
+            "name": "Normal",
+            "order": 2,
+            "dividerAfter": false
+          },
+          {
+            "value": 3,
+            "name": "High",
+            "order": 3,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 11,
+        "name": "addStopped",
+        "label": "Add Stopped",
+        "helpText": "Enabling will add torrents and magnets to rTorrent in a stopped state. This may break magnet files.",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "rTorrent",
+    "implementation": "RTorrent",
+    "configContract": "RTorrentSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#rtorrent",
+    "message": {
+      "message": "rTorrent will not pause torrents when they meet the seed criteria. Radarr will handle automatic removal of torrents based on the current seed criteria in Settings->Indexers only when Remove Completed is enabled.  After importing it will also set radarr_imported as an rTorrent view, which can be used in rTorrent scripts to customize behavior.",
+      "type": "info"
+    },
+    "tags": [],
+    "presets": []
+  },
+  {
+    "enable": false,
+    "protocol": "usenet",
+    "priority": 1,
+    "removeCompletedDownloads": true,
+    "removeFailedDownloads": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "host",
+        "label": "Host",
+        "value": "localhost",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "port",
+        "label": "Port",
+        "value": 8080,
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "useSsl",
+        "label": "Use SSL",
+        "helpText": "Use secure connection when connection to Sabnzbd",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "urlBase",
+        "label": "URL Base",
+        "helpText": "Adds a prefix to the Sabnzbd url, such as http://[host]:[port]/[urlBase]/api",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "apiKey",
+        "label": "API Key",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "apiKey",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "username",
+        "label": "Username",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "userName",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "password",
+        "label": "Password",
+        "type": "password",
+        "advanced": false,
+        "privacy": "password",
+        "isFloat": false
+      },
+      {
+        "order": 7,
+        "name": "movieCategory",
+        "label": "Category",
+        "helpText": "Adding a category specific to Radarr avoids conflicts with unrelated non-Radarr downloads. Using a category is optional, but strongly recommended.",
+        "value": "movies",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 8,
+        "name": "recentMoviePriority",
+        "label": "Recent Priority",
+        "helpText": "Priority to use when grabbing movies that aired within the last 21 days",
+        "value": -100,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": -100,
+            "name": "Default",
+            "order": -100,
+            "dividerAfter": false
+          },
+          {
+            "value": -2,
+            "name": "Paused",
+            "order": -2,
+            "dividerAfter": false
+          },
+          {
+            "value": -1,
+            "name": "Low",
+            "order": -1,
+            "dividerAfter": false
+          },
+          {
+            "value": 0,
+            "name": "Normal",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "High",
+            "order": 1,
+            "dividerAfter": false
+          },
+          {
+            "value": 2,
+            "name": "Force",
+            "order": 2,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 9,
+        "name": "olderMoviePriority",
+        "label": "Older Priority",
+        "helpText": "Priority to use when grabbing movies that aired over 21 days ago",
+        "value": -100,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": -100,
+            "name": "Default",
+            "order": -100,
+            "dividerAfter": false
+          },
+          {
+            "value": -2,
+            "name": "Paused",
+            "order": -2,
+            "dividerAfter": false
+          },
+          {
+            "value": -1,
+            "name": "Low",
+            "order": -1,
+            "dividerAfter": false
+          },
+          {
+            "value": 0,
+            "name": "Normal",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "High",
+            "order": 1,
+            "dividerAfter": false
+          },
+          {
+            "value": 2,
+            "name": "Force",
+            "order": 2,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "SABnzbd",
+    "implementation": "Sabnzbd",
+    "configContract": "SabnzbdSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#sabnzbd",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "enable": false,
+    "protocol": "torrent",
+    "priority": 1,
+    "removeCompletedDownloads": true,
+    "removeFailedDownloads": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "torrentFolder",
+        "label": "Torrent Folder",
+        "helpText": "Folder in which Radarr will store the .torrent file",
+        "type": "path",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "watchFolder",
+        "label": "Watch Folder",
+        "helpText": "Folder from which Radarr should import completed downloads",
+        "type": "path",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "saveMagnetFiles",
+        "label": "Save Magnet Files",
+        "helpText": "Save the magnet link if no .torrent file is available (only useful if the download client supports magnets saved to a file)",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "magnetFileExtension",
+        "label": "Save Magnet Files Extension",
+        "helpText": "Extension to use for magnet links, defaults to '.magnet'",
+        "value": ".magnet",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "readOnly",
+        "label": "Read Only",
+        "helpText": "Instead of moving files this will instruct Radarr to Copy or Hardlink (depending on settings/system configuration)",
+        "value": true,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Torrent Blackhole",
+    "implementation": "TorrentBlackhole",
+    "configContract": "TorrentBlackholeSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#torrentblackhole",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "enable": false,
+    "protocol": "torrent",
+    "priority": 1,
+    "removeCompletedDownloads": true,
+    "removeFailedDownloads": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "host",
+        "label": "Host",
+        "value": "localhost",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "port",
+        "label": "Port",
+        "value": 9091,
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "useSsl",
+        "label": "Use SSL",
+        "helpText": "Use secure connection when connection to Transmission",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "urlBase",
+        "label": "URL Base",
+        "helpText": "Adds a prefix to the Transmission rpc url, eg http://[host]:[port]/[urlBase]/rpc, defaults to '/transmission/'",
+        "value": "/transmission/",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "username",
+        "label": "Username",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "userName",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "password",
+        "label": "Password",
+        "type": "password",
+        "advanced": false,
+        "privacy": "password",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "movieCategory",
+        "label": "Category",
+        "helpText": "Adding a category specific to Radarr avoids conflicts with unrelated non-Radarr downloads. Using a category is optional, but strongly recommended. Transmission 4.0 and newer applies the category as a label; earlier versions create a [category] subdirectory in the output directory.",
+        "value": "radarr",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 7,
+        "name": "movieImportedCategory",
+        "label": "Post-Import Category",
+        "helpText": "Category for Radarr to set after it has imported the download. Radarr will not remove torrents in that category even if seeding finished. Leave blank to keep same category.",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 8,
+        "name": "movieDirectory",
+        "label": "Directory",
+        "helpText": "Optional location to put downloads in, leave blank to use the default Transmission location",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 9,
+        "name": "recentMoviePriority",
+        "label": "Recent Priority",
+        "helpText": "Priority to use when grabbing movies that aired within the last 21 days",
+        "value": 0,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "Last",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "First",
+            "order": 1,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 10,
+        "name": "olderMoviePriority",
+        "label": "Older Priority",
+        "helpText": "Priority to use when grabbing movies that aired over 21 days ago",
+        "value": 0,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "Last",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "First",
+            "order": 1,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 11,
+        "name": "addPaused",
+        "label": "Add Paused",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Transmission",
+    "implementation": "Transmission",
+    "configContract": "TransmissionSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#transmission",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "enable": false,
+    "protocol": "usenet",
+    "priority": 1,
+    "removeCompletedDownloads": true,
+    "removeFailedDownloads": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "nzbFolder",
+        "label": "Nzb Folder",
+        "helpText": "Folder in which Radarr will store the .nzb file",
+        "type": "path",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "watchFolder",
+        "label": "Watch Folder",
+        "helpText": "Folder from which Radarr should import completed downloads",
+        "type": "path",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Usenet Blackhole",
+    "implementation": "UsenetBlackhole",
+    "configContract": "UsenetBlackholeSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#usenetblackhole",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "enable": false,
+    "protocol": "torrent",
+    "priority": 1,
+    "removeCompletedDownloads": true,
+    "removeFailedDownloads": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "host",
+        "label": "Host",
+        "value": "localhost",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "port",
+        "label": "Port",
+        "value": 8080,
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "useSsl",
+        "label": "Use SSL",
+        "helpText": "Use secure connection when connection to uTorrent",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "urlBase",
+        "label": "URL Base",
+        "helpText": "Adds a prefix to the uTorrent url, such as http://[host]:[port]/[urlBase]/api",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "username",
+        "label": "Username",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "userName",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "password",
+        "label": "Password",
+        "type": "password",
+        "advanced": false,
+        "privacy": "password",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "movieCategory",
+        "label": "Category",
+        "helpText": "Adding a category specific to Radarr avoids conflicts with unrelated non-Radarr downloads. Using a category is optional, but strongly recommended.",
+        "value": "radarr",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 7,
+        "name": "movieImportedCategory",
+        "label": "Post-Import Category",
+        "helpText": "Category for Radarr to set after it has imported the download. Radarr will not remove torrents in that category even if seeding finished. Leave blank to keep same category.",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 8,
+        "name": "recentMoviePriority",
+        "label": "Recent Priority",
+        "helpText": "Priority to use when grabbing movies that aired within the last 21 days",
+        "value": 0,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "Last",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "First",
+            "order": 1,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 9,
+        "name": "olderMoviePriority",
+        "label": "Older Priority",
+        "helpText": "Priority to use when grabbing movies that aired over 21 days ago",
+        "value": 0,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "Last",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "First",
+            "order": 1,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 10,
+        "name": "intialState",
+        "label": "Initial State",
+        "helpText": "Initial state for torrents added to uTorrent",
+        "value": 0,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "Start",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "ForceStart",
+            "order": 1,
+            "dividerAfter": false
+          },
+          {
+            "value": 2,
+            "name": "Pause",
+            "order": 2,
+            "dividerAfter": false
+          },
+          {
+            "value": 3,
+            "name": "Stop",
+            "order": 3,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "uTorrent",
+    "implementation": "UTorrent",
+    "configContract": "UTorrentSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#utorrent",
+    "message": {
+      "message": "uTorrent has a history of including cryptominers, malware and ads, we strongly encourage you to choose a different client.",
+      "type": "warning"
+    },
+    "tags": [],
+    "presets": []
+  },
+  {
+    "enable": false,
+    "protocol": "torrent",
+    "priority": 1,
+    "removeCompletedDownloads": true,
+    "removeFailedDownloads": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "host",
+        "label": "Host",
+        "value": "localhost",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "port",
+        "label": "Port",
+        "value": 9091,
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "useSsl",
+        "label": "Use SSL",
+        "helpText": "Use secure connection when connection to Transmission",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "urlBase",
+        "label": "URL Base",
+        "helpText": "Adds a prefix to the Transmission rpc url, eg http://[host]:[port]/[urlBase]/rpc, defaults to '/transmission/'",
+        "value": "/transmission/",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "username",
+        "label": "Username",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "userName",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "password",
+        "label": "Password",
+        "type": "password",
+        "advanced": false,
+        "privacy": "password",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "movieCategory",
+        "label": "Category",
+        "helpText": "Adding a category specific to Radarr avoids conflicts with unrelated non-Radarr downloads. Using a category is optional, but strongly recommended. Transmission 4.0 and newer applies the category as a label; earlier versions create a [category] subdirectory in the output directory.",
+        "value": "radarr",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 7,
+        "name": "movieImportedCategory",
+        "label": "Post-Import Category",
+        "helpText": "Category for Radarr to set after it has imported the download. Radarr will not remove torrents in that category even if seeding finished. Leave blank to keep same category.",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 8,
+        "name": "movieDirectory",
+        "label": "Directory",
+        "helpText": "Optional location to put downloads in, leave blank to use the default Transmission location",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 9,
+        "name": "recentMoviePriority",
+        "label": "Recent Priority",
+        "helpText": "Priority to use when grabbing movies that aired within the last 21 days",
+        "value": 0,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "Last",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "First",
+            "order": 1,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 10,
+        "name": "olderMoviePriority",
+        "label": "Older Priority",
+        "helpText": "Priority to use when grabbing movies that aired over 21 days ago",
+        "value": 0,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "Last",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "First",
+            "order": 1,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 11,
+        "name": "addPaused",
+        "label": "Add Paused",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Vuze",
+    "implementation": "Vuze",
+    "configContract": "TransmissionSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#vuze",
+    "tags": [],
+    "presets": []
+  }
+]

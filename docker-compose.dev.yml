@@ -1,0 +1,56 @@
+# Dev stack for arrtemis. DEV ONLY: the API keys and credentials seeded under
+# dev/seed are committed on purpose and must never be used on a real instance.
+#
+# Pinned image tags (also the release versions the OpenAPI specs are pinned to):
+#   radarr       7.0.3.10918-ls331      (floor: >=5)
+#   sonarr       4.0.20.3014-ls9        (floor: >=4)
+#   prowlarr     3.1.0.5799-ls173       (floor: >=1)
+#   qbittorrent  5.3.1_v2.1.3-ls494     (floor: >=5)
+#
+# Host ports are in the 1xxxx range so they never clash with real instances.
+# Seed files are copied into each config volume on first start only.
+x-common: &common
+  restart: unless-stopped
+  environment: &env
+    PUID: '1000'
+    PGID: '1000'
+    TZ: Etc/UTC
+
+services:
+  radarr:
+    <<: *common
+    image: lscr.io/linuxserver/radarr:7.0.3.10918-ls331
+    ports: ['17878:7878']
+    volumes:
+      - ./dev/data/radarr:/config
+      - ./dev/seed/radarr:/seed:ro
+      - ./dev/seed/seed.sh:/custom-cont-init.d/10-seed.sh:ro
+  sonarr:
+    <<: *common
+    image: lscr.io/linuxserver/sonarr:4.0.20.3014-ls9
+    ports: ['18989:8989']
+    volumes:
+      - ./dev/data/sonarr:/config
+      - ./dev/seed/sonarr:/seed:ro
+      - ./dev/seed/seed.sh:/custom-cont-init.d/10-seed.sh:ro
+  prowlarr:
+    <<: *common
+    image: lscr.io/linuxserver/prowlarr:3.1.0.5799-ls173
+    ports: ['19696:9696']
+    volumes:
+      - ./dev/data/prowlarr:/config
+      - ./dev/seed/prowlarr:/seed:ro
+      - ./dev/seed/seed.sh:/custom-cont-init.d/10-seed.sh:ro
+  qbittorrent:
+    <<: *common
+    image: lscr.io/linuxserver/qbittorrent:5.3.1_v2.1.3-ls494
+    environment:
+      <<: *env
+      WEBUI_PORT: '8080'
+      SEED_DEST: /config/qBittorrent/qBittorrent.conf
+    ports: ['18080:8080']
+    volumes:
+      - ./dev/data/qbittorrent:/config
+      - ./dev/data/downloads:/downloads
+      - ./dev/seed/qbittorrent:/seed:ro
+      - ./dev/seed/seed.sh:/custom-cont-init.d/10-seed.sh:ro

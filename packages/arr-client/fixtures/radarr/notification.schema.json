@@ -1,0 +1,3144 @@
+[
+  {
+    "onGrab": false,
+    "onDownload": false,
+    "onUpgrade": false,
+    "onRename": false,
+    "onMovieAdded": false,
+    "onMovieDelete": false,
+    "onMovieFileDelete": false,
+    "onMovieFileDeleteForUpgrade": false,
+    "onHealthIssue": false,
+    "includeHealthWarnings": false,
+    "onHealthRestored": false,
+    "onApplicationUpdate": false,
+    "onManualInteractionRequired": false,
+    "supportsOnGrab": true,
+    "supportsOnDownload": true,
+    "supportsOnUpgrade": true,
+    "supportsOnRename": false,
+    "supportsOnMovieAdded": true,
+    "supportsOnMovieDelete": true,
+    "supportsOnMovieFileDelete": true,
+    "supportsOnMovieFileDeleteForUpgrade": true,
+    "supportsOnHealthIssue": true,
+    "supportsOnHealthRestored": true,
+    "supportsOnApplicationUpdate": true,
+    "supportsOnManualInteractionRequired": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "serverUrl",
+        "label": "Apprise Server URL",
+        "helpText": "Apprise server URL, including http(s):// and port if needed",
+        "helpLink": "https://github.com/caronc/apprise-api",
+        "type": "url",
+        "advanced": false,
+        "privacy": "normal",
+        "placeholder": "http://localhost:8000",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "configurationKey",
+        "label": "Apprise Configuration Key",
+        "helpText": "Configuration Key for the Persistent Storage Solution. Leave empty if Stateless URLs is used.",
+        "helpLink": "https://github.com/caronc/apprise-api#persistent-storage-solution",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "statelessUrls",
+        "label": "Apprise Stateless URLs",
+        "helpText": "One or more URLs separated by commas identifying where the notification should be sent to. Leave empty if Persistent Storage is used.",
+        "helpLink": "https://github.com/caronc/apprise#productivity-based-notifications",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "notificationType",
+        "label": "Apprise Notification Type",
+        "value": 0,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "Info",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "Success",
+            "order": 1,
+            "dividerAfter": false
+          },
+          {
+            "value": 2,
+            "name": "Warning",
+            "order": 2,
+            "dividerAfter": false
+          },
+          {
+            "value": 3,
+            "name": "Failure",
+            "order": 3,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "tags",
+        "label": "Apprise Tags",
+        "helpText": "Optionally notify only those tagged accordingly.",
+        "value": [],
+        "type": "tag",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "includePoster",
+        "label": "Include Poster",
+        "helpText": "Include poster in message",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "authUsername",
+        "label": "Username",
+        "helpText": "HTTP Basic Auth Username",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "userName",
+        "isFloat": false
+      },
+      {
+        "order": 7,
+        "name": "authPassword",
+        "label": "Password",
+        "helpText": "HTTP Basic Auth Password",
+        "type": "password",
+        "advanced": false,
+        "privacy": "password",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Apprise",
+    "implementation": "Apprise",
+    "configContract": "AppriseSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#apprise",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "onGrab": false,
+    "onDownload": false,
+    "onUpgrade": false,
+    "onRename": false,
+    "onMovieAdded": false,
+    "onMovieDelete": false,
+    "onMovieFileDelete": false,
+    "onMovieFileDeleteForUpgrade": false,
+    "onHealthIssue": false,
+    "includeHealthWarnings": false,
+    "onHealthRestored": false,
+    "onApplicationUpdate": false,
+    "onManualInteractionRequired": false,
+    "supportsOnGrab": true,
+    "supportsOnDownload": true,
+    "supportsOnUpgrade": true,
+    "supportsOnRename": true,
+    "supportsOnMovieAdded": true,
+    "supportsOnMovieDelete": true,
+    "supportsOnMovieFileDelete": true,
+    "supportsOnMovieFileDeleteForUpgrade": true,
+    "supportsOnHealthIssue": true,
+    "supportsOnHealthRestored": true,
+    "supportsOnApplicationUpdate": true,
+    "supportsOnManualInteractionRequired": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "path",
+        "label": "Path",
+        "type": "filePath",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "arguments",
+        "label": "Arguments",
+        "helpText": "Arguments to pass to the script",
+        "type": "textbox",
+        "advanced": false,
+        "hidden": "hiddenIfNotSet",
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Custom Script",
+    "implementation": "CustomScript",
+    "configContract": "CustomScriptSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#customscript",
+    "message": {
+      "message": "Testing will execute the script with the EventType set to Test, ensure your script handles this correctly",
+      "type": "warning"
+    },
+    "tags": [],
+    "presets": []
+  },
+  {
+    "onGrab": false,
+    "onDownload": false,
+    "onUpgrade": false,
+    "onRename": false,
+    "onMovieAdded": false,
+    "onMovieDelete": false,
+    "onMovieFileDelete": false,
+    "onMovieFileDeleteForUpgrade": false,
+    "onHealthIssue": false,
+    "includeHealthWarnings": false,
+    "onHealthRestored": false,
+    "onApplicationUpdate": false,
+    "onManualInteractionRequired": false,
+    "supportsOnGrab": true,
+    "supportsOnDownload": true,
+    "supportsOnUpgrade": true,
+    "supportsOnRename": true,
+    "supportsOnMovieAdded": true,
+    "supportsOnMovieDelete": true,
+    "supportsOnMovieFileDelete": true,
+    "supportsOnMovieFileDeleteForUpgrade": true,
+    "supportsOnHealthIssue": true,
+    "supportsOnHealthRestored": true,
+    "supportsOnApplicationUpdate": true,
+    "supportsOnManualInteractionRequired": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "webHookUrl",
+        "label": "Webhook URL",
+        "helpText": "Discord channel webhook url",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "username",
+        "label": "Username",
+        "helpText": "The username to post as, defaults to Discord webhook default",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "userName",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "avatar",
+        "label": "Avatar",
+        "helpText": "Change the avatar that is used for messages from this integration",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "author",
+        "label": "Author",
+        "helpText": "Override the embed author that shows for this notification. Blank is instance name",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "grabFields",
+        "label": "On Grab Fields",
+        "helpText": "Change the fields that are passed in for this 'on grab' notification",
+        "value": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "type": "select",
+        "advanced": true,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "Overview",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "Rating",
+            "order": 1,
+            "dividerAfter": false
+          },
+          {
+            "value": 2,
+            "name": "Genres",
+            "order": 2,
+            "dividerAfter": false
+          },
+          {
+            "value": 3,
+            "name": "Quality",
+            "order": 3,
+            "dividerAfter": false
+          },
+          {
+            "value": 4,
+            "name": "Group",
+            "order": 4,
+            "dividerAfter": false
+          },
+          {
+            "value": 5,
+            "name": "Size",
+            "order": 5,
+            "dividerAfter": false
+          },
+          {
+            "value": 6,
+            "name": "Links",
+            "order": 6,
+            "dividerAfter": false
+          },
+          {
+            "value": 7,
+            "name": "Release",
+            "order": 7,
+            "dividerAfter": false
+          },
+          {
+            "value": 8,
+            "name": "Poster",
+            "order": 8,
+            "dividerAfter": false
+          },
+          {
+            "value": 9,
+            "name": "Fanart",
+            "order": 9,
+            "dividerAfter": false
+          },
+          {
+            "value": 10,
+            "name": "Indexer",
+            "order": 10,
+            "dividerAfter": false
+          },
+          {
+            "value": 11,
+            "name": "CustomFormats",
+            "order": 11,
+            "dividerAfter": false
+          },
+          {
+            "value": 12,
+            "name": "CustomFormatScore",
+            "order": 12,
+            "dividerAfter": false
+          },
+          {
+            "value": 13,
+            "name": "Tags",
+            "order": 13,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "importFields",
+        "label": "On Import Fields",
+        "helpText": "Change the fields that are passed in for this 'on import' notification",
+        "value": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "type": "select",
+        "advanced": true,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "Overview",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "Rating",
+            "order": 1,
+            "dividerAfter": false
+          },
+          {
+            "value": 2,
+            "name": "Genres",
+            "order": 2,
+            "dividerAfter": false
+          },
+          {
+            "value": 3,
+            "name": "Quality",
+            "order": 3,
+            "dividerAfter": false
+          },
+          {
+            "value": 4,
+            "name": "Codecs",
+            "order": 4,
+            "dividerAfter": false
+          },
+          {
+            "value": 5,
+            "name": "Group",
+            "order": 5,
+            "dividerAfter": false
+          },
+          {
+            "value": 6,
+            "name": "Size",
+            "order": 6,
+            "dividerAfter": false
+          },
+          {
+            "value": 7,
+            "name": "Languages",
+            "order": 7,
+            "dividerAfter": false
+          },
+          {
+            "value": 8,
+            "name": "Subtitles",
+            "order": 8,
+            "dividerAfter": false
+          },
+          {
+            "value": 9,
+            "name": "Links",
+            "order": 9,
+            "dividerAfter": false
+          },
+          {
+            "value": 10,
+            "name": "Release",
+            "order": 10,
+            "dividerAfter": false
+          },
+          {
+            "value": 11,
+            "name": "Poster",
+            "order": 11,
+            "dividerAfter": false
+          },
+          {
+            "value": 12,
+            "name": "Fanart",
+            "order": 12,
+            "dividerAfter": false
+          },
+          {
+            "value": 13,
+            "name": "Tags",
+            "order": 13,
+            "dividerAfter": false
+          },
+          {
+            "value": 14,
+            "name": "CustomFormats",
+            "order": 14,
+            "dividerAfter": false
+          },
+          {
+            "value": 15,
+            "name": "CustomFormatScore",
+            "order": 15,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "manualInteractionFields",
+        "label": "On Manual Interaction Fields",
+        "helpText": "Change the fields that are passed in for this 'on manual interation' notification",
+        "value": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "type": "select",
+        "advanced": true,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "Overview",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "Rating",
+            "order": 1,
+            "dividerAfter": false
+          },
+          {
+            "value": 2,
+            "name": "Genres",
+            "order": 2,
+            "dividerAfter": false
+          },
+          {
+            "value": 3,
+            "name": "Quality",
+            "order": 3,
+            "dividerAfter": false
+          },
+          {
+            "value": 4,
+            "name": "Group",
+            "order": 4,
+            "dividerAfter": false
+          },
+          {
+            "value": 5,
+            "name": "Size",
+            "order": 5,
+            "dividerAfter": false
+          },
+          {
+            "value": 6,
+            "name": "Links",
+            "order": 6,
+            "dividerAfter": false
+          },
+          {
+            "value": 7,
+            "name": "DownloadTitle",
+            "order": 7,
+            "dividerAfter": false
+          },
+          {
+            "value": 8,
+            "name": "Poster",
+            "order": 8,
+            "dividerAfter": false
+          },
+          {
+            "value": 9,
+            "name": "Fanart",
+            "order": 9,
+            "dividerAfter": false
+          },
+          {
+            "value": 10,
+            "name": "Tags",
+            "order": 10,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Discord",
+    "implementation": "Discord",
+    "configContract": "DiscordSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#discord",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "onGrab": false,
+    "onDownload": false,
+    "onUpgrade": false,
+    "onRename": false,
+    "onMovieAdded": false,
+    "onMovieDelete": false,
+    "onMovieFileDelete": false,
+    "onMovieFileDeleteForUpgrade": false,
+    "onHealthIssue": false,
+    "includeHealthWarnings": false,
+    "onHealthRestored": false,
+    "onApplicationUpdate": false,
+    "onManualInteractionRequired": false,
+    "supportsOnGrab": true,
+    "supportsOnDownload": true,
+    "supportsOnUpgrade": true,
+    "supportsOnRename": false,
+    "supportsOnMovieAdded": true,
+    "supportsOnMovieDelete": true,
+    "supportsOnMovieFileDelete": true,
+    "supportsOnMovieFileDeleteForUpgrade": true,
+    "supportsOnHealthIssue": true,
+    "supportsOnHealthRestored": true,
+    "supportsOnApplicationUpdate": true,
+    "supportsOnManualInteractionRequired": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "server",
+        "label": "Server",
+        "helpText": "Hostname or IP of Email server",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "placeholder": "smtp.gmail.com",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "port",
+        "label": "Port",
+        "value": 587,
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "useEncryption",
+        "label": "Use Encryption",
+        "helpText": "Whether to prefer using encryption if configured on the server, to always use encryption via SSL (Port 465 only) or StartTLS (any other port) or to never use encryption",
+        "value": 0,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "Preferred",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "Always",
+            "order": 1,
+            "dividerAfter": false
+          },
+          {
+            "value": 2,
+            "name": "Never",
+            "order": 2,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "username",
+        "label": "Username",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "userName",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "password",
+        "label": "Password",
+        "type": "password",
+        "advanced": false,
+        "privacy": "password",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "from",
+        "label": "From Address",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "placeholder": "example@email.com",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "to",
+        "label": "Recipient Address(es)",
+        "helpText": "Comma separated list of email recipients",
+        "value": [],
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "placeholder": "example@email.com,example1@email.com",
+        "isFloat": false
+      },
+      {
+        "order": 7,
+        "name": "cc",
+        "label": "CC Address(es)",
+        "helpText": "Comma separated list of email cc recipients",
+        "value": [],
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "placeholder": "example@email.com,example1@email.com",
+        "isFloat": false
+      },
+      {
+        "order": 8,
+        "name": "bcc",
+        "label": "BCC Address(es)",
+        "helpText": "Comma separated list of email bcc recipients",
+        "value": [],
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "placeholder": "example@email.com,example1@email.com",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Email",
+    "implementation": "Email",
+    "configContract": "EmailSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#email",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "onGrab": false,
+    "onDownload": false,
+    "onUpgrade": false,
+    "onRename": false,
+    "onMovieAdded": false,
+    "onMovieDelete": false,
+    "onMovieFileDelete": false,
+    "onMovieFileDeleteForUpgrade": false,
+    "onHealthIssue": false,
+    "includeHealthWarnings": false,
+    "onHealthRestored": false,
+    "onApplicationUpdate": false,
+    "onManualInteractionRequired": false,
+    "supportsOnGrab": true,
+    "supportsOnDownload": true,
+    "supportsOnUpgrade": true,
+    "supportsOnRename": true,
+    "supportsOnMovieAdded": false,
+    "supportsOnMovieDelete": true,
+    "supportsOnMovieFileDelete": true,
+    "supportsOnMovieFileDeleteForUpgrade": true,
+    "supportsOnHealthIssue": true,
+    "supportsOnHealthRestored": true,
+    "supportsOnApplicationUpdate": true,
+    "supportsOnManualInteractionRequired": false,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "host",
+        "label": "Host",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "port",
+        "label": "Port",
+        "value": 8096,
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "useSsl",
+        "label": "Use SSL",
+        "helpText": "Connect to Emby/Jellyfin over HTTPS instead of HTTP",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "urlBase",
+        "label": "URL Base",
+        "helpText": "Adds a prefix to the Emby/Jellyfin url, such as http://[host]:[port]/[urlBase]/mediabrowser",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "apiKey",
+        "label": "API Key",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "apiKey",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "notify",
+        "label": "Send Notifications",
+        "helpText": "Have Emby send notifications to configured providers. Not supported on Jellyfin.",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "updateLibrary",
+        "label": "Update Library",
+        "helpText": "Update Library on Import, Rename, or Delete",
+        "value": true,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 7,
+        "name": "mapFrom",
+        "label": "Map Paths From",
+        "helpText": "Radarr path, used to modify movie paths when Emby/Jellyfin sees library path location differently from Radarr (Requires 'Update Library')",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 8,
+        "name": "mapTo",
+        "label": "Map Paths To",
+        "helpText": "Emby/Jellyfin path, used to modify movie paths when Emby/Jellyfin sees library path location differently from Radarr (Requires 'Update Library')",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Emby / Jellyfin",
+    "implementation": "MediaBrowser",
+    "configContract": "MediaBrowserSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#mediabrowser",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "onGrab": false,
+    "onDownload": false,
+    "onUpgrade": false,
+    "onRename": false,
+    "onMovieAdded": false,
+    "onMovieDelete": false,
+    "onMovieFileDelete": false,
+    "onMovieFileDeleteForUpgrade": false,
+    "onHealthIssue": false,
+    "includeHealthWarnings": false,
+    "onHealthRestored": false,
+    "onApplicationUpdate": false,
+    "onManualInteractionRequired": false,
+    "supportsOnGrab": true,
+    "supportsOnDownload": true,
+    "supportsOnUpgrade": true,
+    "supportsOnRename": false,
+    "supportsOnMovieAdded": true,
+    "supportsOnMovieDelete": true,
+    "supportsOnMovieFileDelete": true,
+    "supportsOnMovieFileDeleteForUpgrade": true,
+    "supportsOnHealthIssue": true,
+    "supportsOnHealthRestored": true,
+    "supportsOnApplicationUpdate": true,
+    "supportsOnManualInteractionRequired": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "server",
+        "label": "Gotify Server",
+        "helpText": "Gotify server URL, including http(s):// and port if needed",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "appToken",
+        "label": "App Token",
+        "helpText": "The Application Token generated by Gotify",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "apiKey",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "priority",
+        "label": "Priority",
+        "helpText": "Priority of the notification",
+        "value": 5,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "Min",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 2,
+            "name": "Low",
+            "order": 2,
+            "dividerAfter": false
+          },
+          {
+            "value": 5,
+            "name": "Normal",
+            "order": 5,
+            "dividerAfter": false
+          },
+          {
+            "value": 8,
+            "name": "High",
+            "order": 8,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "includeMoviePoster",
+        "label": "Include Movie Poster",
+        "helpText": "Include movie poster in message",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "metadataLinks",
+        "label": "Metadata Links",
+        "helpText": "Add a links to movie metadata when sending notifications",
+        "value": [],
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "TMDb",
+            "order": 7,
+            "hint": "(0)",
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "IMDb",
+            "order": 10,
+            "hint": "(1)",
+            "dividerAfter": false
+          },
+          {
+            "value": 2,
+            "name": "Trakt",
+            "order": 13,
+            "hint": "(2)",
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "preferredMetadataLink",
+        "label": "Preferred Metadata Link",
+        "helpText": "Metadata link for clients that only support a single link",
+        "value": 0,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "TMDb",
+            "order": 7,
+            "hint": "(0)",
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "IMDb",
+            "order": 10,
+            "hint": "(1)",
+            "dividerAfter": false
+          },
+          {
+            "value": 2,
+            "name": "Trakt",
+            "order": 13,
+            "hint": "(2)",
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Gotify",
+    "implementation": "Gotify",
+    "configContract": "GotifySettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#gotify",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "onGrab": false,
+    "onDownload": false,
+    "onUpgrade": false,
+    "onRename": false,
+    "onMovieAdded": false,
+    "onMovieDelete": false,
+    "onMovieFileDelete": false,
+    "onMovieFileDeleteForUpgrade": false,
+    "onHealthIssue": false,
+    "includeHealthWarnings": false,
+    "onHealthRestored": false,
+    "onApplicationUpdate": false,
+    "onManualInteractionRequired": false,
+    "supportsOnGrab": true,
+    "supportsOnDownload": true,
+    "supportsOnUpgrade": true,
+    "supportsOnRename": false,
+    "supportsOnMovieAdded": true,
+    "supportsOnMovieDelete": true,
+    "supportsOnMovieFileDelete": true,
+    "supportsOnMovieFileDeleteForUpgrade": true,
+    "supportsOnHealthIssue": true,
+    "supportsOnHealthRestored": true,
+    "supportsOnApplicationUpdate": true,
+    "supportsOnManualInteractionRequired": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "apiKey",
+        "label": "API Key",
+        "helpText": "The API Key from your Join account settings (click Join API button).",
+        "helpLink": "https://joinjoaomgcd.appspot.com/",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "apiKey",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "deviceIds",
+        "label": "Device IDs",
+        "helpText": "Deprecated, use Device Names instead. Comma separated list of Device IDs you'd like to send notifications to. If unset, all devices will receive notifications.",
+        "type": "textbox",
+        "advanced": false,
+        "hidden": "hiddenIfNotSet",
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "deviceNames",
+        "label": "Device Names",
+        "helpText": "Comma separated list of full or partial device names you'd like to send notifications to. If unset, all devices will receive notifications.",
+        "helpLink": "https://joaoapps.com/join/api/",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "priority",
+        "label": "Notification Priority",
+        "value": 0,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": -2,
+            "name": "Silent",
+            "order": -2,
+            "dividerAfter": false
+          },
+          {
+            "value": -1,
+            "name": "Quiet",
+            "order": -1,
+            "dividerAfter": false
+          },
+          {
+            "value": 0,
+            "name": "Normal",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "High",
+            "order": 1,
+            "dividerAfter": false
+          },
+          {
+            "value": 2,
+            "name": "Emergency",
+            "order": 2,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Join",
+    "implementation": "Join",
+    "configContract": "JoinSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#join",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "onGrab": false,
+    "onDownload": false,
+    "onUpgrade": false,
+    "onRename": false,
+    "onMovieAdded": false,
+    "onMovieDelete": false,
+    "onMovieFileDelete": false,
+    "onMovieFileDeleteForUpgrade": false,
+    "onHealthIssue": false,
+    "includeHealthWarnings": false,
+    "onHealthRestored": false,
+    "onApplicationUpdate": false,
+    "onManualInteractionRequired": false,
+    "supportsOnGrab": true,
+    "supportsOnDownload": true,
+    "supportsOnUpgrade": true,
+    "supportsOnRename": true,
+    "supportsOnMovieAdded": false,
+    "supportsOnMovieDelete": true,
+    "supportsOnMovieFileDelete": true,
+    "supportsOnMovieFileDeleteForUpgrade": true,
+    "supportsOnHealthIssue": true,
+    "supportsOnHealthRestored": true,
+    "supportsOnApplicationUpdate": true,
+    "supportsOnManualInteractionRequired": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "host",
+        "label": "Host",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "port",
+        "label": "Port",
+        "value": 8080,
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "useSsl",
+        "label": "Use SSL",
+        "helpText": "Connect to Kodi over HTTPS instead of HTTP",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "urlBase",
+        "label": "URL Base",
+        "helpText": "Adds a prefix to the Kodi url, such as http://[host]:[port]/[urlBase]/kodi",
+        "value": "/jsonrpc",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "username",
+        "label": "Username",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "userName",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "password",
+        "label": "Password",
+        "type": "password",
+        "advanced": false,
+        "privacy": "password",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "displayTime",
+        "label": "Display Time",
+        "helpText": "How long the notification will be displayed for (In seconds)",
+        "value": 5,
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 7,
+        "name": "notify",
+        "label": "GUI Notification",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 8,
+        "name": "updateLibrary",
+        "label": "Update Library",
+        "helpText": "Update library on Import & Rename?",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 9,
+        "name": "cleanLibrary",
+        "label": "Clean Library",
+        "helpText": "Clean library after update",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 10,
+        "name": "alwaysUpdate",
+        "label": "Always Update",
+        "helpText": "Update library even when a video is playing?",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Kodi",
+    "implementation": "Xbmc",
+    "configContract": "XbmcSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#xbmc",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "onGrab": false,
+    "onDownload": false,
+    "onUpgrade": false,
+    "onRename": false,
+    "onMovieAdded": false,
+    "onMovieDelete": false,
+    "onMovieFileDelete": false,
+    "onMovieFileDeleteForUpgrade": false,
+    "onHealthIssue": false,
+    "includeHealthWarnings": false,
+    "onHealthRestored": false,
+    "onApplicationUpdate": false,
+    "onManualInteractionRequired": false,
+    "supportsOnGrab": true,
+    "supportsOnDownload": true,
+    "supportsOnUpgrade": true,
+    "supportsOnRename": false,
+    "supportsOnMovieAdded": true,
+    "supportsOnMovieDelete": true,
+    "supportsOnMovieFileDelete": true,
+    "supportsOnMovieFileDeleteForUpgrade": true,
+    "supportsOnHealthIssue": true,
+    "supportsOnHealthRestored": true,
+    "supportsOnApplicationUpdate": true,
+    "supportsOnManualInteractionRequired": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "apiKey",
+        "label": "API Key",
+        "helpText": "The API key generated from MailGun",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "useEuEndpoint",
+        "label": "Use EU Endpoint",
+        "helpText": "Enable to use the EU MailGun endpoint",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "from",
+        "label": "From Address",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "senderDomain",
+        "label": "Sender Domain",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "recipients",
+        "label": "Recipient Address(es)",
+        "value": [],
+        "type": "tag",
+        "advanced": false,
+        "privacy": "normal",
+        "placeholder": "example@email.com,example1@email.com",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Mailgun",
+    "implementation": "MailGun",
+    "configContract": "MailgunSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#mailgun",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "onGrab": false,
+    "onDownload": false,
+    "onUpgrade": false,
+    "onRename": false,
+    "onMovieAdded": false,
+    "onMovieDelete": false,
+    "onMovieFileDelete": false,
+    "onMovieFileDeleteForUpgrade": false,
+    "onHealthIssue": false,
+    "includeHealthWarnings": false,
+    "onHealthRestored": false,
+    "onApplicationUpdate": false,
+    "onManualInteractionRequired": false,
+    "supportsOnGrab": true,
+    "supportsOnDownload": true,
+    "supportsOnUpgrade": true,
+    "supportsOnRename": true,
+    "supportsOnMovieAdded": true,
+    "supportsOnMovieDelete": true,
+    "supportsOnMovieFileDelete": true,
+    "supportsOnMovieFileDeleteForUpgrade": true,
+    "supportsOnHealthIssue": true,
+    "supportsOnHealthRestored": true,
+    "supportsOnApplicationUpdate": true,
+    "supportsOnManualInteractionRequired": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "aPIKey",
+        "label": "API Key",
+        "helpText": "Your API key from your profile",
+        "helpLink": "https://notifiarr.com",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "apiKey",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Notifiarr",
+    "implementation": "Notifiarr",
+    "configContract": "NotifiarrSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#notifiarr",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "onGrab": false,
+    "onDownload": false,
+    "onUpgrade": false,
+    "onRename": false,
+    "onMovieAdded": false,
+    "onMovieDelete": false,
+    "onMovieFileDelete": false,
+    "onMovieFileDeleteForUpgrade": false,
+    "onHealthIssue": false,
+    "includeHealthWarnings": false,
+    "onHealthRestored": false,
+    "onApplicationUpdate": false,
+    "onManualInteractionRequired": false,
+    "supportsOnGrab": true,
+    "supportsOnDownload": true,
+    "supportsOnUpgrade": true,
+    "supportsOnRename": false,
+    "supportsOnMovieAdded": true,
+    "supportsOnMovieDelete": true,
+    "supportsOnMovieFileDelete": true,
+    "supportsOnMovieFileDeleteForUpgrade": true,
+    "supportsOnHealthIssue": true,
+    "supportsOnHealthRestored": true,
+    "supportsOnApplicationUpdate": true,
+    "supportsOnManualInteractionRequired": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "serverUrl",
+        "label": "Server URL",
+        "helpText": "Leave blank to use public server (https://ntfy.sh)",
+        "helpLink": "https://ntfy.sh/docs/install/",
+        "type": "url",
+        "advanced": false,
+        "privacy": "normal",
+        "placeholder": "https://ntfy.sh",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "accessToken",
+        "label": "Access Token",
+        "helpText": "Optional token-based authorization. Takes priority over username/password",
+        "helpLink": "https://docs.ntfy.sh/config/#access-tokens",
+        "type": "password",
+        "advanced": false,
+        "privacy": "apiKey",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "userName",
+        "label": "Username",
+        "helpText": "Optional username",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "userName",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "password",
+        "label": "Password",
+        "helpText": "Optional password",
+        "type": "password",
+        "advanced": false,
+        "privacy": "password",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "priority",
+        "label": "Priority",
+        "value": 3,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 1,
+            "name": "Min",
+            "order": 1,
+            "dividerAfter": false
+          },
+          {
+            "value": 2,
+            "name": "Low",
+            "order": 2,
+            "dividerAfter": false
+          },
+          {
+            "value": 3,
+            "name": "Default",
+            "order": 3,
+            "dividerAfter": false
+          },
+          {
+            "value": 4,
+            "name": "High",
+            "order": 4,
+            "dividerAfter": false
+          },
+          {
+            "value": 5,
+            "name": "Max",
+            "order": 5,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "topics",
+        "label": "Topics",
+        "helpText": "List of Topics to send notifications to",
+        "value": [],
+        "type": "tag",
+        "advanced": false,
+        "privacy": "normal",
+        "placeholder": "Topic1234,Topic4321",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "tags",
+        "label": "Ntfy Tags and Emojis",
+        "helpText": "Optional list of tags or emojis to use",
+        "helpLink": "https://ntfy.sh/docs/emojis/",
+        "type": "tag",
+        "advanced": false,
+        "privacy": "normal",
+        "placeholder": "warning,skull",
+        "isFloat": false
+      },
+      {
+        "order": 7,
+        "name": "clickUrl",
+        "label": "Click Url",
+        "helpText": "Optional link when user clicks notification",
+        "type": "url",
+        "advanced": false,
+        "privacy": "normal",
+        "placeholder": "https://myserver.example.com/radarr",
+        "isFloat": false
+      },
+      {
+        "order": 8,
+        "name": "headers",
+        "label": "Headers",
+        "value": [],
+        "type": "keyValueList",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "ntfy.sh",
+    "implementation": "Ntfy",
+    "configContract": "NtfySettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#ntfy",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "onGrab": false,
+    "onDownload": false,
+    "onUpgrade": false,
+    "onRename": false,
+    "onMovieAdded": false,
+    "onMovieDelete": false,
+    "onMovieFileDelete": false,
+    "onMovieFileDeleteForUpgrade": false,
+    "onHealthIssue": false,
+    "includeHealthWarnings": false,
+    "onHealthRestored": false,
+    "onApplicationUpdate": false,
+    "onManualInteractionRequired": false,
+    "supportsOnGrab": false,
+    "supportsOnDownload": true,
+    "supportsOnUpgrade": true,
+    "supportsOnRename": true,
+    "supportsOnMovieAdded": false,
+    "supportsOnMovieDelete": true,
+    "supportsOnMovieFileDelete": true,
+    "supportsOnMovieFileDeleteForUpgrade": true,
+    "supportsOnHealthIssue": false,
+    "supportsOnHealthRestored": false,
+    "supportsOnApplicationUpdate": false,
+    "supportsOnManualInteractionRequired": false,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "server",
+        "label": "Server",
+        "helpText": "Select server from plex.tv account after authenticating",
+        "type": "select",
+        "advanced": false,
+        "selectOptionsProviderAction": "servers",
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "host",
+        "label": "Host",
+        "value": "",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "port",
+        "label": "Port",
+        "value": 32400,
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "useSsl",
+        "label": "Use SSL",
+        "helpText": "Connect to Plex over HTTPS instead of HTTP",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "urlBase",
+        "label": "URL Base",
+        "helpText": "Adds a prefix to the Plex url, such as http://[host]:[port]/[urlBase]/plex",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "authToken",
+        "label": "Auth Token",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "apiKey",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "signIn",
+        "label": "Authenticate with Plex.tv",
+        "value": "startOAuth",
+        "type": "oAuth",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 7,
+        "name": "updateLibrary",
+        "label": "Update Library",
+        "value": true,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 8,
+        "name": "mapFrom",
+        "label": "Map Paths From",
+        "helpText": "Radarr path, used to modify movie paths when Plex sees library path location differently from Radarr (Requires 'Update Library')",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 9,
+        "name": "mapTo",
+        "label": "Map Paths To",
+        "helpText": "Plex path, used to modify movie paths when Plex sees library path location differently from Radarr (Requires 'Update Library')",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Plex Media Server",
+    "implementation": "PlexServer",
+    "configContract": "PlexServerSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#plexserver",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "onGrab": false,
+    "onDownload": false,
+    "onUpgrade": false,
+    "onRename": false,
+    "onMovieAdded": false,
+    "onMovieDelete": false,
+    "onMovieFileDelete": false,
+    "onMovieFileDeleteForUpgrade": false,
+    "onHealthIssue": false,
+    "includeHealthWarnings": false,
+    "onHealthRestored": false,
+    "onApplicationUpdate": false,
+    "onManualInteractionRequired": false,
+    "supportsOnGrab": true,
+    "supportsOnDownload": true,
+    "supportsOnUpgrade": true,
+    "supportsOnRename": false,
+    "supportsOnMovieAdded": true,
+    "supportsOnMovieDelete": true,
+    "supportsOnMovieFileDelete": true,
+    "supportsOnMovieFileDeleteForUpgrade": true,
+    "supportsOnHealthIssue": true,
+    "supportsOnHealthRestored": true,
+    "supportsOnApplicationUpdate": true,
+    "supportsOnManualInteractionRequired": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "apiKey",
+        "label": "API Key",
+        "helpLink": "https://www.prowlapp.com/api_settings.php",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "apiKey",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "priority",
+        "label": "Priority",
+        "value": 0,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": -2,
+            "name": "VeryLow",
+            "order": -2,
+            "dividerAfter": false
+          },
+          {
+            "value": -1,
+            "name": "Low",
+            "order": -1,
+            "dividerAfter": false
+          },
+          {
+            "value": 0,
+            "name": "Normal",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "High",
+            "order": 1,
+            "dividerAfter": false
+          },
+          {
+            "value": 2,
+            "name": "Emergency",
+            "order": 2,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Prowl",
+    "implementation": "Prowl",
+    "configContract": "ProwlSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#prowl",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "onGrab": false,
+    "onDownload": false,
+    "onUpgrade": false,
+    "onRename": false,
+    "onMovieAdded": false,
+    "onMovieDelete": false,
+    "onMovieFileDelete": false,
+    "onMovieFileDeleteForUpgrade": false,
+    "onHealthIssue": false,
+    "includeHealthWarnings": false,
+    "onHealthRestored": false,
+    "onApplicationUpdate": false,
+    "onManualInteractionRequired": false,
+    "supportsOnGrab": true,
+    "supportsOnDownload": true,
+    "supportsOnUpgrade": true,
+    "supportsOnRename": false,
+    "supportsOnMovieAdded": true,
+    "supportsOnMovieDelete": true,
+    "supportsOnMovieFileDelete": true,
+    "supportsOnMovieFileDeleteForUpgrade": true,
+    "supportsOnHealthIssue": true,
+    "supportsOnHealthRestored": true,
+    "supportsOnApplicationUpdate": true,
+    "supportsOnManualInteractionRequired": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "apiKey",
+        "label": "Access Token",
+        "helpLink": "https://www.pushbullet.com/#settings/account",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "apiKey",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "deviceIds",
+        "label": "Device IDs",
+        "helpText": "List of device IDs (leave blank to send to all devices)",
+        "value": [],
+        "type": "device",
+        "advanced": false,
+        "privacy": "normal",
+        "placeholder": "123456789,987654321",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "channelTags",
+        "label": "Channel Tags",
+        "helpText": "List of Channel Tags to send notifications to",
+        "value": [],
+        "type": "tag",
+        "advanced": false,
+        "privacy": "normal",
+        "placeholder": "Channel1234,Channel4321",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "senderId",
+        "label": "Sender ID",
+        "helpText": "The device ID to send notifications from, use device_iden in the device's URL on pushbullet.com (leave blank to send from yourself)",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Pushbullet",
+    "implementation": "PushBullet",
+    "configContract": "PushBulletSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#pushbullet",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "onGrab": false,
+    "onDownload": false,
+    "onUpgrade": false,
+    "onRename": false,
+    "onMovieAdded": false,
+    "onMovieDelete": false,
+    "onMovieFileDelete": false,
+    "onMovieFileDeleteForUpgrade": false,
+    "onHealthIssue": false,
+    "includeHealthWarnings": false,
+    "onHealthRestored": false,
+    "onApplicationUpdate": false,
+    "onManualInteractionRequired": false,
+    "supportsOnGrab": true,
+    "supportsOnDownload": true,
+    "supportsOnUpgrade": true,
+    "supportsOnRename": false,
+    "supportsOnMovieAdded": true,
+    "supportsOnMovieDelete": true,
+    "supportsOnMovieFileDelete": true,
+    "supportsOnMovieFileDeleteForUpgrade": true,
+    "supportsOnHealthIssue": true,
+    "supportsOnHealthRestored": true,
+    "supportsOnApplicationUpdate": true,
+    "supportsOnManualInteractionRequired": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "notificationName",
+        "label": "Notification Name",
+        "helpText": "Notification name from Notifications tab of the Pushcut app",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "apiKey",
+        "label": "API Key",
+        "helpText": "API Keys can be managed in the Account view of the Pushcut app",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "apiKey",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "timeSensitive",
+        "label": "Time Sensitive",
+        "helpText": "Enable to mark the notification as \"Time Sensitive\"",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "includePoster",
+        "label": "Include Poster",
+        "helpText": "Include poster with notification",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "metadataLinks",
+        "label": "Metadata Links",
+        "helpText": "Add a links to series metadata when sending notifications",
+        "value": [],
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "TMDb",
+            "order": 7,
+            "hint": "(0)",
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "IMDb",
+            "order": 10,
+            "hint": "(1)",
+            "dividerAfter": false
+          },
+          {
+            "value": 2,
+            "name": "Trakt",
+            "order": 13,
+            "hint": "(2)",
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Pushcut",
+    "implementation": "Pushcut",
+    "configContract": "PushcutSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#pushcut",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "onGrab": false,
+    "onDownload": false,
+    "onUpgrade": false,
+    "onRename": false,
+    "onMovieAdded": false,
+    "onMovieDelete": false,
+    "onMovieFileDelete": false,
+    "onMovieFileDeleteForUpgrade": false,
+    "onHealthIssue": false,
+    "includeHealthWarnings": false,
+    "onHealthRestored": false,
+    "onApplicationUpdate": false,
+    "onManualInteractionRequired": false,
+    "supportsOnGrab": true,
+    "supportsOnDownload": true,
+    "supportsOnUpgrade": true,
+    "supportsOnRename": false,
+    "supportsOnMovieAdded": true,
+    "supportsOnMovieDelete": true,
+    "supportsOnMovieFileDelete": true,
+    "supportsOnMovieFileDeleteForUpgrade": true,
+    "supportsOnHealthIssue": true,
+    "supportsOnHealthRestored": true,
+    "supportsOnApplicationUpdate": true,
+    "supportsOnManualInteractionRequired": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "apiKey",
+        "label": "API Key",
+        "helpLink": "https://pushover.net/apps/clone/radarr",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "apiKey",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "userKey",
+        "label": "User Key",
+        "helpLink": "https://pushover.net/",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "userName",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "devices",
+        "label": "Devices",
+        "helpText": "List of device names (leave blank to send to all devices)",
+        "value": [],
+        "type": "tag",
+        "advanced": false,
+        "privacy": "normal",
+        "placeholder": "device1",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "priority",
+        "label": "Priority",
+        "value": 0,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": -2,
+            "name": "Silent",
+            "order": -2,
+            "dividerAfter": false
+          },
+          {
+            "value": -1,
+            "name": "Quiet",
+            "order": -1,
+            "dividerAfter": false
+          },
+          {
+            "value": 0,
+            "name": "Normal",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "High",
+            "order": 1,
+            "dividerAfter": false
+          },
+          {
+            "value": 2,
+            "name": "Emergency",
+            "order": 2,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "retry",
+        "label": "Retry",
+        "helpText": "Interval to retry Emergency alerts, minimum 30 seconds",
+        "value": 0,
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "expire",
+        "label": "Expire",
+        "helpText": "Maximum time to retry Emergency alerts, maximum 86400 seconds",
+        "value": 0,
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "ttl",
+        "label": "Time To Live",
+        "helpText": "Time in seconds before the message expires. Set to 0 for unlimited duration",
+        "value": 0,
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 7,
+        "name": "sound",
+        "label": "Sound",
+        "helpText": "Notification sound, leave blank to use the default",
+        "helpLink": "https://pushover.net/api#sounds",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Pushover",
+    "implementation": "Pushover",
+    "configContract": "PushoverSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#pushover",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "onGrab": false,
+    "onDownload": false,
+    "onUpgrade": false,
+    "onRename": false,
+    "onMovieAdded": false,
+    "onMovieDelete": false,
+    "onMovieFileDelete": false,
+    "onMovieFileDeleteForUpgrade": false,
+    "onHealthIssue": false,
+    "includeHealthWarnings": false,
+    "onHealthRestored": false,
+    "onApplicationUpdate": false,
+    "onManualInteractionRequired": false,
+    "supportsOnGrab": true,
+    "supportsOnDownload": true,
+    "supportsOnUpgrade": true,
+    "supportsOnRename": false,
+    "supportsOnMovieAdded": true,
+    "supportsOnMovieDelete": true,
+    "supportsOnMovieFileDelete": true,
+    "supportsOnMovieFileDeleteForUpgrade": true,
+    "supportsOnHealthIssue": true,
+    "supportsOnHealthRestored": true,
+    "supportsOnApplicationUpdate": true,
+    "supportsOnManualInteractionRequired": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "apiKey",
+        "label": "API Key",
+        "helpLink": "https://www.pushsafer.com/en/pushapi_ext#API-K",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "apiKey",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "deviceIds",
+        "label": "Device IDs",
+        "helpText": "Device Group ID or list of Device IDs (leave blank to send to all devices)",
+        "value": [],
+        "type": "tag",
+        "advanced": false,
+        "privacy": "normal",
+        "placeholder": "123456789|987654321",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "priority",
+        "label": "Priority",
+        "value": 0,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": -2,
+            "name": "Silent",
+            "order": -2,
+            "dividerAfter": false
+          },
+          {
+            "value": -1,
+            "name": "Quiet",
+            "order": -1,
+            "dividerAfter": false
+          },
+          {
+            "value": 0,
+            "name": "Normal",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "High",
+            "order": 1,
+            "dividerAfter": false
+          },
+          {
+            "value": 2,
+            "name": "Emergency",
+            "order": 2,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "retry",
+        "label": "Retry",
+        "helpText": "Interval to retry Emergency alerts, minimum 60 seconds",
+        "value": 0,
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "expire",
+        "label": "Expire",
+        "helpText": "Maximum time to retry Emergency alerts, maximum 10800 seconds",
+        "value": 0,
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "sound",
+        "label": "Sound",
+        "helpText": "Notification sound 0-62 (leave blank to use the default)",
+        "helpLink": "https://www.pushsafer.com/en/pushapi_ext#API-S",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "vibration",
+        "label": "Vibration",
+        "helpText": "Vibration pattern 1-3 (leave blank to use the device default)",
+        "helpLink": "https://www.pushsafer.com/en/pushapi_ext#API-V",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 7,
+        "name": "icon",
+        "label": "Icon",
+        "helpText": "Icon number 1-181 (leave blank to use the default Pushsafer icon)",
+        "helpLink": "https://www.pushsafer.com/en/pushapi_ext#API-I",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 8,
+        "name": "iconColor",
+        "label": "Icon Color",
+        "helpText": "Icon color in hex format (leave blank to use the default Pushsafer icon color)",
+        "helpLink": "https://www.pushsafer.com/en/pushapi_ext#API-C",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Pushsafer",
+    "implementation": "Pushsafer",
+    "configContract": "PushsaferSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#pushsafer",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "onGrab": false,
+    "onDownload": false,
+    "onUpgrade": false,
+    "onRename": false,
+    "onMovieAdded": false,
+    "onMovieDelete": false,
+    "onMovieFileDelete": false,
+    "onMovieFileDeleteForUpgrade": false,
+    "onHealthIssue": false,
+    "includeHealthWarnings": false,
+    "onHealthRestored": false,
+    "onApplicationUpdate": false,
+    "onManualInteractionRequired": false,
+    "supportsOnGrab": true,
+    "supportsOnDownload": true,
+    "supportsOnUpgrade": true,
+    "supportsOnRename": false,
+    "supportsOnMovieAdded": true,
+    "supportsOnMovieDelete": true,
+    "supportsOnMovieFileDelete": true,
+    "supportsOnMovieFileDeleteForUpgrade": true,
+    "supportsOnHealthIssue": true,
+    "supportsOnHealthRestored": true,
+    "supportsOnApplicationUpdate": true,
+    "supportsOnManualInteractionRequired": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "apiKey",
+        "label": "API Key",
+        "helpText": "The API Key generated by SendGrid",
+        "helpLink": "https://sendgrid.com/docs/ui/account-and-settings/api-keys/#creating-an-api-key",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "apiKey",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "from",
+        "label": "From Address",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "recipients",
+        "label": "Recipient Address(es)",
+        "value": [],
+        "type": "tag",
+        "advanced": false,
+        "privacy": "normal",
+        "placeholder": "example@email.com,example1@email.com",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "SendGrid",
+    "implementation": "SendGrid",
+    "configContract": "SendGridSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#sendgrid",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "onGrab": false,
+    "onDownload": false,
+    "onUpgrade": false,
+    "onRename": false,
+    "onMovieAdded": false,
+    "onMovieDelete": false,
+    "onMovieFileDelete": false,
+    "onMovieFileDeleteForUpgrade": false,
+    "onHealthIssue": false,
+    "includeHealthWarnings": false,
+    "onHealthRestored": false,
+    "onApplicationUpdate": false,
+    "onManualInteractionRequired": false,
+    "supportsOnGrab": true,
+    "supportsOnDownload": true,
+    "supportsOnUpgrade": true,
+    "supportsOnRename": false,
+    "supportsOnMovieAdded": true,
+    "supportsOnMovieDelete": true,
+    "supportsOnMovieFileDelete": true,
+    "supportsOnMovieFileDeleteForUpgrade": true,
+    "supportsOnHealthIssue": true,
+    "supportsOnHealthRestored": true,
+    "supportsOnApplicationUpdate": true,
+    "supportsOnManualInteractionRequired": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "host",
+        "label": "Host",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "placeholder": "localhost",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "port",
+        "label": "Port",
+        "value": 0,
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "placeholder": "8080",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "useSsl",
+        "label": "Use SSL",
+        "helpText": "Connect to Signal over HTTPS instead of HTTP",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "senderNumber",
+        "label": "Sender Number",
+        "helpText": "Phone number of the sender register in signal-api",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "apiKey",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "receiverId",
+        "label": "Group ID / Phone Number",
+        "helpText": "Group ID / Phone Number of the receiver",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "authUsername",
+        "label": "Username",
+        "helpText": "Username used to authenticate requests toward signal-api",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "userName",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "authPassword",
+        "label": "Password",
+        "helpText": "Password used to authenticate requests toward signal-api",
+        "type": "password",
+        "advanced": false,
+        "privacy": "password",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Signal",
+    "implementation": "Signal",
+    "configContract": "SignalSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#signal",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "onGrab": false,
+    "onDownload": false,
+    "onUpgrade": false,
+    "onRename": false,
+    "onMovieAdded": false,
+    "onMovieDelete": false,
+    "onMovieFileDelete": false,
+    "onMovieFileDeleteForUpgrade": false,
+    "onHealthIssue": false,
+    "includeHealthWarnings": false,
+    "onHealthRestored": false,
+    "onApplicationUpdate": false,
+    "onManualInteractionRequired": false,
+    "supportsOnGrab": true,
+    "supportsOnDownload": true,
+    "supportsOnUpgrade": true,
+    "supportsOnRename": false,
+    "supportsOnMovieAdded": true,
+    "supportsOnMovieDelete": true,
+    "supportsOnMovieFileDelete": true,
+    "supportsOnMovieFileDeleteForUpgrade": true,
+    "supportsOnHealthIssue": true,
+    "supportsOnHealthRestored": true,
+    "supportsOnApplicationUpdate": true,
+    "supportsOnManualInteractionRequired": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "key",
+        "label": "Key",
+        "helpLink": "https://simplepush.io/features",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "apiKey",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "event",
+        "label": "Event",
+        "helpText": "Customize the behavior of push notifications",
+        "helpLink": "https://simplepush.io/features",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Simplepush",
+    "implementation": "Simplepush",
+    "configContract": "SimplepushSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#simplepush",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "onGrab": false,
+    "onDownload": false,
+    "onUpgrade": false,
+    "onRename": false,
+    "onMovieAdded": false,
+    "onMovieDelete": false,
+    "onMovieFileDelete": false,
+    "onMovieFileDeleteForUpgrade": false,
+    "onHealthIssue": false,
+    "includeHealthWarnings": false,
+    "onHealthRestored": false,
+    "onApplicationUpdate": false,
+    "onManualInteractionRequired": false,
+    "supportsOnGrab": true,
+    "supportsOnDownload": true,
+    "supportsOnUpgrade": true,
+    "supportsOnRename": true,
+    "supportsOnMovieAdded": false,
+    "supportsOnMovieDelete": true,
+    "supportsOnMovieFileDelete": true,
+    "supportsOnMovieFileDeleteForUpgrade": true,
+    "supportsOnHealthIssue": true,
+    "supportsOnHealthRestored": true,
+    "supportsOnApplicationUpdate": true,
+    "supportsOnManualInteractionRequired": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "webHookUrl",
+        "label": "Webhook URL",
+        "helpText": "Slack channel webhook url",
+        "helpLink": "https://my.slack.com/services/new/incoming-webhook/",
+        "type": "url",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "username",
+        "label": "Username",
+        "helpText": "Username to post to Slack as",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "userName",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "icon",
+        "label": "Icon",
+        "helpText": "Change the icon that is used for messages posted to Slack (Emoji or URL)",
+        "helpLink": "http://www.emoji-cheat-sheet.com/",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "channel",
+        "label": "Channel",
+        "helpText": "Overrides the default channel for the incoming webhook (#other-channel)",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Slack",
+    "implementation": "Slack",
+    "configContract": "SlackSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#slack",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "onGrab": false,
+    "onDownload": false,
+    "onUpgrade": false,
+    "onRename": false,
+    "onMovieAdded": false,
+    "onMovieDelete": false,
+    "onMovieFileDelete": false,
+    "onMovieFileDeleteForUpgrade": false,
+    "onHealthIssue": false,
+    "includeHealthWarnings": false,
+    "onHealthRestored": false,
+    "onApplicationUpdate": false,
+    "onManualInteractionRequired": false,
+    "supportsOnGrab": false,
+    "supportsOnDownload": true,
+    "supportsOnUpgrade": true,
+    "supportsOnRename": true,
+    "supportsOnMovieAdded": false,
+    "supportsOnMovieDelete": true,
+    "supportsOnMovieFileDelete": true,
+    "supportsOnMovieFileDeleteForUpgrade": true,
+    "supportsOnHealthIssue": false,
+    "supportsOnHealthRestored": false,
+    "supportsOnApplicationUpdate": false,
+    "supportsOnManualInteractionRequired": false,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "updateLibrary",
+        "label": "Update Library",
+        "helpText": "Call synoindex on localhost to update a library file",
+        "value": true,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Synology Indexer",
+    "implementation": "SynologyIndexer",
+    "configContract": "SynologyIndexerSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#synologyindexer",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "onGrab": false,
+    "onDownload": false,
+    "onUpgrade": false,
+    "onRename": false,
+    "onMovieAdded": false,
+    "onMovieDelete": false,
+    "onMovieFileDelete": false,
+    "onMovieFileDeleteForUpgrade": false,
+    "onHealthIssue": false,
+    "includeHealthWarnings": false,
+    "onHealthRestored": false,
+    "onApplicationUpdate": false,
+    "onManualInteractionRequired": false,
+    "supportsOnGrab": true,
+    "supportsOnDownload": true,
+    "supportsOnUpgrade": true,
+    "supportsOnRename": false,
+    "supportsOnMovieAdded": true,
+    "supportsOnMovieDelete": true,
+    "supportsOnMovieFileDelete": true,
+    "supportsOnMovieFileDeleteForUpgrade": true,
+    "supportsOnHealthIssue": true,
+    "supportsOnHealthRestored": true,
+    "supportsOnApplicationUpdate": true,
+    "supportsOnManualInteractionRequired": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "botToken",
+        "label": "Bot Token",
+        "helpLink": "https://core.telegram.org/bots",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "apiKey",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "chatId",
+        "label": "Chat ID",
+        "helpText": "You must start a conversation with the bot or add it to your group to receive messages",
+        "helpLink": "http://stackoverflow.com/a/37396871/882971",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "topicId",
+        "label": "Topic ID",
+        "helpText": "Specify a Topic ID to send notifications to that topic. Leave blank to use the general topic (Supergroups only)",
+        "helpLink": "https://stackoverflow.com/a/75178418",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "sendSilently",
+        "label": "Send Silently",
+        "helpText": "Sends the message silently. Users will receive a notification with no sound",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "includeAppNameInTitle",
+        "label": "Include Radarr in Title",
+        "helpText": "Optionally prefix message title with Radarr to differentiate notifications from different applications",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "includeInstanceNameInTitle",
+        "label": "Include Instance Name in Title",
+        "helpText": "Optionally include Instance name in notification",
+        "value": false,
+        "type": "checkbox",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "metadataLinks",
+        "label": "Metadata Links",
+        "helpText": "Add links to movie metadata when sending notifications",
+        "value": [],
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 0,
+            "name": "TMDb",
+            "order": 7,
+            "hint": "(0)",
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "IMDb",
+            "order": 10,
+            "hint": "(1)",
+            "dividerAfter": false
+          },
+          {
+            "value": 2,
+            "name": "Trakt",
+            "order": 13,
+            "hint": "(2)",
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Telegram",
+    "implementation": "Telegram",
+    "configContract": "TelegramSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#telegram",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "onGrab": false,
+    "onDownload": false,
+    "onUpgrade": false,
+    "onRename": false,
+    "onMovieAdded": false,
+    "onMovieDelete": false,
+    "onMovieFileDelete": false,
+    "onMovieFileDeleteForUpgrade": false,
+    "onHealthIssue": false,
+    "includeHealthWarnings": false,
+    "onHealthRestored": false,
+    "onApplicationUpdate": false,
+    "onManualInteractionRequired": false,
+    "supportsOnGrab": false,
+    "supportsOnDownload": true,
+    "supportsOnUpgrade": true,
+    "supportsOnRename": false,
+    "supportsOnMovieAdded": false,
+    "supportsOnMovieDelete": true,
+    "supportsOnMovieFileDelete": true,
+    "supportsOnMovieFileDeleteForUpgrade": true,
+    "supportsOnHealthIssue": false,
+    "supportsOnHealthRestored": false,
+    "supportsOnApplicationUpdate": false,
+    "supportsOnManualInteractionRequired": false,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "accessToken",
+        "label": "Access Token",
+        "type": "textbox",
+        "advanced": false,
+        "hidden": "hidden",
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "refreshToken",
+        "label": "Refresh Token",
+        "type": "textbox",
+        "advanced": false,
+        "hidden": "hidden",
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "expires",
+        "label": "Expires",
+        "value": "0001-01-01T00:00:00Z",
+        "type": "textbox",
+        "advanced": false,
+        "hidden": "hidden",
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "authUser",
+        "label": "Auth User",
+        "type": "textbox",
+        "advanced": false,
+        "hidden": "hidden",
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "signIn",
+        "label": "Authenticate with Trakt",
+        "value": "startOAuth",
+        "type": "oAuth",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Trakt",
+    "implementation": "Trakt",
+    "configContract": "TraktSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#trakt",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "onGrab": false,
+    "onDownload": false,
+    "onUpgrade": false,
+    "onRename": false,
+    "onMovieAdded": false,
+    "onMovieDelete": false,
+    "onMovieFileDelete": false,
+    "onMovieFileDeleteForUpgrade": false,
+    "onHealthIssue": false,
+    "includeHealthWarnings": false,
+    "onHealthRestored": false,
+    "onApplicationUpdate": false,
+    "onManualInteractionRequired": false,
+    "supportsOnGrab": true,
+    "supportsOnDownload": true,
+    "supportsOnUpgrade": true,
+    "supportsOnRename": false,
+    "supportsOnMovieAdded": true,
+    "supportsOnMovieDelete": true,
+    "supportsOnMovieFileDelete": true,
+    "supportsOnMovieFileDeleteForUpgrade": true,
+    "supportsOnHealthIssue": true,
+    "supportsOnHealthRestored": true,
+    "supportsOnApplicationUpdate": true,
+    "supportsOnManualInteractionRequired": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "consumerKey",
+        "label": "Consumer Key",
+        "helpText": "Consumer key from a Twitter application",
+        "helpLink": "https://wiki.servarr.com/useful-tools#twitter-connect",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "apiKey",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "consumerSecret",
+        "label": "Consumer Secret",
+        "helpText": "Consumer secret from a Twitter application",
+        "helpLink": "https://wiki.servarr.com/useful-tools#twitter-connect",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "apiKey",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "accessToken",
+        "label": "Access Token",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "apiKey",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "accessTokenSecret",
+        "label": "Access Token Secret",
+        "type": "textbox",
+        "advanced": true,
+        "privacy": "apiKey",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "mention",
+        "label": "Mention",
+        "helpText": "Mention this user in sent tweets",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "directMessage",
+        "label": "Direct Message",
+        "helpText": "Send a direct message instead of a public message",
+        "value": true,
+        "type": "checkbox",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "authorizeNotification",
+        "label": "Connect to Twitter / X",
+        "value": "startOAuth",
+        "type": "oAuth",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Twitter",
+    "implementation": "Twitter",
+    "configContract": "TwitterSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#twitter",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "onGrab": false,
+    "onDownload": false,
+    "onUpgrade": false,
+    "onRename": false,
+    "onMovieAdded": false,
+    "onMovieDelete": false,
+    "onMovieFileDelete": false,
+    "onMovieFileDeleteForUpgrade": false,
+    "onHealthIssue": false,
+    "includeHealthWarnings": false,
+    "onHealthRestored": false,
+    "onApplicationUpdate": false,
+    "onManualInteractionRequired": false,
+    "supportsOnGrab": true,
+    "supportsOnDownload": true,
+    "supportsOnUpgrade": true,
+    "supportsOnRename": true,
+    "supportsOnMovieAdded": true,
+    "supportsOnMovieDelete": true,
+    "supportsOnMovieFileDelete": true,
+    "supportsOnMovieFileDeleteForUpgrade": true,
+    "supportsOnHealthIssue": true,
+    "supportsOnHealthRestored": true,
+    "supportsOnApplicationUpdate": true,
+    "supportsOnManualInteractionRequired": true,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "url",
+        "label": "Webhook URL",
+        "type": "url",
+        "advanced": false,
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "method",
+        "label": "Method",
+        "helpText": "Which HTTP method to use submit to the Webservice",
+        "value": 1,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": 1,
+            "name": "POST",
+            "order": 1,
+            "dividerAfter": false
+          },
+          {
+            "value": 2,
+            "name": "PUT",
+            "order": 2,
+            "dividerAfter": false
+          }
+        ],
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "username",
+        "label": "Username",
+        "type": "textbox",
+        "advanced": false,
+        "privacy": "userName",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "password",
+        "label": "Password",
+        "type": "password",
+        "advanced": false,
+        "privacy": "password",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "headers",
+        "label": "Headers",
+        "value": [],
+        "type": "keyValueList",
+        "advanced": true,
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Webhook",
+    "implementation": "Webhook",
+    "configContract": "WebhookSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#webhook",
+    "tags": [],
+    "presets": []
+  }
+]

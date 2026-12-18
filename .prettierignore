@@ -1,3 +1,4 @@
 .superpowers
 .docs
 pnpm-lock.yaml
+packages/arr-client/fixtures

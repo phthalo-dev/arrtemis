@@ -1,0 +1,294 @@
+[
+  {
+    "enable": false,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "seriesMetadata",
+        "label": "Series Metadata",
+        "helpText": "tvshow.nfo with full series metadata",
+        "value": true,
+        "type": "checkbox",
+        "advanced": false,
+        "section": "metadata",
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "seriesMetadataEpisodeGuide",
+        "label": "Series Metadata Episode Guide",
+        "helpText": "Include JSON formatted episode guide element in tvshow.nfo (Requires 'Series Metadata')",
+        "value": false,
+        "type": "checkbox",
+        "advanced": true,
+        "section": "metadata",
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "seriesMetadataUrl",
+        "label": "Series Metadata URL",
+        "helpText": "Include TheTVDB show URL in tvshow.nfo (can be combined with 'Series Metadata')",
+        "value": false,
+        "type": "checkbox",
+        "advanced": true,
+        "section": "metadata",
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "episodeMetadata",
+        "label": "Episode Metadata",
+        "helpText": "<filename>.nfo",
+        "value": true,
+        "type": "checkbox",
+        "advanced": false,
+        "section": "metadata",
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "episodeImageThumb",
+        "label": "Episode Metadata Image Thumbs",
+        "helpText": "Include image thumb tags in <filename>.nfo (Requires 'Episode Metadata')",
+        "value": false,
+        "type": "checkbox",
+        "advanced": true,
+        "section": "image",
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "seriesImages",
+        "label": "Series Images",
+        "helpText": "fanart.jpg, poster.jpg, banner.jpg",
+        "value": true,
+        "type": "checkbox",
+        "advanced": false,
+        "section": "image",
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 6,
+        "name": "seasonImages",
+        "label": "Season Images",
+        "helpText": "season##-poster.jpg, season##-banner.jpg, season-specials-poster.jpg, season-specials-banner.jpg",
+        "value": true,
+        "type": "checkbox",
+        "advanced": false,
+        "section": "image",
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 7,
+        "name": "episodeImages",
+        "label": "Episode Images",
+        "helpText": "<filename>-thumb.jpg",
+        "value": true,
+        "type": "checkbox",
+        "advanced": false,
+        "section": "image",
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Kodi (XBMC) / Emby",
+    "implementation": "XbmcMetadata",
+    "configContract": "XbmcMetadataSettings",
+    "infoLink": "https://wiki.servarr.com/sonarr/supported#xbmcmetadata",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "enable": false,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "deprecated",
+        "label": "Deprecated",
+        "value": true,
+        "type": "checkbox",
+        "advanced": false,
+        "section": "image",
+        "hidden": "hidden",
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Kometa",
+    "implementation": "KometaMetadata",
+    "configContract": "KometaMetadataSettings",
+    "infoLink": "https://wiki.servarr.com/sonarr/supported#kometametadata",
+    "message": {
+      "message": "Kometa files will no longer be created, support will be removed completely in v5",
+      "type": "warning"
+    },
+    "tags": [],
+    "presets": []
+  },
+  {
+    "enable": false,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "seriesPlexMatchFile",
+        "label": "Series Plex Match File",
+        "helpText": "Creates a .plexmatch file in the series folder",
+        "value": true,
+        "type": "checkbox",
+        "advanced": false,
+        "section": "metadata",
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "episodeMappings",
+        "label": "Episode Mappings",
+        "helpText": "Include episode mappings for all files in .plexmatch file",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "section": "metadata",
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Plex",
+    "implementation": "PlexMetadata",
+    "configContract": "PlexMetadataSettings",
+    "infoLink": "https://wiki.servarr.com/sonarr/supported#plexmetadata",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "enable": false,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "episodeMetadata",
+        "label": "Episode Metadata",
+        "helpText": "Season##\\filename.xml",
+        "value": true,
+        "type": "checkbox",
+        "advanced": false,
+        "section": "metadata",
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "seriesImages",
+        "label": "Series Images",
+        "helpText": "Series Title.jpg",
+        "value": true,
+        "type": "checkbox",
+        "advanced": false,
+        "section": "image",
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "seasonImages",
+        "label": "Season Images",
+        "helpText": "Season ##.jpg",
+        "value": true,
+        "type": "checkbox",
+        "advanced": false,
+        "section": "image",
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "episodeImages",
+        "label": "Episode Images",
+        "helpText": "Season##\\filename.jpg",
+        "value": true,
+        "type": "checkbox",
+        "advanced": false,
+        "section": "image",
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Roksbox",
+    "implementation": "RoksboxMetadata",
+    "configContract": "RoksboxMetadataSettings",
+    "infoLink": "https://wiki.servarr.com/sonarr/supported#roksboxmetadata",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "enable": false,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "episodeMetadata",
+        "label": "Episode Metadata",
+        "helpText": "Season##\\filename.xml",
+        "value": true,
+        "type": "checkbox",
+        "advanced": false,
+        "section": "metadata",
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "seriesImages",
+        "label": "Series Images",
+        "helpText": "folder.jpg",
+        "value": true,
+        "type": "checkbox",
+        "advanced": false,
+        "section": "image",
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "seasonImages",
+        "label": "Season Images",
+        "helpText": "Season##\\folder.jpg",
+        "value": true,
+        "type": "checkbox",
+        "advanced": false,
+        "section": "image",
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "episodeImages",
+        "label": "Episode Images",
+        "helpText": "Season##\\filename.metathumb",
+        "value": true,
+        "type": "checkbox",
+        "advanced": false,
+        "section": "image",
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "WDTV",
+    "implementation": "WdtvMetadata",
+    "configContract": "WdtvMetadataSettings",
+    "infoLink": "https://wiki.servarr.com/sonarr/supported#wdtvmetadata",
+    "tags": [],
+    "presets": []
+  }
+]

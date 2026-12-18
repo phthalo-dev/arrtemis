@@ -1,0 +1,537 @@
+[
+  {
+    "enable": false,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "movieMetadata",
+        "label": "Movie Metadata",
+        "value": true,
+        "type": "checkbox",
+        "advanced": false,
+        "section": "metadata",
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Emby (Legacy)",
+    "implementation": "MediaBrowserMetadata",
+    "configContract": "MediaBrowserMetadataSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#mediabrowsermetadata",
+    "message": {
+      "message": "Media Browser metadata is deprecated, support will be removed completely in v6.",
+      "type": "warning"
+    },
+    "tags": [],
+    "presets": []
+  },
+  {
+    "enable": false,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "movieMetadata",
+        "label": "Movie Metadata",
+        "helpText": ".nfo with full movie metadata",
+        "value": true,
+        "type": "checkbox",
+        "advanced": false,
+        "section": "metadata",
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "useMovieNfo",
+        "label": "Use movie.nfo",
+        "helpText": "Write metadata to movie.nfo instead of the default <movie-filename>.nfo",
+        "value": false,
+        "type": "checkbox",
+        "advanced": false,
+        "section": "metadata",
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 2,
+        "name": "movieMetadataLanguage",
+        "label": "Movie Metadata Language",
+        "helpText": "Include selected language if available in .nfo",
+        "value": 1,
+        "type": "select",
+        "advanced": false,
+        "selectOptions": [
+          {
+            "value": -2,
+            "name": "Original",
+            "order": 0,
+            "dividerAfter": true
+          },
+          {
+            "value": 51,
+            "name": "Afrikaans",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 50,
+            "name": "Albanian",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 31,
+            "name": "Arabic",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 34,
+            "name": "Bengali",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 41,
+            "name": "Bosnian",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 29,
+            "name": "Bulgarian",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 38,
+            "name": "Catalan",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 10,
+            "name": "Chinese",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 39,
+            "name": "Croatian",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 25,
+            "name": "Czech",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 6,
+            "name": "Danish",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 7,
+            "name": "Dutch",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 1,
+            "name": "English",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 42,
+            "name": "Estonian",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 16,
+            "name": "Finnish",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 19,
+            "name": "Flemish",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 2,
+            "name": "French",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 57,
+            "name": "Georgian",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 4,
+            "name": "German",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 20,
+            "name": "Greek",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 23,
+            "name": "Hebrew",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 26,
+            "name": "Hindi",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 22,
+            "name": "Hungarian",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 9,
+            "name": "Icelandic",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 44,
+            "name": "Indonesian",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 58,
+            "name": "Irish",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 5,
+            "name": "Italian",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 8,
+            "name": "Japanese",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 49,
+            "name": "Kannada",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 21,
+            "name": "Korean",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 36,
+            "name": "Latvian",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 24,
+            "name": "Lithuanian",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 46,
+            "name": "Macedonian",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 48,
+            "name": "Malayalam",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 52,
+            "name": "Marathi",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 56,
+            "name": "Mongolian",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 15,
+            "name": "Norwegian",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 33,
+            "name": "Persian",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 12,
+            "name": "Polish",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 18,
+            "name": "Portuguese",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 30,
+            "name": "Portuguese (Brazil)",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 27,
+            "name": "Romanian",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 55,
+            "name": "Romansh",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 11,
+            "name": "Russian",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 40,
+            "name": "Serbian",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 35,
+            "name": "Slovak",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 47,
+            "name": "Slovenian",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 3,
+            "name": "Spanish",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 37,
+            "name": "Spanish (Latino)",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 14,
+            "name": "Swedish",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 53,
+            "name": "Tagalog",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 43,
+            "name": "Tamil",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 45,
+            "name": "Telugu",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 28,
+            "name": "Thai",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 17,
+            "name": "Turkish",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 32,
+            "name": "Ukrainian",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 54,
+            "name": "Urdu",
+            "order": 0,
+            "dividerAfter": false
+          },
+          {
+            "value": 13,
+            "name": "Vietnamese",
+            "order": 0,
+            "dividerAfter": false
+          }
+        ],
+        "section": "metadata",
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 3,
+        "name": "movieMetadataURL",
+        "label": "Movie Metadata URL",
+        "helpText": "Include TMDb and IMDb movie URLs in .nfo",
+        "value": false,
+        "type": "checkbox",
+        "advanced": true,
+        "section": "metadata",
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 4,
+        "name": "addCollectionName",
+        "label": "Movie Collection Name",
+        "helpText": "Include collection name in .nfo",
+        "value": true,
+        "type": "checkbox",
+        "advanced": true,
+        "section": "metadata",
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 5,
+        "name": "movieImages",
+        "label": "Movie Images",
+        "helpText": "fanart.jpg, poster.jpg",
+        "value": true,
+        "type": "checkbox",
+        "advanced": false,
+        "section": "image",
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Kodi (XBMC) / Emby",
+    "implementation": "XbmcMetadata",
+    "configContract": "XbmcMetadataSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#xbmcmetadata",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "enable": false,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "movieMetadata",
+        "label": "Movie Metadata",
+        "value": true,
+        "type": "checkbox",
+        "advanced": false,
+        "section": "metadata",
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "movieImages",
+        "label": "Movie Images",
+        "value": true,
+        "type": "checkbox",
+        "advanced": false,
+        "section": "image",
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "Roksbox",
+    "implementation": "RoksboxMetadata",
+    "configContract": "RoksboxMetadataSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#roksboxmetadata",
+    "tags": [],
+    "presets": []
+  },
+  {
+    "enable": false,
+    "name": "",
+    "fields": [
+      {
+        "order": 0,
+        "name": "movieMetadata",
+        "label": "Movie Metadata",
+        "value": true,
+        "type": "checkbox",
+        "advanced": false,
+        "section": "metadata",
+        "privacy": "normal",
+        "isFloat": false
+      },
+      {
+        "order": 1,
+        "name": "movieImages",
+        "label": "Movie Images",
+        "value": true,
+        "type": "checkbox",
+        "advanced": false,
+        "section": "image",
+        "privacy": "normal",
+        "isFloat": false
+      }
+    ],
+    "implementationName": "WDTV",
+    "implementation": "WdtvMetadata",
+    "configContract": "WdtvMetadataSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#wdtvmetadata",
+    "tags": [],
+    "presets": []
+  }
+]

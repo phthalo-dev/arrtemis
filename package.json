@@ -11,7 +11,10 @@
     "lint": "eslint . && prettier --check .",
     "test": "vitest run --passWithNoTests",
     "build": "pnpm -r build",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "dev:stack": "docker compose -f docker-compose.dev.yml up -d",
+    "dev:stack:down": "docker compose -f docker-compose.dev.yml down",
+    "capture:fixtures": "tsx scripts/capture-fixtures.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
@@ -20,6 +23,7 @@
     "prettier": "^3.0.0",
     "typescript": "^5.9.0",
     "typescript-eslint": "^8.0.0",
-    "vitest": "^3.0.0"
+    "vitest": "^3.0.0",
+    "tsx": "^4.23.16"
   }
 }
