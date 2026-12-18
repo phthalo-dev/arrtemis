@@ -18,7 +18,8 @@
     "format": "prettier --write .",
     "dev:stack": "docker compose -f docker-compose.dev.yml up -d",
     "dev:stack:down": "docker compose -f docker-compose.dev.yml down",
-    "capture:fixtures": "tsx scripts/capture-fixtures.ts"
+    "capture:fixtures": "tsx scripts/capture-fixtures.ts",
+    "screenshots": "node scripts/screenshots.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
