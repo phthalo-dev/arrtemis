@@ -2,9 +2,12 @@ import { Hono } from 'hono';
 import { originCheck } from './auth/origin.js';
 import { authRoutes, sessionHandler } from './auth/routes.js';
 import { requireSession } from './auth/session.js';
+import { arrRoutes } from './proxy/arr.js';
 import type { Config } from './config.js';
 
 export interface AppDeps {
+  /** Overrides the 30 s *arr proxy upstream timeout (tests). */
+  upstreamTimeoutMs?: number;
   upstreamFetch?: typeof fetch;
   now?: () => number;
 }
@@ -40,6 +43,7 @@ export function createApp(config: Config, deps: AppDeps = {}): Hono<AppEnv> {
   );
   api.route('/api/auth', authRoutes());
   api.get('/api/session', sessionHandler);
+  api.route('/api', arrRoutes({ timeoutMs: deps.upstreamTimeoutMs }));
   // Later route groups mount here, e.g. api.route('/api/radarr', radarrRoutes()).
 
   app.route(base || '/', api);

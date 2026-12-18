@@ -1,0 +1,158 @@
+import { hash } from '@node-rs/argon2';
+import { afterEach, expect, test } from 'vitest';
+import { createApp } from '../app.js';
+import type { Config } from '../config.js';
+import { startFakeUpstream, type FakeUpstream } from '../test/fake-upstream.js';
+
+const KEY = 'sekrit-key-123';
+let ups: FakeUpstream | undefined;
+afterEach(async () => {
+  await ups?.close();
+  ups = undefined;
+});
+
+function cfg(over: Partial<Config> = {}, urlSuffix = ''): Config {
+  return {
+    port: 3000,
+    basePath: '',
+    trustProxy: false,
+    auth: { mode: 'none' } as Config['auth'],
+    services: ups ? { radarr: { name: 'radarr', url: ups.url + urlSuffix, apiKey: KEY } } : {},
+    ...over,
+  };
+}
+
+test('forwards path, query, method, body; injects X-Api-Key', async () => {
+  ups = await startFakeUpstream(() => Response.json({ ok: 1 }));
+  const app = createApp(cfg());
+  const r = await app.request('/api/radarr/api/v3/movie?x=1', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ a: 1 }),
+  });
+  expect(r.status).toBe(200);
+  expect(await r.json()).toEqual({ ok: 1 });
+  const req = ups.requests[0]!;
+  expect(req.method).toBe('POST');
+  const u = new URL(req.url);
+  expect(u.pathname + u.search).toBe('/api/v3/movie?x=1');
+  expect(req.headers.get('x-api-key')).toBe(KEY);
+  expect(await req.text()).toBe('{"a":1}');
+});
+
+test('keeps the upstream URL prefix', async () => {
+  ups = await startFakeUpstream(() => Response.json({}));
+  const app = createApp(cfg({}, '/radarr'));
+  await app.request('/api/radarr/api/v3/system/status');
+  expect(new URL(ups.requests[0]!.url).pathname).toBe('/radarr/api/v3/system/status');
+});
+
+test('client-supplied apikey query param and X-Api-Key header are stripped/replaced', async () => {
+  ups = await startFakeUpstream(() => Response.json({}));
+  const app = createApp(cfg());
+  await app.request('/api/radarr/api/v3/movie?apikey=evil&a=1&ApiKey=evil2&b=2', {
+    headers: {
+      'x-api-key': 'evil',
+      cookie: 'arrtemis_session=abc',
+      authorization: 'Bearer x',
+      'x-forwarded-for': '1.2.3.4',
+      referer: 'http://x/',
+    },
+  });
+  const req = ups.requests[0]!;
+  const u = new URL(req.url);
+  expect(u.search).toBe('?a=1&b=2');
+  expect(req.headers.get('x-api-key')).toBe(KEY);
+  expect(req.headers.get('cookie')).toBeNull();
+  expect(req.headers.get('authorization')).toBeNull();
+  expect(req.headers.get('x-forwarded-for')).toBeNull();
+  expect(req.headers.get('referer')).toBeNull();
+});
+
+test('upstream status and JSON body pass through unchanged (e.g. 400 validation errors)', async () => {
+  const body = [{ propertyName: 'Title', errorMessage: 'bad' }];
+  ups = await startFakeUpstream(() => Response.json(body, { status: 400 }));
+  const r = await createApp(cfg()).request('/api/radarr/api/v3/movie', {
+    method: 'POST',
+    body: '{}',
+  });
+  expect(r.status).toBe(400);
+  expect(r.headers.get('content-type')).toMatch(/application\/json/);
+  expect(await r.json()).toEqual(body);
+});
+
+test('unconfigured service → 404 {error:"service_not_configured"}', async () => {
+  const r = await createApp(cfg()).request('/api/sonarr/api/v3/series');
+  expect(r.status).toBe(404);
+  expect(await r.json()).toEqual({ error: 'service_not_configured' });
+});
+
+test('upstream unreachable → 502 {error:"upstream_unreachable"}', async () => {
+  ups = await startFakeUpstream(() => new Response('x'));
+  const config = cfg();
+  await ups.close();
+  const r = await createApp(config).request('/api/radarr/api/v3/movie');
+  expect(r.status).toBe(502);
+  expect(await r.json()).toEqual({ error: 'upstream_unreachable' });
+  ups = undefined;
+});
+
+test('upstream timeout → 504 {error:"upstream_timeout"}', async () => {
+  ups = await startFakeUpstream(() => new Promise<Response>(() => {}));
+  const app = createApp(cfg(), { upstreamTimeoutMs: 100 });
+  const r = await app.request('/api/radarr/api/v3/movie');
+  expect(r.status).toBe(504);
+  expect(await r.json()).toEqual({ error: 'upstream_timeout' });
+});
+
+test('requires a session in password mode → 401', async () => {
+  ups = await startFakeUpstream(() => Response.json({}));
+  const auth: Config['auth'] = {
+    mode: 'password',
+    username: 'admin',
+    passwordHash: await hash('pw'),
+    sessionSecret: 's'.repeat(32),
+  };
+  const r = await createApp(cfg({ auth })).request('/api/radarr/api/v3/movie');
+  expect(r.status).toBe(401);
+  expect(ups.requests).toHaveLength(0);
+});
+
+test('MediaCover responses get Cache-Control: public, max-age=604800', async () => {
+  ups = await startFakeUpstream((req) =>
+    new URL(req.url).pathname.startsWith('/MediaCover')
+      ? new Response('img', {
+          headers: { 'content-type': 'image/jpeg', 'cache-control': 'no-cache' },
+        })
+      : new Response('x'),
+  );
+  const app = createApp(cfg());
+  const r = await app.request('/api/radarr/MediaCover/1/poster.jpg');
+  expect(r.headers.get('cache-control')).toBe('public, max-age=604800');
+  expect(r.headers.get('content-type')).toBe('image/jpeg');
+  expect(await r.text()).toBe('img');
+  const other = await app.request('/api/radarr/api/v3/movie');
+  expect(other.headers.get('cache-control')).toBeNull();
+});
+
+test('API key never appears in any response header or body', async () => {
+  ups = await startFakeUpstream(
+    () =>
+      new Response('ok', {
+        headers: { 'set-cookie': 'a=b', 'x-leak': `key=${KEY}`, 'x-fine': 'yes' },
+      }),
+  );
+  const r = await createApp(cfg()).request('/api/radarr/api/v3/movie');
+  expect(r.headers.get('set-cookie')).toBeNull();
+  expect(r.headers.get('x-leak')).toBeNull();
+  expect(r.headers.get('x-fine')).toBe('yes');
+  const dump = JSON.stringify([...r.headers.entries()]) + (await r.text());
+  expect(dump).not.toContain(KEY);
+});
+
+test('rejects path traversal out of the service prefix', async () => {
+  ups = await startFakeUpstream(() => Response.json({}));
+  const r = await createApp(cfg({}, '/radarr')).request('/api/radarr/%2e%2e/secret');
+  expect([400, 404]).toContain(r.status);
+  expect(ups.requests).toHaveLength(0);
+});
