@@ -23,8 +23,10 @@ services:
       AUTH: password
       AUTH_USERNAME: admin
       AUTH_PASSWORD_HASH: changeme
-      # At least 32 characters, e.g. `openssl rand -hex 32`. Rotating it signs everyone out.
-      SESSION_SECRET: changeme-changeme-changeme-changeme-changeme
+      # Required, at least 32 characters. Put it in a `.env` file next to this one
+      # (SESSION_SECRET=$(openssl rand -hex 32)). Compose refuses to start without it.
+      # Rotating it signs everyone out.
+      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET (openssl rand -hex 32)}
 
       # Behind a reverse proxy (one hop only), see the README:
       # BASE_PATH: /arrtemis

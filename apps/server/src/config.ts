@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import { hash } from '@node-rs/argon2';
+import { hashPassword } from './hash-password.js';
 
 export type ServiceName = 'radarr' | 'sonarr' | 'prowlarr' | 'qbittorrent';
 export interface ArrService {
@@ -123,7 +123,7 @@ async function parseAuth(env: Env): Promise<Config['auth']> {
   if (!password) {
     throw new ConfigError('AUTH_PASSWORD or AUTH_PASSWORD_HASH is required');
   }
-  return { mode: 'password', username, passwordHash: await hash(password), sessionSecret };
+  return { mode: 'password', username, passwordHash: await hashPassword(password), sessionSecret };
 }
 
 export async function loadConfig(env: Env): Promise<Config> {

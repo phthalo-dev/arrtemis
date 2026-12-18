@@ -5,8 +5,15 @@ FROM node:26-alpine AS build
 # Keep in sync with "packageManager" in package.json (Node 26 no longer bundles corepack).
 RUN npm install -g pnpm@12.18.0
 WORKDIR /repo
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/server/package.json apps/server/
+COPY apps/web/package.json apps/web/
+COPY packages/arr-client/package.json packages/arr-client/
+COPY packages/qbit-client/package.json packages/qbit-client/
+COPY packages/theme/package.json packages/theme/
+RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
+    pnpm install --frozen-lockfile
 COPY . .
-RUN pnpm install --frozen-lockfile
 RUN pnpm build
 # Prod-only server: its own node_modules plus package.json (dist is copied below).
 RUN pnpm --filter @arrtemis/server deploy --prod /out/server \
@@ -27,5 +34,5 @@ COPY --from=build --chown=node:node /out/web /app/web
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD wget -qO- "http://127.0.0.1:${PORT}${BASE_PATH}/healthz" >/dev/null || exit 1
+  CMD sh -c 'bp="${BASE_PATH:-}"; bp="${bp#/}"; bp="${bp%/}"; wget -qO- "http://127.0.0.1:${PORT}${bp:+/$bp}/healthz" >/dev/null || exit 1'
 ENTRYPOINT ["node", "dist/main.js"]

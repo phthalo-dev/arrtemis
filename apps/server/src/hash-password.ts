@@ -8,9 +8,12 @@ export async function hashPassword(password: string): Promise<string> {
 
 /** Reads a whole stream as a password, dropping a single trailing newline. */
 export async function readStdinPassword(stream: AsyncIterable<string | Buffer>): Promise<string> {
-  let data = '';
-  for await (const chunk of stream) data += chunk.toString();
-  return data.replace(/\r?\n$/, '');
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream)
+    chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk);
+  return Buffer.concat(chunks)
+    .toString('utf8')
+    .replace(/\r?\n$/, '');
 }
 
 /** Prompts on a TTY without echoing the typed characters. */
@@ -51,4 +54,14 @@ export async function runHashPassword(): Promise<void> {
     ? await promptHidden(process.stdin, process.stderr, 'Password: ')
     : await readStdinPassword(process.stdin);
   console.log(await hashPassword(password));
+}
+
+/** Entry point: prints only the message on failure, never a stack trace. */
+export async function hashPasswordCli(): Promise<void> {
+  try {
+    await runHashPassword();
+  } catch (err) {
+    console.error(err instanceof Error ? err.message : String(err));
+    process.exit(1);
+  }
 }

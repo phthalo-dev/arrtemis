@@ -15,8 +15,9 @@ Vite/React single-page app.
 2. In it, replace `OWNER` in the image name with the GitHub account that publishes the image
    (TODO: `ghcr.io/OWNER/arrtemis` until the repository has a home).
 3. Set the URL and credentials for each service you run. Leave out the ones you do not.
-4. Generate a password hash and set `AUTH_PASSWORD_HASH` (see below), and set `SESSION_SECRET` to
-   something random: `openssl rand -hex 32`.
+4. Generate a password hash and set `AUTH_PASSWORD_HASH` (see below), and put `SESSION_SECRET` in a `.env`
+   file next to the compose file (`SESSION_SECRET=$(openssl rand -hex 32)`). Compose refuses to
+   start without it.
 5. `docker compose up -d`, then open `http://localhost:3000`.
 
 The image is published for `linux/amd64` and `linux/arm64`, runs as a non-root user, listens on
@@ -26,26 +27,26 @@ port 3000 and has a health check on `{BASE_PATH}/healthz`.
 
 All configuration is through environment variables.
 
-| Variable               | Default                 | Required                            | Description                                                                        |
-| ---------------------- | ----------------------- | ----------------------------------- | ---------------------------------------------------------------------------------- |
-| `PORT`                 | `3000`                  | No                                  | Port the server listens on.                                                        |
-| `BASE_PATH`            | empty (served at `/`)   | No                                  | Sub-path to serve under, e.g. `/arrtemis`.                                         |
-| `TRUST_PROXY`          | `false`                 | No                                  | `true` to trust the proxy's `X-Forwarded-For` for client IPs. See below.           |
-| `WEB_DIST`             | built into the image    | No                                  | Directory holding the built web app. Only change it for a custom layout.           |
-| `AUTH`                 | `password`              | No                                  | `password` or `none`. `none` disables login: only use it behind other auth.        |
-| `AUTH_USERNAME`        | none                    | When `AUTH=password`                | Login username.                                                                    |
-| `AUTH_PASSWORD_HASH`   | none                    | One of the two when `AUTH=password` | Argon2id hash from `hash-password`. Preferred. Wins over `AUTH_PASSWORD`.          |
-| `AUTH_PASSWORD`        | none                    | One of the two when `AUTH=password` | Plain password, hashed at startup. Convenient, but the secret sits in your config. |
-| `SESSION_SECRET`       | none                    | When `AUTH=password`                | Signs session cookies. At least 32 characters.                                     |
-| `RADARR_URL`           | none (service disabled) | No                                  | Radarr base URL, e.g. `http://radarr:7878`.                                        |
-| `RADARR_API_KEY`       | none                    | When `RADARR_URL` is set            | Radarr API key.                                                                    |
-| `SONARR_URL`           | none (service disabled) | No                                  | Sonarr base URL.                                                                   |
-| `SONARR_API_KEY`       | none                    | When `SONARR_URL` is set            | Sonarr API key.                                                                    |
-| `PROWLARR_URL`         | none (service disabled) | No                                  | Prowlarr base URL.                                                                 |
-| `PROWLARR_API_KEY`     | none                    | When `PROWLARR_URL` is set          | Prowlarr API key.                                                                  |
-| `QBITTORRENT_URL`      | none (service disabled) | No                                  | qBittorrent WebUI base URL.                                                        |
-| `QBITTORRENT_USERNAME` | none                    | When `QBITTORRENT_URL` is set       | qBittorrent WebUI username.                                                        |
-| `QBITTORRENT_PASSWORD` | none                    | When `QBITTORRENT_URL` is set       | qBittorrent WebUI password.                                                        |
+| Variable               | Default                 | Required                            | Description                                                                                              |
+| ---------------------- | ----------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `PORT`                 | `3000`                  | No                                  | Port the server listens on.                                                                              |
+| `BASE_PATH`            | empty (served at `/`)   | No                                  | Sub-path to serve under, e.g. `/arrtemis`.                                                               |
+| `TRUST_PROXY`          | `false`                 | No                                  | `true` to trust the proxy's `X-Forwarded-For` for client IPs. See below.                                 |
+| `WEB_DIST`             | built into the image    | No                                  | Directory holding the built web app. Set to `/app/web` in the image; only change it for a custom layout. |
+| `AUTH`                 | `password`              | No                                  | `password` or `none`. `none` disables login: only use it behind other auth.                              |
+| `AUTH_USERNAME`        | none                    | When `AUTH=password`                | Login username.                                                                                          |
+| `AUTH_PASSWORD_HASH`   | none                    | One of the two when `AUTH=password` | Argon2id hash from `hash-password`. Preferred. Wins over `AUTH_PASSWORD`.                                |
+| `AUTH_PASSWORD`        | none                    | One of the two when `AUTH=password` | Plain password, hashed at startup. Convenient, but the secret sits in your config.                       |
+| `SESSION_SECRET`       | none                    | When `AUTH=password`                | Signs session cookies. At least 32 characters.                                                           |
+| `RADARR_URL`           | none (service disabled) | No                                  | Radarr base URL, e.g. `http://radarr:7878`.                                                              |
+| `RADARR_API_KEY`       | none                    | When `RADARR_URL` is set            | Radarr API key.                                                                                          |
+| `SONARR_URL`           | none (service disabled) | No                                  | Sonarr base URL.                                                                                         |
+| `SONARR_API_KEY`       | none                    | When `SONARR_URL` is set            | Sonarr API key.                                                                                          |
+| `PROWLARR_URL`         | none (service disabled) | No                                  | Prowlarr base URL.                                                                                       |
+| `PROWLARR_API_KEY`     | none                    | When `PROWLARR_URL` is set          | Prowlarr API key.                                                                                        |
+| `QBITTORRENT_URL`      | none (service disabled) | No                                  | qBittorrent WebUI base URL.                                                                              |
+| `QBITTORRENT_USERNAME` | none                    | When `QBITTORRENT_URL` is set       | qBittorrent WebUI username.                                                                              |
+| `QBITTORRENT_PASSWORD` | none                    | When `QBITTORRENT_URL` is set       | qBittorrent WebUI password.                                                                              |
 
 There is one instance per service. Invalid or missing required values stop the server at startup
 with a message naming the variable.
