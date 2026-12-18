@@ -270,6 +270,55 @@ describe('/qbittorrent/torrents list', () => {
   });
 });
 
+describe('stable order while interacting', () => {
+  test('a focused row keeps its place when a tick would re-sort it', async () => {
+    const qbit = scriptedQbit();
+    const { tick } = renderApp('/qbittorrent/torrents?sort=dlspeed');
+    await table();
+    const before = await names();
+    expect(before.slice(0, 2)).toEqual([ECHO.name, ALPHA.name]);
+    const row = rowOf(ALPHA.name);
+    act(() => row.focus());
+
+    qbit.push({ torrents: { [ALPHA.hash]: { dlspeed: 20_000_000 } } });
+    await tick();
+    await waitFor(() => expect(within(row).getByText(formatSpeed(20_000_000))).toBeInTheDocument());
+    expect(await names()).toEqual(before);
+    expect(document.activeElement).toBe(row);
+  });
+
+  test('once focus leaves the list, the rows re-sort', async () => {
+    const qbit = scriptedQbit();
+    const { tick } = renderApp('/qbittorrent/torrents?sort=dlspeed');
+    await table();
+    act(() => rowOf(ALPHA.name).focus());
+    qbit.push({ torrents: { [ALPHA.hash]: { dlspeed: 20_000_000 } } });
+    await tick();
+    await waitFor(() => expect(screen.getByText(formatSpeed(20_000_000))).toBeInTheDocument());
+    expect((await names())[0]).toBe(ECHO.name);
+
+    await userEvent.setup().click(screen.getByRole('searchbox', { name: 'Filter torrents' }));
+    await tick();
+    await waitFor(async () => expect((await names()).slice(0, 2)).toEqual([ALPHA.name, ECHO.name]));
+  });
+});
+
+describe('tracker privacy', () => {
+  test.each([
+    ['an announce URL', 'https://t.example.test/abc123passkey/announce', 't.example.test'],
+    ['an unparseable tracker string', 'not a url abc123passkey', '—'],
+  ])('the drawer never renders %s, only its host', async (_label, tracker, shown) => {
+    scriptedQbit([{ ...ALPHA, tracker }]);
+    renderApp('/qbittorrent/torrents');
+    await table();
+    await userEvent.setup().click(screen.getByText(ALPHA.name));
+    const drawer = await screen.findByRole('dialog', { name: ALPHA.name });
+    const row = within(drawer).getByText('Tracker').closest('div')!;
+    expect(within(row as HTMLElement).getByText(shown)).toBeInTheDocument();
+    expect(document.body.outerHTML).not.toContain('abc123passkey');
+  });
+});
+
 describe('torrent drawer', () => {
   test('Enter opens General info, which follows live ticks', async () => {
     const qbit = scriptedQbit();

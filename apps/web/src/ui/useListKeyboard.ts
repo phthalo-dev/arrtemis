@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -67,6 +68,8 @@ export function useListKeyboard({
   const [focusedKey, setFocusedKey] = useState<string | null>(null);
   const focusedKeyRef = useRef<string | null>(null);
   const lastIndex = useRef(0);
+  /** Focus was in the list and hasn't been moved elsewhere (by the user) since. */
+  const hadFocus = useRef(false);
 
   const latest = useRef({ count, onOpen, getKey, layout });
   latest.current = { count, onOpen, getKey, layout };
@@ -163,8 +166,24 @@ export function useListKeyboard({
         e.preventDefault();
         fn();
       },
+      // Focus moved somewhere else in the page: the list no longer owns it. A blur to nowhere
+      // (a re-rendered node the browser dropped focus from) is judged a moment later, after the
+      // restore below has had its chance.
+      onBlur: (e: FocusEvent<HTMLElement>) => {
+        const next = e.relatedTarget as Node | null;
+        if (next) {
+          hadFocus.current = !!container.current?.contains(next);
+          return;
+        }
+        setTimeout(() => {
+          const a = document.activeElement;
+          if (!a || a === document.body) hadFocus.current = false;
+          else hadFocus.current = !!container.current?.contains(a);
+        }, 0);
+      },
       // Clicks and Tab move focus too; keep the roving position in step.
       onFocus: (e: FocusEvent<HTMLElement>) => {
+        hadFocus.current = true;
         const item = (e.target as Element).closest?.<HTMLElement>('[data-list-index]');
         if (!item || item !== e.target) return;
         const i = Number(item.dataset.listIndex);
@@ -179,6 +198,17 @@ export function useListKeyboard({
     }),
     [columns, focusIndex, keyAt, move, remember],
   );
+
+  // Safety net: if a commit left focus on nothing while the list had it (a browser blurs a node
+  // React moves), put it back on the remembered item, without scrolling.
+  useLayoutEffect(() => {
+    const a = document.activeElement;
+    if (a && a !== document.body) return;
+    const key = focusedKeyRef.current;
+    if (!hadFocus.current || key === null || indexOf(key) < 0) return;
+    const el = container.current?.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`);
+    el?.focus({ preventScroll: true });
+  });
 
   const getItemProps = useCallback(
     (index: number): ListItemProps => {

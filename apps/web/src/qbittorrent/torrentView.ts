@@ -118,3 +118,21 @@ export function sortTorrents(torrents: readonly Torrent[], sort: TorrentSort, di
   const value = VALUE[sort];
   return [...torrents].sort((a, b) => sign * (value(a) - value(b)) || byName(a, b));
 }
+
+/**
+ * The display order while the user is working with the list. Unfrozen, it is the sorted order.
+ * Frozen (a row has focus, or the drawer or a confirm is open), rows already shown keep their
+ * places, new ones go to the end and removed ones drop out, so a live sort column (speeds, ETA,
+ * progress) never moves the row under the user. Values still update in place.
+ */
+export function stableOrder(
+  prevKeys: readonly string[],
+  sortedKeys: readonly string[],
+  frozen: boolean,
+): string[] {
+  if (!frozen) return [...sortedKeys];
+  const present = new Set(sortedKeys);
+  const kept = prevKeys.filter((k) => present.has(k));
+  const shown = new Set(kept);
+  return [...kept, ...sortedKeys.filter((k) => !shown.has(k))];
+}

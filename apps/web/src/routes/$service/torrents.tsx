@@ -20,6 +20,7 @@ import {
   filterTorrents,
   resolveSearch,
   sortTorrents,
+  stableOrder,
   validateTorrentsSearch,
   type SortDir,
   type TorrentSort,
@@ -46,6 +47,30 @@ const ALL_CATEGORIES = '*';
 /** The row that has focus, if focus is on a row of this list. */
 const focusedRowKey = () =>
   document.activeElement?.closest?.('[data-list-index]')?.getAttribute('data-key') ?? null;
+
+/**
+ * Whether focus is on a row of the list. A blur is checked a moment later, so a node the browser
+ * blurred in passing (and the list re-focused) or a switch to another window doesn't count.
+ */
+function useRowFocus(): boolean {
+  const [focused, setFocused] = useState(() => focusedRowKey() !== null);
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const sync = () => setFocused(focusedRowKey() !== null);
+    const onOut = () => {
+      clearTimeout(timer);
+      timer = setTimeout(sync, 0);
+    };
+    document.addEventListener('focusin', sync);
+    document.addEventListener('focusout', onOut);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('focusin', sync);
+      document.removeEventListener('focusout', onOut);
+    };
+  }, []);
+  return focused;
+}
 
 function TorrentsPage() {
   const search = Route.useSearch();
@@ -83,7 +108,7 @@ function TorrentsPage() {
     [torrents, category, query],
   );
   const counts = useMemo(() => countByTab(matching), [matching]);
-  const visible = useMemo(
+  const sorted = useMemo(
     () =>
       sortTorrents(
         state === 'all' ? matching : matching.filter((t) => torrentGroup(t.state) === state),
@@ -117,6 +142,25 @@ function TorrentsPage() {
   useEffect(() => {
     if (drawerTorrent) setDrawerName(drawerTorrent.name);
   }, [drawerTorrent]);
+
+  // While the user works with a row (focus on it, its drawer or confirm open) the order holds
+  // still: a live sort column would otherwise move the row under them, and a moved node loses
+  // DOM focus in real browsers. A new sort, filter or tab re-sorts fully.
+  const rowFocused = useRowFocus();
+  const frozen = rowFocused || openHash !== null || deleteHash !== null;
+  const viewKey = `${state}|${category ?? ''}|${query}|${sort}|${dir}`;
+  const order = useRef({ keys: [] as string[], view: viewKey });
+  const visible = useMemo(() => {
+    const prev = order.current.view === viewKey ? order.current.keys : [];
+    const keys = stableOrder(
+      prev,
+      sorted.map((t) => t.hash),
+      frozen,
+    );
+    order.current = { keys, view: viewKey };
+    const byHash = new Map(sorted.map((t) => [t.hash, t]));
+    return keys.map((k) => byHash.get(k)!);
+  }, [sorted, frozen, viewKey]);
 
   const actions = useTorrentActions();
   const confirmDelete = useCallback(

@@ -27,13 +27,16 @@ function when(epoch: unknown): string | undefined {
   return iso ? `${dateFmt.format(new Date(iso))} · ${formatRelativeDate(iso)}` : undefined;
 }
 
-/** The tracker's host: the announce URL's path and passkey are noise here. */
-function trackerHost(url: unknown): string | undefined {
+/**
+ * The tracker's host, and nothing else: announce URLs carry passkeys in their path or query, so
+ * the URL itself never reaches the DOM (not as text, title or label). Unparseable → undefined.
+ */
+export function trackerHost(url: unknown): string | undefined {
   if (typeof url !== 'string' || !url) return undefined;
   try {
-    return new URL(url).hostname || url;
+    return new URL(url).hostname || undefined;
   } catch {
-    return url;
+    return undefined;
   }
 }
 
@@ -96,13 +99,12 @@ function General({
 }) {
   const tone = GROUP_TONE[torrentGroup(t.state)];
   const stopped = isStopped(t.state);
-  const tracker = text(t.tracker);
   const items: [string, ReactNode][] = [
     ['Save path', text(t.save_path) && <span className={d.mono}>{text(t.save_path)}</span>],
     ['Category', text(t.category)],
     ['Added', when(t.added_on)],
     ['Completed', when(t.completion_on) ?? 'Not yet'],
-    ['Tracker', tracker && <span title={tracker}>{trackerHost(tracker)}</span>],
+    ['Tracker', trackerHost(t.tracker)],
     ['Ratio', formatRatio(t.ratio)],
     ['Uploaded', bytes(t.uploaded)],
     ['Downloaded', bytes(t.downloaded)],

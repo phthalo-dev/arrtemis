@@ -50,6 +50,7 @@ export interface TorrentListProps {
     ref: Ref<HTMLElement>;
     onKeyDown: KeyboardEventHandler<HTMLElement>;
     onFocus: FocusEventHandler<HTMLElement>;
+    onBlur: FocusEventHandler<HTMLElement>;
   };
 }
 

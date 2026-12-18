@@ -23,6 +23,7 @@ export interface MovieGridProps {
     ref: Ref<HTMLElement>;
     onKeyDown: KeyboardEventHandler<HTMLElement>;
     onFocus: FocusEventHandler<HTMLElement>;
+    onBlur: FocusEventHandler<HTMLElement>;
   };
 }
 
