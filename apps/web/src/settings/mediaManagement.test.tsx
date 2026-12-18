@@ -258,6 +258,30 @@ describe('/radarr/settings/media-management', () => {
     expect(screen.getByText('Unsaved changes')).toBeVisible();
   });
 
+  test('an edit made while a save is in flight survives the save', async () => {
+    const user = userEvent.setup();
+    let release!: () => void;
+    const held = new Promise<void>((r) => (release = r));
+    server.use(
+      http.put(/\/api\/radarr\/api\/v3\/config\/mediamanagement/, async ({ request }) => {
+        const body = (await request.clone().json()) as Record<string, unknown>;
+        await held;
+        return HttpResponse.json(body);
+      }),
+    );
+    renderApp('/radarr/settings/media-management');
+    await user.click(await toggle('Delete empty folders'));
+    await user.click(screen.getByRole('button', { name: /^Save/ }));
+    await user.click(await toggle('Create empty movie folders'));
+    await act(async () => {
+      release();
+      await new Promise((r) => setTimeout(r, 100));
+    });
+    expect(await toggle('Create empty movie folders')).toBeChecked();
+    expect(await toggle('Delete empty folders')).toBeChecked();
+    expect(screen.getByText('Unsaved changes')).toBeVisible();
+  });
+
   test('Discard restores the loaded values', async () => {
     const user = userEvent.setup();
     renderApp('/radarr/settings/media-management');

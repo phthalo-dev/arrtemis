@@ -57,7 +57,10 @@ export interface SettingsForm<T> {
   dirty: boolean;
   /** Drops every edit and error. */
   reset(): void;
-  /** PUTs the full object. Resolves true on success; a failure keeps the edits. */
+  /**
+   * PUTs the full object. Resolves true on success; a failure keeps the edits. Edits made while
+   * the save is in flight survive it.
+   */
   submit(): Promise<boolean>;
   saving: boolean;
   isLoading: boolean;
@@ -110,8 +113,8 @@ export function useSettingsForm<T extends object>(
   const latestLocal = useRef(localErrors);
   latestLocal.current = localErrors;
 
-  const latest = useRef({ loaded, value, opts });
-  latest.current = { loaded, value, opts };
+  const latest = useRef({ loaded, value, edits, opts });
+  latest.current = { loaded, value, edits, opts };
 
   const set = useCallback((path: string, v: unknown) => {
     setEdits((prev) => {
@@ -139,14 +142,20 @@ export function useSettingsForm<T extends object>(
   const mutation = useMutation({ mutationFn: save });
 
   const submit = useCallback(async () => {
-    const current = latest.current.value;
+    const { value: current, edits: sent } = latest.current;
     if (!current || Object.keys(latestLocal.current).length > 0) return false;
     setErrors({});
     setFormError(undefined);
     try {
       const saved = await mutation.mutateAsync(current);
       qc.setQueryData(queryKey, saved);
-      setEdits({});
+      // Drop only the edits this save carried; anything changed while it was in flight stays.
+      setEdits((prev) => {
+        const next: Record<string, unknown> = {};
+        for (const [p, v] of Object.entries(prev))
+          if (!(p in sent && Object.is(sent[p], v))) next[p] = v;
+        return next;
+      });
       return true;
     } catch (e) {
       if (e instanceof SettingsValidationError) {
