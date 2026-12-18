@@ -188,15 +188,14 @@ export function DeleteTorrentDialog({
   onConfirm: (t: Torrent, deleteFiles: boolean) => void;
 }) {
   const [deleteFiles, setDeleteFiles] = useState(false);
+  // Every confirm starts with files kept, however the last one was closed.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setDeleteFiles(false);
+  }
   return (
-    <AlertDialog
-      open={open}
-      onOpenChange={(next) => {
-        onOpenChange(next);
-        // Every confirm starts with files kept.
-        if (!next) setDeleteFiles(false);
-      }}
-    >
+    <AlertDialog open={open} onOpenChange={(next) => onOpenChange(next)}>
       <AlertDialog.Popup size="sm">
         <AlertDialog.Header>
           <AlertDialog.Title>Delete torrent?</AlertDialog.Title>

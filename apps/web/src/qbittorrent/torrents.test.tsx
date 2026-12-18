@@ -10,6 +10,7 @@ import { getCommands, resetCommandRegistry } from '../commands/registry.js';
 import { App, createAppRouter } from '../router.js';
 import { server } from '../test/server.js';
 import { formatBytes, formatSpeed } from '../ui/format.js';
+import { DeleteTorrentDialog } from './TorrentDrawer.js';
 
 const ok = (name: ServiceStatus['name']): ServiceStatus => ({
   name,
@@ -470,5 +471,21 @@ describe('torrent commands', () => {
     expect(dialog).toHaveTextContent(/permanently/i);
     await user.click(within(dialog).getByRole('button', { name: /Delete/ }));
     await waitFor(() => expect(deletes).toEqual([{ hashes: CHARLIE.hash, deleteFiles: 'true' }]));
+  });
+});
+
+describe('DeleteTorrentDialog', () => {
+  test('every open starts with files kept, however it was last closed', async () => {
+    const user = userEvent.setup();
+    const props = { torrent: ALPHA, onOpenChange: () => {}, onConfirm: () => {} };
+    const { rerender } = render(<DeleteTorrentDialog {...props} open />);
+    const box = () => screen.getByRole('checkbox', { name: 'Also delete files' });
+    await user.click(box());
+    expect(box()).toBeChecked();
+    // Closed by its owner, not through the dialog's own onOpenChange.
+    rerender(<DeleteTorrentDialog {...props} open={false} />);
+    rerender(<DeleteTorrentDialog {...props} open />);
+    expect(await screen.findByRole('alertdialog')).toBeInTheDocument();
+    expect(box()).not.toBeChecked();
   });
 });
