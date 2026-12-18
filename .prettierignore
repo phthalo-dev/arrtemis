@@ -2,3 +2,5 @@
 .docs
 pnpm-lock.yaml
 packages/arr-client/fixtures
+packages/arr-client/src/generated
+packages/arr-client/openapi

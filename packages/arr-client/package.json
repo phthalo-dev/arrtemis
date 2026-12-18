@@ -7,6 +7,17 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run --passWithNoTests",
-    "build": "tsc --noEmit"
-  }
+    "build": "tsc --noEmit",
+    "gen": "openapi-typescript openapi/radarr.json -o src/generated/radarr.ts && openapi-typescript openapi/sonarr.json -o src/generated/sonarr.ts && openapi-typescript openapi/prowlarr.json -o src/generated/prowlarr.ts"
+  },
+  "dependencies": {
+    "openapi-fetch": "^0.17.0"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.13.0"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "types": "./src/index.ts"
 }
