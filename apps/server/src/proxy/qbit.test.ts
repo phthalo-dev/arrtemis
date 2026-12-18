@@ -10,7 +10,7 @@ afterEach(async () => {
   ups = undefined;
 });
 
-function cfg(urlSuffix = ''): Config {
+function cfg(urlSuffix = '', password = PASSWORD): Config {
   return {
     port: 3000,
     basePath: '',
@@ -22,7 +22,7 @@ function cfg(urlSuffix = ''): Config {
             name: 'qbittorrent',
             url: ups.url + urlSuffix,
             username: 'admin',
-            password: PASSWORD,
+            password,
           },
         }
       : {},
@@ -134,7 +134,7 @@ test('SID cookie and password never reach the browser; browser creds are not for
   ups = await startFakeUpstream((req) =>
     isLogin(req)
       ? loginOk('secretsid')
-      : new Response(`echo ${PASSWORD}`, {
+      : new Response('version 5.3.1', {
           headers: { 'set-cookie': 'SID=other; path=/', 'x-leak': PASSWORD, 'x-ok': 'fine' },
         }),
   );
@@ -150,7 +150,7 @@ test('SID cookie and password never reach the browser; browser creds are not for
   // Header values are scrubbed, not dropped (M7).
   expect(r.headers.get('x-leak')).toBe('********');
   expect(r.headers.get('x-ok')).toBe('fine');
-  expect(await r.text()).toBe('echo ********');
+  expect(await r.text()).toBe('version 5.3.1');
   const proxied = ups.requests[1]!;
   expect(proxied.headers.get('cookie')).toBe('SID=secretsid');
   expect(proxied.headers.get('authorization')).toBeNull();
@@ -264,17 +264,38 @@ test.each([
   expect(ups.requests).toHaveLength(0);
 });
 
-test('the password is scrubbed from bodies and header values; responses are sandboxed', async () => {
+test('the password is scrubbed from header values but bodies pass through untouched', async () => {
+  // qBittorrent's Web API never returns the WebUI password, and scrubbing bodies corrupts JSON
+  // whenever a short password collides with ordinary data (numbers, names).
   ups = await startFakeUpstream((req) =>
     isLogin(req)
       ? loginOk()
-      : Response.json({ save_path: `/x/${PASSWORD}` }, { headers: { 'x-echo': `pw=${PASSWORD}` } }),
+      : Response.json({ save_path: '/downloads' }, { headers: { 'x-echo': `pw=${PASSWORD}` } }),
   );
   const r = await createApp(cfg()).request('/api/qbittorrent/api/v2/app/preferences');
   expect(r.headers.get('x-echo')).toBe('pw=********');
   expect(r.headers.get('x-content-type-options')).toBe('nosniff');
   expect(r.headers.get('content-security-policy')).toBe('sandbox');
-  expect(await r.json()).toEqual({ save_path: '/x/********' });
+  expect(await r.json()).toEqual({ save_path: '/downloads' });
+});
+
+test('a short numeric password never corrupts bodies or numeric headers', async () => {
+  const body = JSON.stringify([{ name: 'Show 123456', size: 1234567, hash: 'ab123456cd' }]);
+  ups = await startFakeUpstream((req) =>
+    isLogin(req)
+      ? loginOk()
+      : new Response(body, {
+          headers: {
+            'content-type': 'application/json',
+            'content-length': String(body.length),
+            'x-total': '1234567',
+          },
+        }),
+  );
+  const r = await createApp(cfg('', '123456')).request('/api/qbittorrent/api/v2/torrents/info');
+  expect(r.status).toBe(200);
+  expect(await r.text()).toBe(body);
+  expect(r.headers.get('x-total')).toBe('1234567');
 });
 
 test('upstream 401 on an API call → 502 upstream_unauthorized, never a 401', async () => {

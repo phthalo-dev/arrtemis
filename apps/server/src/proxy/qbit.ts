@@ -7,6 +7,7 @@ import {
   forwardableHeaders,
   isAllowedPath,
   parseProxyPath,
+  buildResponseHeaders,
   proxiedResponse,
   timedErrorStatus,
   upstreamUnauthorized,
@@ -176,7 +177,13 @@ export function qbitRoutes(opts: QbitProxyOptions = {}): Hono<AppEnv> {
     if ('error' in result) return c.json({ error: result.error }, timedErrorStatus(result.error));
 
     if (result.res.status === 401) return upstreamUnauthorized(result.res, 'qbittorrent');
-    return proxiedResponse(result.res, service.password);
+    // Headers only: qBittorrent's Web API never returns the WebUI password, and scrubbing bodies
+    // corrupts JSON when a short password collides with ordinary data (e.g. "123456" in a size).
+    return proxiedResponse(
+      result.res,
+      '',
+      buildResponseHeaders(result.res.headers, service.password),
+    );
   });
 
   return app;

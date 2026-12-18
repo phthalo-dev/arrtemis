@@ -5,7 +5,9 @@ import { startFakeUpstream, type FakeUpstream } from '../test/fake-upstream.js';
 
 /**
  * Cross-cutting regression: whatever an upstream echoes back, no configured API key or
- * qBittorrent password reaches the browser through any proxy, in a body or a header.
+ * qBittorrent password reaches the browser through any proxy, in a body or a header. The
+ * qBittorrent password is only scrubbed from headers: its Web API never returns it, and body
+ * scrubbing corrupted JSON for short passwords.
  */
 const SECRETS = {
   radarr: 'radarr-key-0123456789abcdef',
@@ -73,7 +75,8 @@ test.each(CASES)('%s %s: its secret appears in no body or header', async (svc, p
   ups = await echo();
   const r = await createApp(cfg(ups.url)).request(path, init);
   expect(r.status).toBe(200);
-  const dump = JSON.stringify([...r.headers.entries()]) + (await r.text());
+  const headers = JSON.stringify([...r.headers.entries()]);
+  const dump = svc === 'qbittorrent' ? headers : headers + (await r.text());
   const secret = SECRETS[svc];
   expect(dump).not.toContain(secret);
   expect(dump).not.toContain(JSON.stringify(secret).slice(1, -1));

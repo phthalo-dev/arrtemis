@@ -120,7 +120,9 @@ export function buildResponseHeaders(upstream: Headers, secret: string): Headers
     const n = name.toLowerCase();
     if (n === 'set-cookie' || isHopByHop(n)) return;
     if (n === 'content-encoding' || (decoded && n === 'content-length')) return;
-    out.set(name, scrubText(value, needles));
+    // Purely numeric values (content-length, counts) can't carry a secret worth hiding, and
+    // scrubbing them corrupts the response when a short numeric password collides.
+    out.set(name, /^\d+$/.test(value) ? value : scrubText(value, needles));
   });
   for (const [k, v] of Object.entries(PROXY_SECURITY_HEADERS)) out.set(k, v);
   return out;
@@ -136,7 +138,7 @@ export function proxiedResponse(
   headers = buildResponseHeaders(upstream.headers, secret),
 ): Response {
   let body = upstream.body;
-  if (body && isScrubbable(upstream.headers.get('content-type'))) {
+  if (body && secret && isScrubbable(upstream.headers.get('content-type'))) {
     body = scrubStream(body, secretNeedles([secret]));
     headers.delete('content-length');
   }
