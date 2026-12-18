@@ -30,6 +30,10 @@ describe('StatusDot', () => {
     render(<StatusDot status="missing" />);
     expect(screen.getByText('Missing')).toBeInTheDocument();
   });
+  test('hideLabel keeps the label for screen readers, visually hidden', () => {
+    render(<StatusDot status="error" hideLabel />);
+    expect(screen.getByText('Error').className).toContain('sr-only');
+  });
   test('uses a custom label', () => {
     render(<StatusDot status="ok" label="On disk" />);
     expect(screen.getByText('On disk')).toBeInTheDocument();
@@ -46,6 +50,23 @@ describe('Poster', () => {
   test('falls back without a src', () => {
     render(<Poster title="Alien" />);
     expect(screen.getByText('Alien')).toBeInTheDocument();
+  });
+});
+
+describe('Poster src changes', () => {
+  test('a new src after an error tries the image again', () => {
+    const { rerender } = render(<Poster src="/bad.jpg" title="Heat" />);
+    fireEvent.error(screen.getByRole('img', { name: 'Heat' }));
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    rerender(<Poster src="/good.jpg" title="Heat" />);
+    expect(screen.getByRole('img', { name: 'Heat' })).toHaveAttribute('src', '/good.jpg');
+  });
+  test('a new src after a load shows the skeleton again', () => {
+    const { container, rerender } = render(<Poster src="/a.jpg" title="Heat" />);
+    fireEvent.load(screen.getByRole('img', { name: 'Heat' }));
+    expect(container.querySelector('[class*="skeleton"]')).toBeNull();
+    rerender(<Poster src="/b.jpg" title="Heat" />);
+    expect(container.querySelector('[class*="skeleton"]')).not.toBeNull();
   });
 });
 
@@ -68,6 +89,17 @@ describe('radarrImageUrl', () => {
     } as Movie;
     expect(radarrImageUrl(m, 'poster')).toBe('/api/radarr/MediaCover/1/poster.jpg');
     expect(radarrImageUrl(m, 'fanart')).toBeUndefined();
+  });
+  test('honours a non-empty base path', () => {
+    const base = document.createElement('base');
+    base.href = '/arrtemis/';
+    document.head.prepend(base);
+    try {
+      const m = { id: 1, images: [{ coverType: 'poster', url: '/MediaCover/1/p.jpg' }] } as Movie;
+      expect(radarrImageUrl(m, 'poster')).toBe('/arrtemis/api/radarr/MediaCover/1/p.jpg');
+    } finally {
+      base.remove();
+    }
   });
 });
 
@@ -93,7 +125,7 @@ describe('radarr queries', () => {
 
   test('useUpdateMovie applies optimistically, then rolls back on a 500', async () => {
     const { wrapper, queryClient } = setup();
-    const movie = { id: 7, title: 'A', monitored: true } as Movie;
+    const movie = { id: 7, title: 'A', monitored: true } as Movie & { id: number };
     server.use(
       http.get('*/api/radarr/api/v3/movie', () => HttpResponse.json([movie])),
       http.get('*/api/radarr/api/v3/movie/7', () => HttpResponse.json(movie)),

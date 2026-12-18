@@ -110,7 +110,7 @@ export function useUpdateMovie() {
   const qc = useQueryClient();
   const listKey = queryKey('radarr', 'movie');
   return useMutation({
-    mutationFn: async (movie: Movie) =>
+    mutationFn: async (movie: Movie & { id: number }) =>
       unwrap(
         await arrClient('radarr').PUT('/api/v3/movie/{id}', {
           params: { path: { id: String(movie.id) } },
@@ -124,14 +124,15 @@ export function useUpdateMovie() {
         qc.cancelQueries({ queryKey: listKey, exact: true }),
       ]);
       const prevDetail = qc.getQueryData<Movie>(detailKey);
+      const hadDetail = prevDetail !== undefined;
       const prevList = qc.getQueryData<Movie[]>(listKey);
-      qc.setQueryData<Movie>(detailKey, movie);
+      if (hadDetail) qc.setQueryData<Movie>(detailKey, movie);
       qc.setQueryData<Movie[]>(listKey, (old) => old?.map((m) => (m.id === movie.id ? movie : m)));
-      return { detailKey, prevDetail, prevList };
+      return { detailKey, prevDetail, prevList, hadDetail };
     },
     onError: (_e, _movie, ctx) => {
       if (!ctx) return;
-      qc.setQueryData(ctx.detailKey, ctx.prevDetail);
+      if (ctx.hadDetail) qc.setQueryData(ctx.detailKey, ctx.prevDetail);
       qc.setQueryData(listKey, ctx.prevList);
     },
     onSettled: (_d, _e, movie) => {

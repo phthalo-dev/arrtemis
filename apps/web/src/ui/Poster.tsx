@@ -12,6 +12,19 @@ export function Poster({
   title: string;
   aspect?: '2/3' | '16/9';
 }) {
+  // Keyed by src so the load state resets whenever the image changes.
+  return <PosterInner key={src ?? ''} src={src} title={title} aspect={aspect} />;
+}
+
+function PosterInner({
+  src,
+  title,
+  aspect,
+}: {
+  src?: string | undefined;
+  title: string;
+  aspect: '2/3' | '16/9';
+}) {
   const [state, setState] = useState<'loading' | 'loaded' | 'error'>('loading');
   const showFallback = !src || state === 'error';
   return (

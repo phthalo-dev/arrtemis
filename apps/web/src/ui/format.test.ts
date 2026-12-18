@@ -15,6 +15,8 @@ describe('formatBytes (base 1000; B and kB without decimals, one decimal above)'
     [1_500_000, '1.5 MB'],
     [8_400_000_000, '8.4 GB'],
     [2_000_000_000_000, '2.0 TB'],
+    [999_999, '1.0 MB'],
+    [999_950_000, '1.0 GB'],
     [-1, '—'],
     [NaN, '—'],
     [Infinity, '—'],
@@ -64,6 +66,7 @@ describe('formatRelativeDate', () => {
     ['2026-06-15T12:00:00Z', 'now'],
     ['2026-06-14T12:00:00Z', 'yesterday'],
     ['2024-06-15T12:00:00Z', '2 years ago'],
+    ['2026-06-15T12:59:36Z', 'in 1 hour'],
     ['nope', '—'],
   ])('%s -> %s', (iso, out) => expect(formatRelativeDate(iso, now)).toBe(out));
 });

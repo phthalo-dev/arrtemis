@@ -15,7 +15,13 @@ export function formatBytes(n: number): string {
     v /= 1000;
     i++;
   }
-  return `${i < 2 ? Math.round(v) : v.toFixed(1)} ${UNITS[i]}`;
+  // Rounding can reach 1000 (999_999 B); roll over to the next unit.
+  let text = i < 2 ? String(Math.round(v)) : v.toFixed(1);
+  if (Number(text) >= 1000 && i < UNITS.length - 1) {
+    i++;
+    text = (Number(text) / 1000).toFixed(1);
+  }
+  return `${text} ${UNITS[i]}`;
 }
 
 /** Bytes per second; zero means idle and renders as a dash. */
@@ -68,24 +74,16 @@ export function formatRelativeDate(iso: string, now: Date = new Date()): string 
   const diff = (t - now.getTime()) / 1000;
   const abs = Math.abs(diff);
   type Unit = 'second' | 'minute' | 'hour' | 'day' | 'week' | 'month' | 'year';
-  const steps: [number, Unit][] = [
-    [60, 'second'],
-    [3600, 'minute'],
-    [86_400, 'hour'],
-    [7 * 86_400, 'day'],
-    [30 * 86_400, 'week'],
-    [365 * 86_400, 'month'],
-    [Infinity, 'year'],
+  // [unit, seconds per unit, rounded count at which the next unit takes over]
+  const steps: [Unit, number, number][] = [
+    ['second', 1, 60],
+    ['minute', 60, 60],
+    ['hour', 3600, 24],
+    ['day', 86_400, 7],
+    ['week', 604_800, 5],
+    ['month', 2_592_000, 12],
+    ['year', 31_536_000, Infinity],
   ];
-  const sizes = {
-    second: 1,
-    minute: 60,
-    hour: 3600,
-    day: 86_400,
-    week: 604_800,
-    month: 2_592_000,
-    year: 31_536_000,
-  };
-  const unit = steps.find(([limit]) => abs < limit)![1];
-  return rtf.format(Math.round(diff / sizes[unit]), unit);
+  const [unit, size] = steps.find(([, size, max]) => Math.round(abs / size) < max)!;
+  return rtf.format(Math.round(diff / size), unit);
 }
