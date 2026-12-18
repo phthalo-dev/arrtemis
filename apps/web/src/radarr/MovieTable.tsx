@@ -12,6 +12,7 @@ import { formatBytes, formatRelativeDate } from '../ui/format.js';
 import { StatusDot } from '../ui/StatusDot.js';
 import type { ListItemProps } from '../ui/useListKeyboard.js';
 import type { MovieSort, SortDir } from './movieFilters.js';
+import { defaultDir } from './movieView.js';
 import type { Movie } from './queries.js';
 import type { StatusKey } from './status.js';
 import * as s from './styles.js';
@@ -125,9 +126,6 @@ export const MovieTable = memo(function MovieTable({
     </Table>
   );
 });
-
-const defaultDir = (key: MovieSort): SortDir =>
-  key === 'title' || key === 'status' ? 'asc' : 'desc';
 
 function ColumnHead({
   col,

@@ -60,19 +60,62 @@ HTMLDialogElement.prototype.close ??= function close(this: HTMLDialogElement) {
   this.dispatchEvent(new Event('close'));
 };
 
-// jsdom has no Popover API; Var UI's toasts, menus and popovers call it.
+// jsdom has no Popover API. Var UI's toasts, menus and popovers call show/hidePopover and open
+// from `popovertarget` invokers, following `beforetoggle`/`toggle`; emulate just that much.
+// Var UI reads this attribute when `:popover-open` is unsupported; jsdom accepts the selector but
+// never matches it, so route it to the attribute too.
+const OPEN = 'data-var-ui-popover-open';
+const nativeMatches = Element.prototype.matches;
+Element.prototype.matches = function matches(this: Element, selector: string) {
+  return nativeMatches.call(this, selector.replaceAll(':popover-open', `[${OPEN}]`));
+};
+function popoverToggle(el: HTMLElement, open: boolean, source?: Element): boolean {
+  if (el.hasAttribute(OPEN) === open) return false;
+  const [oldState, newState] = open ? ['closed', 'open'] : ['open', 'closed'];
+  const before = Object.assign(new Event('beforetoggle', { cancelable: open }), {
+    oldState,
+    newState,
+    source,
+  });
+  if (!el.dispatchEvent(before)) return false;
+  if (open) el.setAttribute(OPEN, '');
+  else el.removeAttribute(OPEN);
+  el.dispatchEvent(Object.assign(new Event('toggle'), { oldState, newState, source }));
+  return true;
+}
+// The cascade can't match `:popover-open` either, so `[popover]:not(:popover-open)` hides open
+// popups (and jsdom won't focus inside them): show the open ones.
+const popoverStyle = document.createElement('style');
+popoverStyle.textContent = `[popover][${OPEN}] { display: block !important; }`;
+document.head.append(popoverStyle);
 HTMLElement.prototype.showPopover ??= function showPopover(this: HTMLElement) {
-  this.setAttribute('data-popover-open', '');
+  popoverToggle(this, true);
 };
 HTMLElement.prototype.hidePopover ??= function hidePopover(this: HTMLElement) {
-  this.removeAttribute('data-popover-open');
+  popoverToggle(this, false);
 };
 HTMLElement.prototype.togglePopover ??= function togglePopover(this: HTMLElement) {
-  const open = !this.hasAttribute('data-popover-open');
-  if (open) this.showPopover();
-  else this.hidePopover();
-  return open;
+  popoverToggle(this, !this.hasAttribute(OPEN));
+  return this.hasAttribute(OPEN);
 };
+// Invokers act after the click has been dispatched (react-aria buttons stop its propagation, so
+// listen in the capture phase and defer), unless a handler cancelled it.
+document.addEventListener(
+  'click',
+  (e) => {
+    const invoker = (e.target as Element | null)?.closest?.('[popovertarget]');
+    const id = invoker?.getAttribute('popovertarget');
+    const target = id ? document.getElementById(id) : null;
+    if (!invoker || !target) return;
+    queueMicrotask(() => {
+      if (e.defaultPrevented) return;
+      const action = invoker.getAttribute('popovertargetaction') ?? 'toggle';
+      const open = action === 'show' || (action === 'toggle' && !target.hasAttribute(OPEN));
+      popoverToggle(target, open, invoker);
+    });
+  },
+  true,
+);
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => {

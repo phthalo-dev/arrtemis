@@ -7,6 +7,7 @@ import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { getCommands, resetCommandRegistry } from '../commands/registry.js';
 import { generateLibrary, qualityProfiles } from '../mocks/radarr/library.js';
+import { VIEW_STORAGE_KEY } from './movieView.js';
 import { App, createAppRouter } from '../router.js';
 import { server } from '../test/server.js';
 import { formatBytes } from '../ui/format.js';
@@ -161,7 +162,67 @@ describe('/radarr/movies list', () => {
     await waitFor(() => expect(router.state.location.search).toMatchObject({ view: 'grid' }));
     expect(await screen.findByRole('list', { name: 'Movies' })).toBeInTheDocument();
     await user.keyboard('v');
-    await waitFor(() => expect(router.state.location.search).toMatchObject({ view: 'list' }));
+    // Back to the default: the param is left out, not written as `view=list`.
+    await waitFor(() => expect(router.state.location.search).toEqual({}));
+  });
+
+  test('a bare URL shows the default list, whatever an older version stored', async () => {
+    localStorage.setItem(
+      VIEW_STORAGE_KEY,
+      JSON.stringify({ view: 'grid', sort: 'year', dir: 'desc', f: 'status:missing' }),
+    );
+    const { router } = renderApp('/radarr/movies');
+    const rows = await bodyRows();
+    expect(rows).toHaveLength(300);
+    const first = [...library].sort((a, b) =>
+      a.sortTitle!.localeCompare(b.sortTitle!, undefined, { sensitivity: 'base', numeric: true }),
+    )[0]!;
+    expect(within(rows[0]!).getByText(first.title!)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Remove .* filter$/ })).not.toBeInTheDocument();
+    expect(router.state.location.search).toEqual({});
+  });
+
+  test('a garbage URL renders the default list with no filter chips', async () => {
+    renderApp('/radarr/movies?view=bogus&sort=nope&dir=up&f=%25%25%25,bogus:1');
+    expect(await bodyRows()).toHaveLength(300);
+    expect(screen.queryByRole('list', { name: 'Movies' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Remove .* filter$/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Edit .* filter$/ })).not.toBeInTheDocument();
+  });
+
+  test.each([
+    ['the view options', '/radarr/movies', 'View options', 'View options'],
+    [
+      'a filter chip editor',
+      '/radarr/movies?f=status:missing',
+      'Edit Status filter',
+      'Status filter',
+    ],
+  ])('%s stay open, with focus inside, across a live update', async (_, path, trigger, popup) => {
+    const { queryClient } = renderApp(path);
+    await table();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: trigger }));
+    const dialog = await screen.findByRole('dialog', { name: popup });
+    expect(dialog).toHaveAttribute('data-open');
+    const box = within(dialog).getAllByRole('checkbox')[0]!;
+    box.focus();
+    expect(dialog).toContainElement(document.activeElement as HTMLElement);
+
+    let refetched = false;
+    server.use(
+      http.get('*/api/radarr/api/v3/movie', () => {
+        refetched = true;
+        return HttpResponse.json(library.map((m) => ({ ...m })));
+      }),
+    );
+    await act(() => queryClient.invalidateQueries({ queryKey: ['radarr', 'movie'] }));
+    await waitFor(() => expect(refetched).toBe(true));
+    await act(() => new Promise((r) => setTimeout(r, 50)));
+
+    expect(dialog.isConnected).toBe(true);
+    expect(dialog).toHaveAttribute('data-open');
+    expect(dialog).toContainElement(document.activeElement as HTMLElement);
   });
 
   test('an empty library shows the empty state with an Add movie call to action', async () => {

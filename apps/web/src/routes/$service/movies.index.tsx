@@ -31,6 +31,9 @@ import {
   type MovieColumn,
 } from '../../radarr/MovieTable.js';
 import {
+  canonicalSearch,
+  defaultDir,
+  resolveSearch,
   useMovieViewPrefs,
   validateMoviesSearch,
   type MoviesSearch,
@@ -66,7 +69,6 @@ const SORT_LABEL: Record<MovieSort, string> = {
   size: 'Size',
   status: 'Status',
 };
-const defaultDir = (s: MovieSort): SortDir => (s === 'title' || s === 'status' ? 'asc' : 'desc');
 
 const STATUS_ORDER: StatusKey[] = ['missing', 'queued', 'unmonitored', 'error', 'ok'];
 const YEAR_PRESETS: { label: string; values: [string, string] }[] = [
@@ -86,21 +88,17 @@ function MoviesPage() {
   const navigate = useNavigate({ from: Route.fullPath });
   const [prefs, setPrefs] = useMovieViewPrefs();
 
-  // The URL wins; stored preferences fill what it leaves out.
-  const view = search.view ?? prefs.view ?? 'list';
-  const sort = search.sort ?? prefs.sort ?? 'title';
-  const dir = search.dir ?? prefs.dir ?? defaultDir(sort);
-  const f = search.f ?? prefs.f;
+  // The URL is the only source of view, sort and filters; defaults fill what it leaves out.
+  const { view, sort, dir, f } = resolveSearch(search);
   const filters = useMemo(() => parseFilters(f), [f]);
 
   const latest = useRef({ view, sort, dir, f });
   latest.current = { view, sort, dir, f };
   const update = useCallback(
     (patch: MoviesSearch) => {
-      setPrefs(patch);
-      void navigate({ search: { ...latest.current, ...patch }, replace: true });
+      void navigate({ search: canonicalSearch({ ...latest.current, ...patch }), replace: true });
     },
-    [navigate, setPrefs],
+    [navigate],
   );
 
   // The text query filters as you type; the URL catches up a moment later.

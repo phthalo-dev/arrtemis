@@ -12,10 +12,42 @@ export interface MoviesSearch {
   f?: string;
 }
 
-/** Remembered per app in localStorage; the URL wins for view, sort and filters. */
-export interface MovieViewPrefs extends MoviesSearch {
+/**
+ * Remembered per app in localStorage: display preferences only. View, sort and filters live in
+ * the URL alone, so a bare `/radarr/movies` always means the default list and a copied link
+ * shows exactly what its sender saw.
+ */
+export interface MovieViewPrefs {
   density: Density;
   columns: MovieColumn[];
+}
+
+export const DEFAULT_VIEW: MovieViewMode = 'list';
+export const DEFAULT_SORT: MovieSort = 'title';
+/** Years, sizes and dates read newest/largest first; title and status A→Z / attention first. */
+export const defaultDir = (s: MovieSort): SortDir =>
+  s === 'title' || s === 'status' ? 'asc' : 'desc';
+
+/** The effective list state: the URL's values, defaults for what it leaves out. */
+export function resolveSearch(search: MoviesSearch) {
+  const sort = search.sort ?? DEFAULT_SORT;
+  return {
+    view: search.view ?? DEFAULT_VIEW,
+    sort,
+    dir: search.dir ?? defaultDir(sort),
+    f: search.f,
+  };
+}
+
+/** Search params with every default left out, so URLs stay short and canonical. */
+export function canonicalSearch(state: MoviesSearch): MoviesSearch {
+  const { view, sort, dir, f } = resolveSearch(state);
+  const out: MoviesSearch = {};
+  if (view !== DEFAULT_VIEW) out.view = view;
+  if (sort !== DEFAULT_SORT) out.sort = sort;
+  if (dir !== defaultDir(sort)) out.dir = dir;
+  if (f) out.f = f;
+  return out;
 }
 
 export const VIEW_STORAGE_KEY = 'arrtemis:view:radarr:movies';
@@ -36,7 +68,8 @@ export function validateMoviesSearch(search: Record<string, unknown>): MoviesSea
   };
 }
 
-function read(): MovieViewPrefs {
+/** Reads stored prefs; anything else stored under the key (older view/sort/filters) is ignored. */
+export function readMovieViewPrefs(): MovieViewPrefs {
   try {
     const raw = JSON.parse(localStorage.getItem(VIEW_STORAGE_KEY) ?? '{}') as Record<
       string,
@@ -46,7 +79,6 @@ function read(): MovieViewPrefs {
       ? ALL_COLUMNS.filter((c) => (raw.columns as unknown[]).includes(c))
       : ALL_COLUMNS;
     return {
-      ...validateMoviesSearch(raw),
       density: raw.density === 'comfortable' ? 'comfortable' : 'compact',
       columns,
     };
@@ -57,12 +89,13 @@ function read(): MovieViewPrefs {
 
 /** The stored view preferences and a setter that merges and persists a change. */
 export function useMovieViewPrefs(): [MovieViewPrefs, (patch: Partial<MovieViewPrefs>) => void] {
-  const [prefs, setPrefs] = useState(read);
+  const [prefs, setPrefs] = useState(readMovieViewPrefs);
   const update = useCallback((patch: Partial<MovieViewPrefs>) => {
     setPrefs((prev) => {
       const next = { ...prev, ...patch };
       try {
-        localStorage.setItem(VIEW_STORAGE_KEY, JSON.stringify(next));
+        const stored: MovieViewPrefs = { density: next.density, columns: next.columns };
+        localStorage.setItem(VIEW_STORAGE_KEY, JSON.stringify(stored));
       } catch {
         // Storage full or blocked: the preference lasts for this visit only.
       }
