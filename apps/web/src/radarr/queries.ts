@@ -38,8 +38,11 @@ function unwrap<T>(r: { data?: T; error?: unknown; response: Response }): T {
 /** The proxied (same-origin) URL of a movie's poster or fanart; never the external `remoteUrl`. */
 export function radarrImageUrl(movie: Movie, type: 'poster' | 'fanart'): string | undefined {
   const url = movie.images?.find((i) => i.coverType === type)?.url;
-  if (!url) return undefined;
-  return `${basePath()}/api/radarr${url.startsWith('/') ? url : `/${url}`}`;
+  // Radarr writes its own URL base into the path (`/radarr/MediaCover/…`); the proxy wants only
+  // the part from `/MediaCover/` on.
+  const i = url?.indexOf('/MediaCover/') ?? -1;
+  if (!url || i < 0) return undefined;
+  return `${basePath()}/api/radarr${url.slice(i)}`;
 }
 
 export function useMovies() {

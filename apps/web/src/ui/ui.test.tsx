@@ -90,6 +90,17 @@ describe('radarrImageUrl', () => {
     expect(radarrImageUrl(m, 'poster')).toBe('/api/radarr/MediaCover/1/poster.jpg');
     expect(radarrImageUrl(m, 'fanart')).toBeUndefined();
   });
+  test('strips the URL base Radarr already wrote into the image url', () => {
+    const m = {
+      id: 1,
+      images: [{ coverType: 'poster', url: '/radarr/MediaCover/1/poster.jpg?lastWrite=1' }],
+    } as Movie;
+    expect(radarrImageUrl(m, 'poster')).toBe('/api/radarr/MediaCover/1/poster.jpg?lastWrite=1');
+  });
+  test('an image url outside MediaCover is not proxied', () => {
+    const m = { id: 1, images: [{ coverType: 'poster', url: '/elsewhere/p.jpg' }] } as Movie;
+    expect(radarrImageUrl(m, 'poster')).toBeUndefined();
+  });
   test('honours a non-empty base path', () => {
     const base = document.createElement('base');
     base.href = '/arrtemis/';
