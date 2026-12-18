@@ -393,3 +393,40 @@ test('BASE_PATH=/arrtemis: websocket upgrade under the prefix connects', async (
   expect(ws.readyState).toBe(WebSocket.OPEN);
   expect(new URL(up.seen.url!, 'http://x').pathname).toBe('/signalr/messages');
 });
+
+test('rejectOthers: upgrades outside {base}/signalr/ get 404 and the socket is destroyed', async () => {
+  const up = await startUpstreamWs();
+  const config = noneCfg(
+    { radarr: { name: 'radarr', url: `http://127.0.0.1:${up.port}`, apiKey: KEY } },
+    '/arrtemis',
+  );
+  const app = createApp(config);
+  server = serve({ fetch: app.fetch, port: 0, hostname: '127.0.0.1' }) as Server;
+  await new Promise<void>((r) => server!.once('listening', () => r()));
+  attachSignalrProxy(server, config, { rejectOthers: true });
+  const port = (server.address() as AddressInfo).port;
+  expect(await rawUpgrade(port, '/other')).toEqual({ status: 404, closed: true });
+  expect(await rawUpgrade(port, '/signalr/radarr/messages?id=1')).toEqual({
+    status: 404,
+    closed: true,
+  });
+  expect(up.seen.url).toBeUndefined();
+});
+
+test('close() terminates proxied websocket clients', async () => {
+  const up = await startUpstreamWs();
+  const config = noneCfg({
+    radarr: { name: 'radarr', url: `http://127.0.0.1:${up.port}`, apiKey: KEY },
+  });
+  const app = createApp(config);
+  server = serve({ fetch: app.fetch, port: 0, hostname: '127.0.0.1' }) as Server;
+  await new Promise<void>((r) => server!.once('listening', () => r()));
+  const proxy = attachSignalrProxy(server, config);
+  const port = (server.address() as AddressInfo).port;
+  const ws = await open(`ws://127.0.0.1:${port}/signalr/radarr/messages?id=1`);
+  const upClosed = new Promise<void>((r) => up.seen.ws!.once('close', () => r()));
+  const closed = new Promise<void>((r) => ws.once('close', () => r()));
+  proxy.close();
+  await closed;
+  await upClosed;
+});

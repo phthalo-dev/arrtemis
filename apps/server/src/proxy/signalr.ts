@@ -132,13 +132,31 @@ function toWsUrl(service: ArrService, pairs: string[]): string {
   return u.toString();
 }
 
-export function attachSignalrProxy(server: Server, config: Config): void {
+export interface SignalrProxy {
+  /** Terminates every proxied websocket (their upstream sockets close with them). */
+  close(): void;
+}
+
+export interface SignalrProxyOptions {
+  /** Answer 404 to upgrades outside `{base}/signalr/` instead of leaving them to other handlers. */
+  rejectOthers?: boolean;
+}
+
+export function attachSignalrProxy(
+  server: Server,
+  config: Config,
+  opts: SignalrProxyOptions = {},
+): SignalrProxy {
   const prefix = `${config.basePath}/signalr/`;
   const wss = new WebSocketServer({ noServer: true });
 
   const handle = (req: IncomingMessage, socket: Duplex, head: Buffer): void => {
     const url = new URL(req.url ?? '/', 'http://placeholder');
-    if (!url.pathname.startsWith(prefix)) return; // not ours: leave for other handlers
+    if (!url.pathname.startsWith(prefix)) {
+      if (!opts.rejectOthers) return; // not ours: leave for other handlers
+      socket.on('error', () => socket.destroy());
+      return reject(socket, 404);
+    }
     socket.on('error', () => socket.destroy());
 
     if (!verifySessionCookie(req.headers.cookie, config, Date.now())) return reject(socket, 401);
@@ -226,4 +244,10 @@ export function attachSignalrProxy(server: Server, config: Config): void {
   };
 
   server.on('upgrade', handle);
+  return {
+    close: () => {
+      for (const client of wss.clients) client.terminate();
+      wss.close();
+    },
+  };
 }
