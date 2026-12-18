@@ -475,8 +475,8 @@ function DeleteDialog({
           <AlertDialog.Title>Delete movie?</AlertDialog.Title>
         </AlertDialog.Header>
         <AlertDialog.Description>
-          {title} will be removed from Radarr. Files on disk are kept unless you choose to delete
-          them.
+          Deleting {title} from Radarr is coming in Phase 1. For now, nothing is removed and no
+          files are touched.
         </AlertDialog.Description>
         <AlertDialog.Actions>
           <AlertDialog.Close>

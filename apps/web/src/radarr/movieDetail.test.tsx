@@ -298,6 +298,8 @@ describe('/radarr/movies/$movieId detail', () => {
     await user.click(screen.getByRole('button', { name: 'Delete' }));
     const dialog = await screen.findByRole('alertdialog');
     expect(dialog).toHaveTextContent(downloaded.title!);
+    expect(dialog).toHaveTextContent(/coming in Phase 1/i);
+    expect(dialog).not.toHaveTextContent(/unless you choose/);
     await user.click(within(dialog).getByRole('button', { name: 'Delete' }));
     expect(await screen.findByText('Coming in Phase 1')).toBeInTheDocument();
   });
