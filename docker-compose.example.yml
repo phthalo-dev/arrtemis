@@ -1,0 +1,31 @@
+# Example deployment. Copy this file, fill in the values, and run `docker compose up -d`.
+services:
+  arrtemis:
+    # TODO: replace OWNER with the GitHub account that publishes the image.
+    image: ghcr.io/OWNER/arrtemis:latest
+    restart: unless-stopped
+    ports:
+      - '3000:3000'
+    environment:
+      # Upstreams: set the URL (plus credentials) only for the services you run.
+      RADARR_URL: http://radarr:7878
+      RADARR_API_KEY: changeme
+      SONARR_URL: http://sonarr:8989
+      SONARR_API_KEY: changeme
+      PROWLARR_URL: http://prowlarr:9696
+      PROWLARR_API_KEY: changeme
+      QBITTORRENT_URL: http://qbittorrent:8080
+      QBITTORRENT_USERNAME: admin
+      QBITTORRENT_PASSWORD: changeme
+
+      # Login. Generate a hash with: docker run --rm -i ghcr.io/OWNER/arrtemis hash-password
+      # In a compose file every "$" in the hash must be doubled ("$$").
+      AUTH: password
+      AUTH_USERNAME: admin
+      AUTH_PASSWORD_HASH: changeme
+      # At least 32 characters, e.g. `openssl rand -hex 32`. Rotating it signs everyone out.
+      SESSION_SECRET: changeme-changeme-changeme-changeme-changeme
+
+      # Behind a reverse proxy (one hop only), see the README:
+      # BASE_PATH: /arrtemis
+      # TRUST_PROXY: 'true'
