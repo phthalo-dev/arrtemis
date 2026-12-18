@@ -245,3 +245,29 @@ test('timeout applies to headers only: slow body streams past it still complete'
   expect(r.status).toBe(200);
   expect(await r.text()).toBe('abc');
 });
+
+const VARIANTS = [
+  'api/v3/Config/Host',
+  'api/v3/config/host/',
+  'api/v3/conf%69g/host',
+  'api/v3/config//HOST/',
+];
+
+test.each(VARIANTS)('config/host path variant %s: GET redacted', async (path) => {
+  ups = await startFakeUpstream(() => Response.json({ ApiKey: KEY, port: 1 }));
+  const r = await createApp(cfg()).request(`/api/radarr/${path}`);
+  const text = await r.text();
+  expect(text).not.toContain(KEY);
+  expect(JSON.parse(text)).toEqual({ ApiKey: '********', port: 1 });
+});
+
+test.each(VARIANTS)('config/host path variant %s: PUT substitutes real key', async (path) => {
+  ups = await startFakeUpstream(() => Response.json({ apiKey: KEY }));
+  const r = await createApp(cfg()).request(`/api/radarr/${path}`, {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ APIKEY: '********', port: 1 }),
+  });
+  expect(await r.text()).not.toContain(KEY);
+  expect(JSON.parse(await ups.requests[0]!.text())).toEqual({ APIKEY: KEY, port: 1 });
+});

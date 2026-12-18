@@ -90,6 +90,16 @@ function parseObject(text: string): Record<string, unknown> | undefined {
   }
 }
 
+/** Maps every top-level property named apikey (any case). */
+function mapApiKey(
+  obj: Record<string, unknown>,
+  fn: (v: unknown) => unknown,
+): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(obj).map(([k, v]) => [k, k.toLowerCase() === 'apikey' ? fn(v) : v]),
+  );
+}
+
 export interface ArrProxyOptions {
   timeoutMs?: number;
 }
@@ -120,7 +130,9 @@ export function arrRoutes(opts: ArrProxyOptions = {}): Hono<AppEnv> {
     const headers = buildUpstreamHeaders(c.req.raw.headers, service.apiKey);
     const hasBody = !['GET', 'HEAD'].includes(c.req.method) && c.req.raw.body !== null;
 
-    const isConfigHost = CONFIG_HOST_PATH[name].test(rest);
+    const isConfigHost = CONFIG_HOST_PATH[name].test(
+      decoded.toLowerCase().replace(/\/+/g, '/').replace(/\/+$/, ''),
+    );
 
     // The timeout only covers waiting for response headers; the client signal
     // aborts the upstream request if the browser goes away.
@@ -143,8 +155,8 @@ export function arrRoutes(opts: ArrProxyOptions = {}): Hono<AppEnv> {
         // Buffered so the redacted placeholder can be swapped for the real key.
         let text = await c.req.text();
         const obj = parseObject(text);
-        if (obj && obj.apiKey === REDACTED) {
-          text = JSON.stringify({ ...obj, apiKey: service.apiKey });
+        if (obj && Object.values(obj).includes(REDACTED)) {
+          text = JSON.stringify(mapApiKey(obj, (v) => (v === REDACTED ? service.apiKey : v)));
         }
         headers.delete('content-length');
         init.body = text;
@@ -169,7 +181,7 @@ export function arrRoutes(opts: ArrProxyOptions = {}): Hono<AppEnv> {
       const text = await upstream.text();
       const obj = parseObject(text);
       resHeaders.delete('content-length');
-      const body = obj && 'apiKey' in obj ? JSON.stringify({ ...obj, apiKey: REDACTED }) : text;
+      const body = obj ? JSON.stringify(mapApiKey(obj, () => REDACTED)) : text;
       return new Response(body, { status: upstream.status, headers: resHeaders });
     }
     return new Response(upstream.body, { status: upstream.status, headers: resHeaders });
