@@ -50,6 +50,12 @@ test('non-http URL rejected', async () => {
     loadConfig({ AUTH: 'none', SONARR_URL: 'ftp://s', SONARR_API_KEY: 'k' }),
   ).rejects.toThrow(/SONARR_URL/);
 });
+test('HOST: unset listens on every interface; set binds to that address', async () => {
+  expect((await loadConfig({ AUTH: 'none' })).host).toBeUndefined();
+  expect((await loadConfig({ AUTH: 'none', HOST: '127.0.0.1' })).host).toBe('127.0.0.1');
+  expect((await loadConfig({ AUTH: 'none', HOST: '  ' })).host).toBeUndefined();
+});
+
 test('PORT default, valid and invalid', async () => {
   expect((await loadConfig({ AUTH: 'none' })).port).toBe(3000);
   expect((await loadConfig({ AUTH: 'none', PORT: '8080' })).port).toBe(8080);

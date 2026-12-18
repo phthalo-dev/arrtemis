@@ -10,13 +10,15 @@ async function main(): Promise<void> {
   if (process.argv[2] === 'hash-password') return hashPasswordCli();
   const config = await loadConfig(process.env);
   const app = createApp(config);
-  const server = serve({ fetch: app.fetch, port: config.port }) as Server;
+  const server = serve({ fetch: app.fetch, port: config.port, hostname: config.host }) as Server;
   handleListenError(server, config.port);
   // The only websockets we serve are SignalR; any other upgrade is answered 404 and dropped.
   const signalr = attachSignalrProxy(server, config, { rejectOthers: true });
   installShutdown(server, [signalr.close]);
   server.once('listening', () => {
-    console.log(`arrtemis listening on port ${config.port} (base path: ${config.basePath || '/'})`);
+    console.log(
+      `arrtemis listening on ${config.host ?? 'all interfaces'}, port ${config.port} (base path: ${config.basePath || '/'})`,
+    );
   });
 }
 

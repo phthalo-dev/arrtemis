@@ -16,6 +16,8 @@ export interface QbitService {
 export type ServiceConfig = ArrService | QbitService;
 export interface Config {
   port: number;
+  /** Address to listen on (`HOST`). Unset: every interface, as a container needs. */
+  host?: string;
   basePath: string;
   /** Directory holding the built SPA (`WEB_DIST`). Unset: no static serving. */
   webDist?: string;
@@ -143,6 +145,7 @@ async function parseAuth(env: Env): Promise<Config['auth']> {
 export async function loadConfig(env: Env): Promise<Config> {
   return {
     port: parsePort(env.PORT),
+    host: nonEmpty(env.HOST),
     basePath: parseBasePath(env.BASE_PATH),
     webDist: nonEmpty(env.WEB_DIST) ?? fileURLToPath(new URL('../../web/dist', import.meta.url)),
     trustProxy: parseTrustProxy(env.TRUST_PROXY),

@@ -27,6 +27,7 @@ All configuration is through environment variables.
 
 | Variable               | Default                 | Required                            | Description                                                                                              |
 | ---------------------- | ----------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `HOST`                 | unset (all interfaces)  | No                                  | Address to listen on. Set `127.0.0.1` to keep it to this machine (the dev env files do).                 |
 | `PORT`                 | `3000`                  | No                                  | Port the server listens on.                                                                              |
 | `BASE_PATH`            | empty (served at `/`)   | No                                  | Sub-path to serve under, e.g. `/arrtemis`.                                                               |
 | `TRUST_PROXY`          | `false`                 | No                                  | `true` to trust the proxy's `X-Forwarded-For` for client IPs. See below.                                 |
