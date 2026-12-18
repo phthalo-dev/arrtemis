@@ -189,6 +189,30 @@ describe('app shell and service switcher', () => {
     expect(logouts).toEqual(['logout']);
   });
 
+  test('the /$service route context carries the service status', async () => {
+    const unauthorized: ServiceStatus = {
+      name: 'sonarr',
+      state: 'unauthorized',
+      version: '4.0.1',
+      minVersion: '4.0.0',
+    };
+    mockApi([ok('radarr'), unauthorized]);
+    const router = renderApp('/radarr/movies');
+    await screen.findByRole('heading', { name: 'Movies' });
+    const ctx = () =>
+      router.state.matches.find((m) => m.routeId === '/$service')?.context as
+        { service?: string; status?: ServiceStatus } | undefined;
+    expect(ctx()?.status).toEqual(ok('radarr'));
+
+    await router.navigate({ to: '/$service', params: { service: 'sonarr' } });
+    await waitFor(() => expect(ctx()?.service).toBe('sonarr'));
+    expect(ctx()?.status).toEqual(unauthorized);
+
+    await router.navigate({ to: '/$service', params: { service: 'prowlarr' } });
+    await waitFor(() => expect(ctx()?.service).toBe('prowlarr'));
+    expect(ctx()?.status).toBeUndefined();
+  });
+
   test('no sign out with AUTH=none', async () => {
     mockApi([ok('radarr')]);
     renderApp('/radarr/movies');
