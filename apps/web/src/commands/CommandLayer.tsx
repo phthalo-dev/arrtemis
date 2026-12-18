@@ -46,14 +46,23 @@ export function CommandLayer() {
       title: 'Open command palette',
       group: 'General',
       shortcut: 'mod+k',
-      run: () => setPaletteOpen((o) => !o),
+      allowInModal: true,
+      run: () => {
+        // Never two stacked modals: opening the palette closes the sheet.
+        setSheetOpen(false);
+        setPaletteOpen((o) => !o);
+      },
     },
     {
       id: 'app:shortcuts',
       title: 'Show keyboard shortcuts',
       group: 'General',
       shortcut: '?',
-      run: () => setSheetOpen(true),
+      allowInModal: true,
+      run: () => {
+        setPaletteOpen(false);
+        setSheetOpen(true);
+      },
     },
     ...themes.map(([value, label]) => ({
       id: `theme:${value}`,

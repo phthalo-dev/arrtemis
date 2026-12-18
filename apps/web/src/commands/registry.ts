@@ -13,6 +13,8 @@ export interface Command {
    * palette. Lets several commands share a combo, each live for one service.
    */
   when?: () => boolean;
+  /** Shortcut keeps working while a modal dialog is open (to swap modals). */
+  allowInModal?: boolean;
   run: () => void;
 }
 
@@ -49,7 +51,7 @@ export function useRegisterCommands(cmds: Command[], deps: unknown[]): void {
     const key = Symbol('commands');
     entries.set(key, cmds);
     const unbind = cmds.flatMap((c) =>
-      c.shortcut ? [addShortcut(c.shortcut, () => c.run(), c.when)] : [],
+      c.shortcut ? [addShortcut(c.shortcut, () => c.run(), c.when, c.allowInModal)] : [],
     );
     commit();
     return () => {

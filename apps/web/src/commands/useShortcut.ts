@@ -7,6 +7,8 @@ interface Binding {
   steps: string[];
   handler: (e: KeyboardEvent) => void;
   enabled?: () => boolean;
+  /** Still fires while a modal dialog is open (the palette and sheet toggles). */
+  inModal?: boolean;
 }
 
 const bindings = new Set<Binding>();
@@ -63,8 +65,10 @@ function tokenFor(e: KeyboardEvent): string | undefined {
 
 const startsWith = (steps: string[], prefix: string[]) => prefix.every((p, i) => steps[i] === p);
 
-function matches(candidate: string[]) {
-  const live = [...bindings].filter((b) => !b.enabled || b.enabled());
+function matches(candidate: string[], modalOpen: boolean) {
+  const live = [...bindings].filter(
+    (b) => (!b.enabled || b.enabled()) && (!modalOpen || b.inModal),
+  );
   return {
     exact: live.filter(
       (b) => b.steps.length === candidate.length && startsWith(b.steps, candidate),
@@ -90,12 +94,15 @@ function onKeyDown(e: KeyboardEvent) {
     buffer = [];
     return;
   }
+  // Behind an open modal only the bindings that manage modals are live.
+  const modalOpen = !!document.querySelector('dialog[open]');
+  if (modalOpen) buffer = [];
   let candidate = [...buffer, token];
-  let found = matches(candidate);
+  let found = matches(candidate, modalOpen);
   if (found.exact.length === 0 && !found.prefix && buffer.length > 0) {
     // The key broke the sequence; it may still start a new one.
     candidate = [token];
-    found = matches(candidate);
+    found = matches(candidate, modalOpen);
   }
   if (found.exact.length > 0) {
     buffer = [];
@@ -113,16 +120,16 @@ export function addShortcut(
   combo: string,
   handler: (e: KeyboardEvent) => void,
   enabled?: () => boolean,
+  inModal?: boolean,
 ): () => void {
-  const binding: Binding = { steps: parse(combo), handler, enabled };
+  const binding: Binding = { steps: parse(combo), handler, enabled, inModal };
   if (bindings.size === 0) document.addEventListener('keydown', onKeyDown);
   bindings.add(binding);
   return () => {
     bindings.delete(binding);
-    if (bindings.size === 0) {
-      document.removeEventListener('keydown', onKeyDown);
-      buffer = [];
-    }
+    // The buffer is left alone: re-registration unbinds everything, and the timeout handles
+    // stale sequences.
+    if (bindings.size === 0) document.removeEventListener('keydown', onKeyDown);
   };
 }
 

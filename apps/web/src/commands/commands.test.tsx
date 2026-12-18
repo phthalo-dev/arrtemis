@@ -70,6 +70,31 @@ describe('command palette and shortcuts', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/radarr/movies'));
   });
 
+  test('a non-matching key resets the sequence: g x m does not fire g m', async () => {
+    const router = renderApp('/radarr/calendar');
+    await screen.findByRole('heading', { name: 'Calendar' });
+    await userEvent.setup().keyboard('gxm');
+    expect(router.state.location.pathname).toBe('/radarr/calendar');
+  });
+
+  test('shortcuts do not fire behind the open sheet; mod+k swaps it for the palette', async () => {
+    const router = renderApp('/radarr/calendar');
+    await screen.findByRole('heading', { name: 'Calendar' });
+    const user = userEvent.setup();
+    await user.keyboard('?');
+    await screen.findByRole('dialog', { name: 'Keyboard shortcuts' });
+    await user.keyboard('gs');
+    expect(router.state.location.pathname).toBe('/radarr/calendar');
+    expect(screen.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeInTheDocument();
+
+    await user.keyboard('{Control>}k{/Control}');
+    expect(await screen.findByPlaceholderText('Type a command…')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Keyboard shortcuts' })).not.toBeInTheDocument(),
+    );
+    expect(document.querySelectorAll('dialog[open]')).toHaveLength(1);
+  });
+
   test('g <n> switches service; g s is relative to the current service', async () => {
     const router = renderApp('/radarr/movies');
     await screen.findByRole('heading', { name: 'Movies' });
