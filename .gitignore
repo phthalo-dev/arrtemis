@@ -1,0 +1,10 @@
+node_modules
+dist
+coverage
+dev/data/
+.env
+.env.*
+!.env.example
+!.env.dev.example
+.DS_Store
+.superpowers/
