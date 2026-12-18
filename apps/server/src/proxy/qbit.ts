@@ -8,6 +8,7 @@ import {
   parseProxyPath,
   proxiedResponse,
   timedErrorStatus,
+  upstreamUnauthorized,
   withHeaderTimeout,
 } from './arr.js';
 
@@ -149,6 +150,7 @@ export function qbitRoutes(opts: QbitProxyOptions = {}): Hono<AppEnv> {
     if (authFailed) return c.json({ error: 'upstream_auth_failed' }, 502);
     if ('error' in result) return c.json({ error: result.error }, timedErrorStatus(result.error));
 
+    if (result.res.status === 401) return upstreamUnauthorized(result.res, 'qbittorrent');
     return proxiedResponse(result.res, service.password);
   });
 

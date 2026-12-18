@@ -350,3 +350,10 @@ test('every proxied response is nosniff and sandboxed', async () => {
   expect(r.headers.get('x-content-type-options')).toBe('nosniff');
   expect(r.headers.get('content-security-policy')).toBe('sandbox');
 });
+
+test('upstream 401 (rejected API key) → 502 upstream_unauthorized, never a 401', async () => {
+  ups = await startFakeUpstream(() => new Response('Unauthorized', { status: 401 }));
+  const r = await createApp(cfg()).request('/api/radarr/api/v3/movie');
+  expect(r.status).toBe(502);
+  expect(await r.json()).toEqual({ error: 'upstream_unauthorized', service: 'radarr' });
+});

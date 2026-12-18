@@ -12,6 +12,7 @@ import {
   proxiedResponse,
   timedErrorStatus,
   UPSTREAM_TIMEOUT_MS,
+  upstreamUnauthorized,
   withHeaderTimeout,
 } from './arr.js';
 
@@ -72,6 +73,7 @@ export function signalrHttpRoutes(opts: { timeoutMs?: number } = {}): Hono<AppEn
       return c.get('upstreamFetch')(target, init);
     });
     if ('error' in result) return c.json({ error: result.error }, timedErrorStatus(result.error));
+    if (result.res.status === 401) return upstreamUnauthorized(result.res, name);
     return proxiedResponse(result.res, service.apiKey);
   });
 

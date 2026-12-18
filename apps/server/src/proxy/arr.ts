@@ -272,6 +272,7 @@ export function arrRoutes(opts: ArrProxyOptions = {}): Hono<AppEnv> {
     });
     if ('error' in result) return c.json({ error: result.error }, timedErrorStatus(result.error));
     const upstream = result.res;
+    if (upstream.status === 401) return upstreamUnauthorized(upstream, name);
 
     const resHeaders = buildResponseHeaders(upstream.headers, service.apiKey);
     if (rest.split('/')[0] === 'MediaCover' && upstream.status >= 200 && upstream.status < 300) {

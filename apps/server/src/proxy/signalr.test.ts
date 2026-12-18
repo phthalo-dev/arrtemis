@@ -353,3 +353,13 @@ test('upstream is terminated when the client hand-off fails after it opened', as
   expect(res.status).toBe(400);
   await upClosed;
 });
+
+test('negotiate: upstream 401 → 502 upstream_unauthorized, never a 401', async () => {
+  httpUps = await startFakeUpstream(() => new Response('Unauthorized', { status: 401 }));
+  const config = noneCfg({ sonarr: { name: 'sonarr', url: httpUps.url, apiKey: KEY } });
+  const r = await createApp(config).request('/signalr/sonarr/messages/negotiate', {
+    method: 'POST',
+  });
+  expect(r.status).toBe(502);
+  expect(await r.json()).toEqual({ error: 'upstream_unauthorized', service: 'sonarr' });
+});

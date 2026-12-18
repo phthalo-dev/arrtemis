@@ -276,3 +276,12 @@ test('the password is scrubbed from bodies and header values; responses are sand
   expect(r.headers.get('content-security-policy')).toBe('sandbox');
   expect(await r.json()).toEqual({ save_path: '/x/********' });
 });
+
+test('upstream 401 on an API call → 502 upstream_unauthorized, never a 401', async () => {
+  ups = await startFakeUpstream((req) =>
+    isLogin(req) ? loginOk() : new Response('Unauthorized', { status: 401 }),
+  );
+  const r = await createApp(cfg()).request('/api/qbittorrent/api/v2/app/version');
+  expect(r.status).toBe(502);
+  expect(await r.json()).toEqual({ error: 'upstream_unauthorized', service: 'qbittorrent' });
+});
