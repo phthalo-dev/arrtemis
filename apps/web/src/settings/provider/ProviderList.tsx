@@ -61,7 +61,14 @@ export function ProviderList({ service, kind }: { service: ServiceName; kind: Pr
       {list.isError ? <Text tone="danger">{list.error.message}</Text> : null}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-start' }}>
         {list.data?.map((p) => (
-          <Button key={p.id} appearance="outline" onClick={() => setEditing(p)}>
+          <Button
+            key={p.id}
+            appearance="outline"
+            onClick={() => {
+              save.reset();
+              setEditing(p);
+            }}
+          >
             {p.name} ({p.implementationName})
           </Button>
         ))}

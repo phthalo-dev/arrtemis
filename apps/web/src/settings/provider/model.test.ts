@@ -1,6 +1,6 @@
 import type { ProviderSchema } from '@arrtemis/arr-client';
 import { describe, expect, test } from 'vitest';
-import { allFixtureProviders } from './fixtures.js';
+import { allFixtureProviders } from '../../test/fixtures.js';
 import {
   applyFieldValues,
   fromFormState,
@@ -17,9 +17,13 @@ const provider = (fields: NonNullable<ProviderSchema['fields']>): ProviderSchema
 });
 
 describe('model', () => {
-  test.each(allFixtureProviders())('%s round-trips unchanged', (_id, p) => {
-    expect(fromFormState(p, toFormState(p))).toEqual(p);
-    expect(applyFieldValues(p, toFormState(p).fields)).toEqual(p.fields);
+  test('every fixture provider round-trips unchanged', () => {
+    const all = allFixtureProviders();
+    expect(all.length).toBeGreaterThan(0);
+    for (const [id, p] of all) {
+      expect(fromFormState(p, toFormState(p)), id).toEqual(p);
+      expect(applyFieldValues(p, toFormState(p).fields), id).toEqual(p.fields);
+    }
   });
 
   test('editing one field changes only that field, order and other properties kept', () => {

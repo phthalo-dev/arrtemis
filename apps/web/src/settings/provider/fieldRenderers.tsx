@@ -53,14 +53,21 @@ export function FieldControl(props: FieldControlProps) {
   const invalid = error ? true : undefined;
 
   if (isSecretField(field)) {
+    // The *arr sends secrets masked. An empty input means "unchanged", decided from the ORIGINAL
+    // value so typing then erasing cannot wipe it. Deliberately clearing a secret is not
+    // supported here, which matches the *arr UI.
+    const originalMasked = field.value === SECRET_MASK;
+    const shown = value === SECRET_MASK ? '' : str(value);
     return (
       <PasswordInput
         {...common}
         invalid={invalid}
         autoComplete="new-password"
-        placeholder={value === SECRET_MASK ? 'Unchanged' : (field.placeholder ?? undefined)}
-        value={value === SECRET_MASK ? '' : str(value)}
-        onValueChange={(v) => onChange(v === '' && value === SECRET_MASK ? SECRET_MASK : v)}
+        placeholder={
+          originalMasked && shown === '' ? 'Unchanged' : (field.placeholder ?? undefined)
+        }
+        value={shown}
+        onValueChange={(v) => onChange(v === '' && originalMasked ? SECRET_MASK : v)}
       />
     );
   }
@@ -88,7 +95,8 @@ export function FieldControl(props: FieldControlProps) {
         <NumberInput
           {...common}
           invalid={invalid}
-          value={typeof value === 'number' ? value : undefined}
+          // NaN is how NumberInput shows an empty value while staying controlled.
+          value={typeof value === 'number' ? value : NaN}
           formatOptions={{ useGrouping: false, maximumFractionDigits: field.isFloat ? 10 : 0 }}
           onValueChange={(v) => onChange(Number.isNaN(v) ? null : v)}
         />

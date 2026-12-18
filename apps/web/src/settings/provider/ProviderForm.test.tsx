@@ -6,8 +6,8 @@ import userEvent from '@testing-library/user-event';
 import { DesignSystemProvider } from '@var-ui/react';
 import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { allFixtureProviders } from '../../test/fixtures.js';
 import { server } from '../../test/server.js';
-import { allFixtureProviders } from './fixtures.js';
 import { ProviderForm } from './ProviderForm.js';
 import type { ProviderKind } from './model.js';
 
@@ -98,6 +98,28 @@ describe('ProviderForm', () => {
       ...value,
       fields: [{ ...value.fields![0], value: 'b' }, value.fields![1]],
     });
+  });
+
+  test('typing into a masked secret then erasing it still submits the mask', async () => {
+    const value = base([
+      { name: 'apiKey', label: 'API Key', type: 'password', privacy: 'apiKey', value: '********' },
+    ]);
+    const onSubmit = renderForm(value);
+    const input = screen.getByLabelText('API Key');
+    await userEvent.type(input, 'a');
+    expect(input).toHaveValue('a');
+    await userEvent.clear(input);
+    expect(input).toHaveValue('');
+    expect(input).toHaveAttribute('placeholder', 'Unchanged');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(onSubmit).toHaveBeenCalledWith(value);
+  });
+
+  test('clearing a number input shows it empty', async () => {
+    renderForm(base([{ name: 'port', label: 'Port', type: 'number', value: 80 }]));
+    const input = screen.getByRole('textbox', { name: 'Port' });
+    await userEvent.clear(input);
+    expect(input).toHaveValue('');
   });
 
   test('masked secret shows empty "Unchanged" and is sent back masked', async () => {
