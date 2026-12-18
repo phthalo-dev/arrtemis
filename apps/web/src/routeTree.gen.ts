@@ -14,6 +14,7 @@ import { Route as ServiceRouteRouteImport } from './routes/$service/route'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ServiceIndexRouteImport } from './routes/$service/index'
 import { Route as ServiceSectionRouteImport } from './routes/$service/$section'
+import { Route as DevProviderFormRouteImport } from './routes/dev/provider-form'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,18 +41,25 @@ const ServiceSectionRoute = ServiceSectionRouteImport.update({
   path: '/$section',
   getParentRoute: () => ServiceRouteRoute,
 } as any)
+const DevProviderFormRoute = DevProviderFormRouteImport.update({
+  id: '/dev/provider-form',
+  path: '/dev/provider-form',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$service': typeof ServiceRouteRouteWithChildren
   '/login': typeof LoginRoute
   '/$service/$section': typeof ServiceSectionRoute
+  '/dev/provider-form': typeof DevProviderFormRoute
   '/$service/': typeof ServiceIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/$service/$section': typeof ServiceSectionRoute
+  '/dev/provider-form': typeof DevProviderFormRoute
   '/$service': typeof ServiceIndexRoute
 }
 export interface FileRoutesById {
@@ -60,19 +68,27 @@ export interface FileRoutesById {
   '/$service': typeof ServiceRouteRouteWithChildren
   '/login': typeof LoginRoute
   '/$service/$section': typeof ServiceSectionRoute
+  '/dev/provider-form': typeof DevProviderFormRoute
   '/$service/': typeof ServiceIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/$service' | '/login' | '/$service/$section' | '/$service/'
+  fullPaths:
+    | '/'
+    | '/$service'
+    | '/login'
+    | '/$service/$section'
+    | '/dev/provider-form'
+    | '/$service/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/$service/$section' | '/$service'
+  to: '/' | '/login' | '/$service/$section' | '/dev/provider-form' | '/$service'
   id:
     | '__root__'
     | '/'
     | '/$service'
     | '/login'
     | '/$service/$section'
+    | '/dev/provider-form'
     | '/$service/'
   fileRoutesById: FileRoutesById
 }
@@ -80,6 +96,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ServiceRouteRoute: typeof ServiceRouteRouteWithChildren
   LoginRoute: typeof LoginRoute
+  DevProviderFormRoute: typeof DevProviderFormRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -119,6 +136,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServiceSectionRouteImport
       parentRoute: typeof ServiceRouteRoute
     }
+    '/dev/provider-form': {
+      id: '/dev/provider-form'
+      path: '/dev/provider-form'
+      fullPath: '/dev/provider-form'
+      preLoaderRoute: typeof DevProviderFormRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -140,6 +164,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ServiceRouteRoute: ServiceRouteRouteWithChildren,
   LoginRoute: LoginRoute,
+  DevProviderFormRoute: DevProviderFormRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

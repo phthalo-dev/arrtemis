@@ -218,6 +218,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@arrtemis/arr-client':
+        specifier: workspace:*
+        version: link:../../packages/arr-client
       '@arrtemis/qbit-client':
         specifier: workspace:*
         version: link:../../packages/qbit-client

@@ -27,6 +27,7 @@
     "vite": "^8.4.4"
   },
   "dependencies": {
+    "@arrtemis/arr-client": "workspace:*",
     "@arrtemis/qbit-client": "workspace:*",
     "@arrtemis/theme": "workspace:*",
     "@internationalized/date": "^3.12.4",
