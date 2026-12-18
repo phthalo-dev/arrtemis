@@ -10,6 +10,7 @@ export default tseslint.config(
       '.superpowers/**',
       '.docs/**',
       'packages/arr-client/src/generated/**',
+      'apps/web/src/routeTree.gen.ts',
     ],
   },
   js.configs.recommended,

@@ -3,3 +3,9 @@ packages:
   - packages/*
 allowBuilds:
   esbuild: true
+  # Its postinstall only copies the browser service worker; tests use msw/node.
+  msw: false
+# One typestyles copy: @var-ui/core 0.14 pins ^0.37, but @typestyles/vite 0.9 is built against
+# 0.39, and zero-runtime extraction needs every registration to hit the same stylesheet module.
+overrides:
+  typestyles: 0.39.1

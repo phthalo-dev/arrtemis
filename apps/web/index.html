@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <title>arrtemis</title>
+    <script>
+      // Paint the stored theme before React mounts (no flash). Mirrors useThemePreference and the
+      // theme class names from @arrtemis/theme (`theme-var-ui-` + themeNames.*).
+      (function () {
+        var pref = 'system';
+        try {
+          var v = localStorage.getItem('arrtemis:theme');
+          if (v === 'dark' || v === 'light' || v === 'system') pref = v;
+        } catch (e) {}
+        var mode =
+          pref === 'system'
+            ? matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light'
+            : pref;
+        var root = document.documentElement;
+        root.classList.add('theme-var-ui-arrtemis-' + mode);
+        root.setAttribute('data-color-mode', mode);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

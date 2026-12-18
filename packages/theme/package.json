@@ -8,5 +8,12 @@
     "lint": "eslint .",
     "test": "vitest run --passWithNoTests",
     "build": "tsc --noEmit"
-  }
+  },
+  "dependencies": {
+    "@var-ui/core": "^0.14.0"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "types": "./src/index.ts"
 }
