@@ -1,4 +1,4 @@
-import type { StatusKey } from '../radarr/status.js';
+import type { StatusKey } from '../ui/StatusDot.js';
 
 export type TorrentGroup =
   'downloading' | 'seeding' | 'paused' | 'checking' | 'error' | 'queued' | 'other';

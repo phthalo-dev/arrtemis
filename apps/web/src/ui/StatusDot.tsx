@@ -1,5 +1,7 @@
-import type { StatusKey } from '../radarr/status.js';
 import * as s from './styles.js';
+
+/** The status vocabulary shared by every list: what a dot's colour and default label mean. */
+export type StatusKey = 'ok' | 'missing' | 'queued' | 'unmonitored' | 'error';
 
 const DEFAULT_LABEL: Record<StatusKey, string> = {
   ok: 'OK',

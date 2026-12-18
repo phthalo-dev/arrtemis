@@ -1,6 +1,7 @@
 import type { RadarrComponents } from '@arrtemis/arr-client';
+import type { StatusKey } from '../ui/StatusDot.js';
 
-export type StatusKey = 'ok' | 'missing' | 'queued' | 'unmonitored' | 'error';
+export type { StatusKey };
 
 /**
  * Library status for one movie. Precedence: error > queued > ok (has a file) > unmonitored >
