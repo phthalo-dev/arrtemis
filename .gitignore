@@ -9,3 +9,4 @@ dev/data/
 !.env.live.example
 .DS_Store
 .superpowers/
+.tanstack/

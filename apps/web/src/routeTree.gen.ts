@@ -15,6 +15,8 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as ServiceIndexRouteImport } from './routes/$service/index'
 import { Route as ServiceSectionRouteImport } from './routes/$service/$section'
 import { Route as DevProviderFormRouteImport } from './routes/dev/provider-form'
+import { Route as ServiceMoviesIndexRouteImport } from './routes/$service/movies.index'
+import { Route as ServiceMoviesMovieIdRouteImport } from './routes/$service/movies.$movieId'
 import { Route as ServiceSettingsProvidersKindRouteImport } from './routes/$service/settings/providers.$kind'
 
 const IndexRoute = IndexRouteImport.update({
@@ -47,6 +49,16 @@ const DevProviderFormRoute = DevProviderFormRouteImport.update({
   path: '/dev/provider-form',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ServiceMoviesIndexRoute = ServiceMoviesIndexRouteImport.update({
+  id: '/movies/',
+  path: '/movies/',
+  getParentRoute: () => ServiceRouteRoute,
+} as any)
+const ServiceMoviesMovieIdRoute = ServiceMoviesMovieIdRouteImport.update({
+  id: '/movies/$movieId',
+  path: '/movies/$movieId',
+  getParentRoute: () => ServiceRouteRoute,
+} as any)
 const ServiceSettingsProvidersKindRoute =
   ServiceSettingsProvidersKindRouteImport.update({
     id: '/settings/providers/$kind',
@@ -61,6 +73,8 @@ export interface FileRoutesByFullPath {
   '/$service/$section': typeof ServiceSectionRoute
   '/dev/provider-form': typeof DevProviderFormRoute
   '/$service/': typeof ServiceIndexRoute
+  '/$service/movies/$movieId': typeof ServiceMoviesMovieIdRoute
+  '/$service/movies/': typeof ServiceMoviesIndexRoute
   '/$service/settings/providers/$kind': typeof ServiceSettingsProvidersKindRoute
 }
 export interface FileRoutesByTo {
@@ -69,6 +83,8 @@ export interface FileRoutesByTo {
   '/$service/$section': typeof ServiceSectionRoute
   '/dev/provider-form': typeof DevProviderFormRoute
   '/$service': typeof ServiceIndexRoute
+  '/$service/movies/$movieId': typeof ServiceMoviesMovieIdRoute
+  '/$service/movies': typeof ServiceMoviesIndexRoute
   '/$service/settings/providers/$kind': typeof ServiceSettingsProvidersKindRoute
 }
 export interface FileRoutesById {
@@ -79,6 +95,8 @@ export interface FileRoutesById {
   '/$service/$section': typeof ServiceSectionRoute
   '/dev/provider-form': typeof DevProviderFormRoute
   '/$service/': typeof ServiceIndexRoute
+  '/$service/movies/$movieId': typeof ServiceMoviesMovieIdRoute
+  '/$service/movies/': typeof ServiceMoviesIndexRoute
   '/$service/settings/providers/$kind': typeof ServiceSettingsProvidersKindRoute
 }
 export interface FileRouteTypes {
@@ -90,6 +108,8 @@ export interface FileRouteTypes {
     | '/$service/$section'
     | '/dev/provider-form'
     | '/$service/'
+    | '/$service/movies/$movieId'
+    | '/$service/movies/'
     | '/$service/settings/providers/$kind'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -98,6 +118,8 @@ export interface FileRouteTypes {
     | '/$service/$section'
     | '/dev/provider-form'
     | '/$service'
+    | '/$service/movies/$movieId'
+    | '/$service/movies'
     | '/$service/settings/providers/$kind'
   id:
     | '__root__'
@@ -107,6 +129,8 @@ export interface FileRouteTypes {
     | '/$service/$section'
     | '/dev/provider-form'
     | '/$service/'
+    | '/$service/movies/$movieId'
+    | '/$service/movies/'
     | '/$service/settings/providers/$kind'
   fileRoutesById: FileRoutesById
 }
@@ -161,6 +185,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DevProviderFormRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$service/movies/': {
+      id: '/$service/movies/'
+      path: '/movies'
+      fullPath: '/$service/movies/'
+      preLoaderRoute: typeof ServiceMoviesIndexRouteImport
+      parentRoute: typeof ServiceRouteRoute
+    }
+    '/$service/movies/$movieId': {
+      id: '/$service/movies/$movieId'
+      path: '/movies/$movieId'
+      fullPath: '/$service/movies/$movieId'
+      preLoaderRoute: typeof ServiceMoviesMovieIdRouteImport
+      parentRoute: typeof ServiceRouteRoute
+    }
     '/$service/settings/providers/$kind': {
       id: '/$service/settings/providers/$kind'
       path: '/settings/providers/$kind'
@@ -174,12 +212,16 @@ declare module '@tanstack/react-router' {
 interface ServiceRouteRouteChildren {
   ServiceSectionRoute: typeof ServiceSectionRoute
   ServiceIndexRoute: typeof ServiceIndexRoute
+  ServiceMoviesMovieIdRoute: typeof ServiceMoviesMovieIdRoute
+  ServiceMoviesIndexRoute: typeof ServiceMoviesIndexRoute
   ServiceSettingsProvidersKindRoute: typeof ServiceSettingsProvidersKindRoute
 }
 
 const ServiceRouteRouteChildren: ServiceRouteRouteChildren = {
   ServiceSectionRoute: ServiceSectionRoute,
   ServiceIndexRoute: ServiceIndexRoute,
+  ServiceMoviesMovieIdRoute: ServiceMoviesMovieIdRoute,
+  ServiceMoviesIndexRoute: ServiceMoviesIndexRoute,
   ServiceSettingsProvidersKindRoute: ServiceSettingsProvidersKindRoute,
 }
 

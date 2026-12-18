@@ -25,6 +25,16 @@ export function isMac(): boolean {
   return /mac|iphone|ipad|ipod/i.test(platform);
 }
 
+/** Key caps for keys whose `KeyboardEvent.key` name is a word. */
+const NAMED_KEYS: Record<string, string> = {
+  enter: '↵',
+  escape: 'Esc',
+  arrowup: '↑',
+  arrowdown: '↓',
+  arrowleft: '←',
+  arrowright: '→',
+};
+
 /** Key caps for a combo: `'g m'` → `['G', 'M']`, `'mod+k'` → `['⌘', 'K']` (or `['Ctrl', 'K']`). */
 export function shortcutKeys(combo: string): string[] {
   return combo
@@ -34,6 +44,7 @@ export function shortcutKeys(combo: string): string[] {
       step.split('+').map((k) => {
         if (k === 'mod') return isMac() ? '⌘' : 'Ctrl';
         if (k === 'shift') return isMac() ? '⇧' : 'Shift';
+        if (k in NAMED_KEYS) return NAMED_KEYS[k]!;
         return k.length === 1 ? k.toUpperCase() : k;
       }),
     );

@@ -1,7 +1,7 @@
 import { arrtemisDark, arrtemisLight } from '@arrtemis/theme';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createRouter, RouterProvider, type RouterHistory } from '@tanstack/react-router';
-import { DesignSystemProvider, IconProvider } from '@var-ui/react';
+import { DesignSystemProvider, IconProvider, ToastProvider } from '@var-ui/react';
 import { defaultIcons } from '@var-ui/icons';
 import { useEffect } from 'react';
 import { RouterProvider as AriaRouterProvider } from 'react-aria-components';
@@ -75,14 +75,16 @@ export function App({ router }: { router: AppRouter }) {
       >
         <IconProvider icons={defaultIcons}>
           {/* Var UI links (react-aria) navigate through the router instead of reloading. */}
-          <AriaRouterProvider
-            navigate={(href) => void router.navigate({ href })}
-            useHref={(href) =>
-              isAppPath(href) ? router.buildLocation({ href } as never).publicHref : href
-            }
-          >
-            <RouterProvider router={router} />
-          </AriaRouterProvider>
+          <ToastProvider>
+            <AriaRouterProvider
+              navigate={(href) => void router.navigate({ href })}
+              useHref={(href) =>
+                isAppPath(href) ? router.buildLocation({ href } as never).publicHref : href
+              }
+            >
+              <RouterProvider router={router} />
+            </AriaRouterProvider>
+          </ToastProvider>
         </IconProvider>
       </DesignSystemProvider>
     </QueryClientProvider>
