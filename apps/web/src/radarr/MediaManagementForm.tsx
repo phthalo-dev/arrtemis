@@ -1,7 +1,17 @@
-import { Fieldset, NumberInput, Select, Switch, Text, TextField } from '@var-ui/react';
+import {
+  Button,
+  EmptyState,
+  Fieldset,
+  NumberInput,
+  Select,
+  Skeleton,
+  Switch,
+  TextField,
+} from '@var-ui/react';
 import { useId, type ReactNode } from 'react';
 import { SaveBar } from '../settings/SaveBar.js';
 import * as s from '../settings/styles.js';
+import * as ls from '../ui/listStyles.js';
 import { numberInput } from '../ui/styles.js';
 import type { SettingsForm } from '../settings/useSettingsForm.js';
 import { useMediaManagementForm, type MediaManagementConfig } from './queries.js';
@@ -30,16 +40,19 @@ export function MediaManagementForm() {
 
   if (form.isError)
     return (
-      <Text size="sm" tone="danger" role="alert">
-        Couldn’t load the media management settings.
-      </Text>
+      <EmptyState
+        className={ls.empty}
+        headingLevel={2}
+        title="Couldn’t load media management settings"
+        description="Radarr didn’t answer. It may be restarting."
+        action={
+          <Button size="sm" onClick={form.retry}>
+            Retry
+          </Button>
+        }
+      />
     );
-  if (!v)
-    return (
-      <Text size="sm" tone="secondary" aria-busy="true">
-        Loading…
-      </Text>
-    );
+  if (!v) return <MediaManagementSkeleton />;
 
   return (
     <>
@@ -188,6 +201,25 @@ export function MediaManagementForm() {
         error={form.formError}
       />
     </>
+  );
+}
+
+/** The form's shape while it loads: group legends and a few fields each. */
+function MediaManagementSkeleton() {
+  return (
+    <div className={s.fields} aria-busy="true" aria-label="Loading media management settings">
+      {[2, 3, 3].map((n, g) => (
+        <div key={g} className={s.group}>
+          <Skeleton style={{ width: '6rem', height: '0.6rem' }} />
+          {Array.from({ length: n }, (_, i) => (
+            <div key={i} className={s.switchField} style={{ marginTop: '1.25rem' }}>
+              <Skeleton style={{ width: `${30 + ((i * 37 + g * 11) % 25)}%`, height: '0.8rem' }} />
+              <Skeleton style={{ width: `${45 + ((i * 23 + g * 7) % 30)}%`, height: '0.6rem' }} />
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
   );
 }
 

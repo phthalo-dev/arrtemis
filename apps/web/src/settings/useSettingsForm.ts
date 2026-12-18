@@ -65,6 +65,8 @@ export interface SettingsForm<T> {
   saving: boolean;
   isLoading: boolean;
   isError: boolean;
+  /** Loads again after a failed load. */
+  retry(): void;
   /** Field path → message, from a 400 validation response. */
   errors: Record<string, string>;
   /** A failure that belongs to no field (unmatched validation errors, network, 5xx). */
@@ -193,6 +195,7 @@ export function useSettingsForm<T extends object>(
     saving: mutation.isPending,
     isLoading: query.isPending,
     isError: query.isError,
+    retry: () => void query.refetch(),
     errors: { ...errors, ...localErrors },
     formError,
   };

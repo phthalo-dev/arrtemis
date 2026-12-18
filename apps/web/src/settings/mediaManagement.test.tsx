@@ -174,6 +174,45 @@ describe('/radarr/settings/media-management', () => {
     expect(await screen.findByLabelText('Extra file extensions')).toHaveValue('srt');
   });
 
+  test('shows a skeleton while loading', async () => {
+    let release!: () => void;
+    const held = new Promise<void>((r) => (release = r));
+    server.use(
+      http.get(/\/api\/radarr\/api\/v3\/config\/mediamanagement/, async () => {
+        await held;
+        return HttpResponse.json(base());
+      }),
+    );
+    renderApp('/radarr/settings/media-management');
+    expect(
+      await screen.findByLabelText('Loading media management settings', {}, { timeout: 3000 }),
+    ).toHaveAttribute('aria-busy', 'true');
+    expect(screen.queryByText('Loading…')).not.toBeInTheDocument();
+    release();
+    await toggle('Delete empty folders');
+  });
+
+  test('a failed load says so, and Retry loads it', async () => {
+    const user = userEvent.setup();
+    let fail = true;
+    server.use(
+      http.get(/\/api\/radarr\/api\/v3\/config\/mediamanagement/, () =>
+        fail ? new HttpResponse('down', { status: 503 }) : HttpResponse.json(base()),
+      ),
+    );
+    renderApp('/radarr/settings/media-management');
+    expect(
+      await screen.findByRole(
+        'heading',
+        { name: 'Couldn’t load media management settings' },
+        { timeout: 3000 },
+      ),
+    ).toBeVisible();
+    fail = false;
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await toggle('Delete empty folders')).toBeVisible();
+  });
+
   test('no save bar until something changes; one switch edit changes only that field in the PUT', async () => {
     const user = userEvent.setup();
     const bodies = putBodies();
