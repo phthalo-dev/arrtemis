@@ -14,10 +14,19 @@ function useRadarrEnabled(): boolean {
   return data?.find((s) => s.name === 'radarr')?.state === 'ok';
 }
 
-function unwrap<T>(r: { data?: T; error?: unknown; response: Response }): T {
-  if (r.error !== undefined || r.data === undefined) {
-    throw new Error(`Radarr request failed: ${r.response.status}`);
+/** A failed Radarr request; `status` is the HTTP status. */
+export class RadarrError extends Error {
+  readonly status: number;
+  constructor(status: number) {
+    super(`Radarr request failed: ${status}`);
+    this.status = status;
   }
+}
+
+export const isNotFound = (e: unknown): boolean => e instanceof RadarrError && e.status === 404;
+
+function unwrap<T>(r: { data?: T; error?: unknown; response: Response }): T {
+  if (r.error !== undefined || r.data === undefined) throw new RadarrError(r.response.status);
   return r.data;
 }
 
@@ -42,6 +51,8 @@ export function useMovie(id: number) {
   return useQuery({
     queryKey: queryKey('radarr', 'movie', id),
     enabled,
+    // An unknown id is an answer, not a hiccup: show "not found" without retrying.
+    retry: (count, error) => !isNotFound(error) && count < 1,
     queryFn: async () =>
       unwrap(await arrClient('radarr').GET('/api/v3/movie/{id}', { params: { path: { id } } })),
   });
@@ -139,5 +150,18 @@ export function useUpdateMovie() {
       void qc.invalidateQueries({ queryKey: queryKey('radarr', 'movie', movie.id) });
       void qc.invalidateQueries({ queryKey: listKey, exact: true });
     },
+  });
+}
+
+/** Asks Radarr to search its indexers for one movie (`MoviesSearch`). Resolves once queued. */
+export function useMovieSearch() {
+  return useMutation({
+    mutationFn: async (movieId: number) =>
+      unwrap(
+        await arrClient('radarr').POST('/api/v3/command', {
+          // The generated schema types the base command only; MoviesSearch adds `movieIds`.
+          body: { name: 'MoviesSearch', movieIds: [movieId] } as S['CommandResource'],
+        }),
+      ),
   });
 }

@@ -36,6 +36,16 @@ export interface ListItemProps {
 const OWN_KEYS = '[role="menu"], [role="listbox"], [role="dialog"], [popover]';
 
 /**
+ * True when no popup, menu or dialog holds focus, so a page's single-key shortcuts may fire.
+ * (Text fields and open modal dialogs are already excluded by the shortcut layer.) Reads the DOM
+ * at key time; use it as a command's `when`.
+ */
+export function isIdle(): boolean {
+  const a = document.activeElement;
+  return !a || a === document.body || !a.closest(OWN_KEYS);
+}
+
+/**
  * Keyboard navigation for a list or grid of items, with real DOM focus on the items and a roving
  * `tabIndex` (one item is tabbable; Tab enters the list on it).
  *
@@ -180,11 +190,6 @@ export function useListKeyboard({
     [indexOf, keyAt],
   );
 
-  // Gates read the DOM at key time.
-  const idle = () => {
-    const a = document.activeElement;
-    return !a || a === document.body || !a.closest(OWN_KEYS);
-  };
   const onItem = () =>
     !!container.current &&
     !!document.activeElement?.closest('[data-list-index]') &&
@@ -198,7 +203,7 @@ export function useListKeyboard({
         title: `${group}: Next ${noun}`,
         group,
         shortcut: 'j',
-        when: idle,
+        when: isIdle,
         run: () => move(1),
       },
       {
@@ -206,7 +211,7 @@ export function useListKeyboard({
         title: `${group}: Previous ${noun}`,
         group,
         shortcut: 'k',
-        when: idle,
+        when: isIdle,
         run: () => move(-1),
       },
       {

@@ -12,7 +12,7 @@ import { formatBytes, formatRelativeDate } from '../ui/format.js';
 import { StatusDot } from '../ui/StatusDot.js';
 import type { ListItemProps } from '../ui/useListKeyboard.js';
 import type { MovieSort, SortDir } from './movieFilters.js';
-import { defaultDir } from './movieView.js';
+import { defaultDir, FROM_MOVIE_LIST } from './movieView.js';
 import type { Movie } from './queries.js';
 import type { StatusKey } from './status.js';
 import * as s from './styles.js';
@@ -209,6 +209,7 @@ const MovieRow = memo(function MovieRow({
       <Link
         to="/$service/movies/$movieId"
         params={{ service: 'radarr', movieId: String(movie.id) }}
+        state={FROM_MOVIE_LIST}
         className={`${s.ellipsis} ${s.titleLink}`}
         title={title}
         tabIndex={-1}

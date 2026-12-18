@@ -33,6 +33,7 @@ import {
 import {
   canonicalSearch,
   defaultDir,
+  FROM_MOVIE_LIST,
   resolveSearch,
   useMovieViewPrefs,
   validateMoviesSearch,
@@ -199,6 +200,7 @@ function MoviesPage() {
       void navigate({
         to: '/$service/movies/$movieId',
         params: { service: 'radarr', movieId: String(m.id) },
+        state: FROM_MOVIE_LIST,
       }),
     [navigate],
   );

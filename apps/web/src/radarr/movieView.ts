@@ -1,3 +1,4 @@
+import type { HistoryState } from '@tanstack/react-router';
 import { useCallback, useState } from 'react';
 import { MOVIE_SORTS, type MovieSort, type SortDir } from './movieFilters.js';
 import type { Density, MovieColumn } from './MovieTable.js';
@@ -104,3 +105,14 @@ export function useMovieViewPrefs(): [MovieViewPrefs, (patch: Partial<MovieViewP
   }, []);
   return [prefs, update];
 }
+
+/**
+ * History state for a list → detail navigation. The detail page's Esc then goes back to the
+ * list entry, which still holds the list's view, sort and filters. (Cast because TanStack's
+ * `HistoryState` is an empty interface in `@tanstack/history`, which this package can't augment.)
+ */
+export const FROM_MOVIE_LIST = { fromMovieList: true } as unknown as HistoryState;
+
+/** Whether this history entry was opened from the movie list. */
+export const openedFromMovieList = (state: HistoryState): boolean =>
+  (state as { fromMovieList?: unknown }).fromMovieList === true;
