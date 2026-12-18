@@ -307,6 +307,27 @@ describe('/radarr/settings/media-management', () => {
     expect(bodies[0]).toMatchObject({ deleteEmptyFolders: true });
   });
 
+  test.each([
+    ['a clean form', false],
+    ['a form with another edit', true],
+  ])('mod+s in %s commits the number being typed, then sends one PUT with it', async (_n, other) => {
+    const user = userEvent.setup();
+    const bodies = putBodies();
+    renderApp('/radarr/settings/media-management');
+    if (other) await user.click(await toggle('Delete empty folders'));
+    const field = await findNumber('Minimum free space (MB)');
+    await user.clear(field);
+    await user.type(field, '500');
+    await user.keyboard('{Control>}s{/Control}');
+    await waitFor(() => expect(bodies).toHaveLength(1));
+    expect(bodies[0]).toMatchObject({
+      minimumFreeSpaceWhenImporting: 500,
+      deleteEmptyFolders: other,
+    });
+    await new Promise((r) => setTimeout(r, 100));
+    expect(bodies).toHaveLength(1);
+  });
+
   test('leaving while dirty asks first; keep editing stays, discard leaves', async () => {
     const user = userEvent.setup();
     const { router } = renderApp('/radarr/settings/media-management');

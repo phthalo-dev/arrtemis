@@ -17,7 +17,8 @@ export interface SaveBarProps {
 /**
  * Sticky bottom bar of a settings page, in the content column. It exists only while the form
  * has unsaved changes. `⌘S` saves, and is live only on a page that renders one (and only while
- * dirty, so on a clean page the browser keeps its own shortcut).
+ * dirty or typing in a field, so on a clean page the browser keeps its own shortcut). It blurs
+ * the focused field first, so a value still being typed is committed and saved.
  */
 export function SaveBar({ dirty, saving, onSave, onDiscard, error }: SaveBarProps) {
   const latest = useRef({ dirty, saving, onSave });
@@ -31,8 +32,16 @@ export function SaveBar({ dirty, saving, onSave, onDiscard, error }: SaveBarProp
         group: 'Settings',
         keywords: ['save', 'apply'],
         shortcut: 'mod+s',
-        when: () => latest.current.dirty && !latest.current.saving,
-        run: () => latest.current.onSave(),
+        // Also live while typing in a field: some inputs (NumberInput) commit only on blur.
+        when: () => (latest.current.dirty || typingInField()) && !latest.current.saving,
+        run: () => {
+          // Commit what is being typed first, then save once the commit has rendered.
+          const a = document.activeElement;
+          if (a instanceof HTMLElement && a !== document.body) a.blur();
+          setTimeout(() => {
+            if (latest.current.dirty && !latest.current.saving) latest.current.onSave();
+          }, 0);
+        },
       },
     ],
     [],
@@ -63,6 +72,8 @@ export function SaveBar({ dirty, saving, onSave, onDiscard, error }: SaveBarProp
     </>
   );
 }
+
+const typingInField = () => !!document.activeElement?.closest('input, textarea');
 
 /** Asks before a navigation (or tab close) throws away unsaved edits. */
 function LeaveGuard({ dirty }: { dirty: boolean }) {
