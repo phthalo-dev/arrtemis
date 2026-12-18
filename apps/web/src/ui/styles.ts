@@ -120,3 +120,37 @@ export const headerToolbar = style('arrtemis-page-header-toolbar', {
   gap: t.space.sm,
   paddingBlock: t.space.sm,
 });
+
+/*
+ * Var UI 0.14 fixes, kept here until they land upstream.
+ */
+
+/**
+ * `NumberInput`: the stepper's two buttons are padded and line-height 1, so the column outgrows
+ * the fixed-height input beside it. Unpadded, they split the input's height between them.
+ */
+export const numberInput = style('arrtemis-number-input', {
+  '& [slot="decrement"], & [slot="increment"]': {
+    flex: 1,
+    display: 'grid',
+    placeItems: 'center',
+    minHeight: 0,
+    paddingBlock: 0,
+  },
+});
+
+/**
+ * `Tokenizer`: the token's remove button is a native button with no reset, so it renders with the
+ * browser's grey fill and bevel. Quiet it to a bare icon; Var UI's own hover fill still applies.
+ */
+export const tokenizer = style('arrtemis-tokenizer', {
+  '& [slot="remove"]': {
+    appearance: 'none',
+    border: 'none',
+    padding: '1px',
+    margin: 0,
+    color: t.color.text.secondary,
+  },
+  '& [slot="remove"]:not([data-hovered])': { backgroundColor: 'transparent' },
+  '& [slot="remove"][data-hovered]': { color: t.color.text.primary },
+});

@@ -1,7 +1,7 @@
 import type { Torrent } from '@arrtemis/qbit-client';
 import { Skeleton, Table } from '@var-ui/react';
 import { memo, type FocusEventHandler, type KeyboardEventHandler, type Ref } from 'react';
-import * as ls from '../radarr/styles.js';
+import * as ls from '../ui/listStyles.js';
 import { formatBytes, formatEta, formatRelativeDate, formatSpeed } from '../ui/format.js';
 import { StatusDot } from '../ui/StatusDot.js';
 import { dotColor } from '../ui/styles.js';

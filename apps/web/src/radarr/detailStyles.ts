@@ -2,17 +2,17 @@ import { appTokens } from '@arrtemis/theme';
 import { designTokens, recipeVars, tabs, typestyles } from '@var-ui/core';
 
 export { gate as notFound } from '../styles/app.js';
-export { muted as quiet } from './styles.js';
+export { details, mono, numCol, quiet, rows, sectionHeading } from '../ui/detailStyles.js';
 
 const { style } = typestyles;
 const t = designTokens;
 
 /** The main area's own background, so the band fades into exactly what sits below it. */
 const pageBg = `var(--var-ui-app-shell-background, ${t.color.background.app})`;
-const BAND = '220px';
+const BAND = '180px';
 const POSTER = '160px';
 /** How far the poster and title block rise into the band. */
-const OVERLAP = '112px';
+const OVERLAP = '108px';
 
 /**
  * The movie page. `--movie-accent` (set inline from the poster, when it can be read) tints the
@@ -123,6 +123,13 @@ export const poster = style('arrtemis-movie-poster', {
   width: POSTER,
   // A hairline ring separates the poster from busy art behind it.
   boxShadow: `0 0 0 1px ${t.color.border.default}, 0 12px 32px -12px color-mix(in oklab, ${pageBg} 80%, transparent)`,
+  borderRadius: t.radius.md,
+});
+
+/** The loading placeholder in the poster's place: same size and corner radius as the real one. */
+export const posterSkeleton = style('arrtemis-movie-poster-skeleton', {
+  width: POSTER,
+  aspectRatio: '2 / 3',
   borderRadius: t.radius.md,
 });
 
@@ -253,35 +260,6 @@ export const overviewText = style('arrtemis-movie-overview-text', {
   color: t.color.text.primary,
 });
 
-export const sectionHeading = style('arrtemis-movie-section-heading', {
-  margin: 0,
-  marginBottom: t.space.sm,
-  fontSize: t.fontSize.xs,
-  fontWeight: 500,
-  color: t.color.text.secondary,
-});
-
-/** Var UI `DescriptionList` (single column, labels at the start), tightened into hairline rows. */
-export const details = style('arrtemis-movie-details', {
-  gap: 0,
-  '& > div': {
-    gridTemplateColumns: '9rem minmax(0, 1fr)',
-    paddingBlock: '7px',
-    borderBottom: `1px solid ${t.color.border.subtle}`,
-  },
-  '& > div:first-of-type': { borderTop: `1px solid ${t.color.border.subtle}` },
-  '& dt': { fontWeight: 400 },
-  '& dd': {
-    fontVariantNumeric: appTokens.numeric.tabular.var,
-    overflowWrap: 'anywhere',
-  },
-});
-
-export const mono = style('arrtemis-movie-mono', {
-  fontFamily: `${t.fontFamily.mono}`,
-  fontSize: '0.875em',
-});
-
 export const ratings = style('arrtemis-movie-ratings', {
   display: 'flex',
   flexWrap: 'wrap',
@@ -294,41 +272,6 @@ export const ratingSource = style('arrtemis-movie-rating-source', {
 });
 
 /* ---- files and history ---- */
-
-export const rows = style('arrtemis-movie-rows', {
-  width: '100%',
-  borderCollapse: 'collapse',
-  fontSize: t.fontSize.sm,
-  tableLayout: 'fixed',
-  '& th': {
-    height: '28px',
-    paddingInline: t.space.sm,
-    textAlign: 'start',
-    fontSize: t.fontSize.xs,
-    fontWeight: 500,
-    color: t.color.text.secondary,
-    borderBottom: `1px solid ${t.color.border.default}`,
-  },
-  '& td': {
-    height: '40px',
-    paddingInline: t.space.sm,
-    borderBottom: `1px solid ${t.color.border.subtle}`,
-    color: t.color.text.primary,
-    fontVariantNumeric: appTokens.numeric.tabular.var,
-    whiteSpace: 'nowrap',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-  },
-  '& th:first-child, & td:first-child': { paddingInlineStart: '2px' },
-  '& th:last-child, & td:last-child': { paddingInlineEnd: '2px' },
-  '& tbody tr': { transition: `background-color ${t.duration.fast}` },
-  '& tbody tr:hover': { backgroundColor: t.color.background.subtle },
-});
-
-export const numCol = style('arrtemis-movie-num-col', {
-  textAlign: 'end',
-  '&&': { textAlign: 'end' },
-});
 
 export const emptyTab = style('arrtemis-movie-empty-tab', {
   paddingBlock: t.space.xxl,

@@ -178,7 +178,7 @@ export const hash = style('arrtemis-torrent-hash', {
   },
 });
 
-/** The movie detail's definition list, with a narrower label column for the drawer. */
+/** The shared definition list, with a narrower label column for the drawer. */
 export const details = style('arrtemis-torrent-details', {
   '& > div:nth-child(n)': { gridTemplateColumns: '7.5rem minmax(0, 1fr)' },
 });

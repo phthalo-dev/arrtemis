@@ -233,7 +233,7 @@ describe('/radarr/movies list', () => {
       { name: 'No movies yet' },
       { timeout: 5000 },
     );
-    const empty = heading.closest<HTMLElement>('[class*="movies-empty"]')!;
+    const empty = heading.closest<HTMLElement>('[class*="list-empty"]')!;
     await userEvent.setup().click(within(empty).getByRole('button', { name: 'Add movie' }));
     expect(await screen.findByText('Coming in Phase 1')).toBeInTheDocument();
   });

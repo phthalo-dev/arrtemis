@@ -496,7 +496,7 @@ function MovieDetailSkeleton({ onBack }: { onBack: () => void }) {
       </Backdrop>
       <div className={d.hero}>
         <div className={d.poster}>
-          <Skeleton style={{ width: '160px', aspectRatio: '2/3', borderRadius: '5px' }} />
+          <Skeleton className={d.posterSkeleton} />
         </div>
         <div className={d.titleBlock}>
           <Skeleton style={{ width: '40%', height: '26px' }} />

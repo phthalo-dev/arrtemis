@@ -1,5 +1,6 @@
 import { Button, Drawer, Select, Tokenizer, toast } from '@var-ui/react';
 import { useState } from 'react';
+import { tokenizer } from '../ui/styles.js';
 import * as d from './detailStyles.js';
 import { useQualityProfiles, useTags, useUpdateMovie, type Movie } from './queries.js';
 
@@ -91,6 +92,7 @@ function EditForm({ movie, onDone }: { movie: Movie & { id: number }; onDone: ()
         onValueChange={(v) => v !== null && setAvailability(v as Availability)}
       />
       <Tokenizer
+        className={tokenizer}
         label="Tags"
         placeholder="Add a tag…"
         options={(tags.data ?? []).map((t) => ({ value: String(t.id), label: t.label ?? '' }))}

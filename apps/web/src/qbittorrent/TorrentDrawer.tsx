@@ -11,7 +11,7 @@ import {
   IconButton,
 } from '@var-ui/react';
 import { useState, type ReactNode } from 'react';
-import * as d from '../radarr/detailStyles.js';
+import * as d from '../ui/detailStyles.js';
 import { formatBytes, formatEta, formatRelativeDate, formatSpeed } from '../ui/format.js';
 import { PauseIcon, PlayIcon, TrashIcon } from '../ui/icons.js';
 import { StatusDot } from '../ui/StatusDot.js';

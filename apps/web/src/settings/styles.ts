@@ -83,8 +83,10 @@ export const content = style('arrtemis-settings-content', {
 });
 
 export const group = style('arrtemis-settings-group', {
+  // Every group, the first included, keeps the same space between its legend and its fields.
+  paddingTop: t.space.lg,
   paddingBottom: t.space.md,
-  '& + &': { borderTop: `1px solid ${t.color.border.subtle}`, paddingTop: t.space.lg },
+  '& + &': { borderTop: `1px solid ${t.color.border.subtle}` },
   '& > legend': {
     fontSize: t.fontSize.xs,
     fontWeight: 600,

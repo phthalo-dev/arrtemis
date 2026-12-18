@@ -2,6 +2,7 @@ import { Fieldset, NumberInput, Select, Switch, Text, TextField } from '@var-ui/
 import { useId, type ReactNode } from 'react';
 import { SaveBar } from '../settings/SaveBar.js';
 import * as s from '../settings/styles.js';
+import { numberInput } from '../ui/styles.js';
 import type { SettingsForm } from '../settings/useSettingsForm.js';
 import { useMediaManagementForm, type MediaManagementConfig } from './queries.js';
 
@@ -73,6 +74,7 @@ export function MediaManagementForm() {
             description="Import even when Radarr can’t see how much room is left."
           />
           <NumberInput
+            className={numberInput}
             label="Minimum free space (MB)"
             description="Don’t import if it would leave less than this on the disk."
             min={100}
@@ -147,6 +149,7 @@ export function MediaManagementForm() {
             description="Deleted movie files go to this folder instead of being removed. Leave empty to delete them for good."
           />
           <NumberInput
+            className={numberInput}
             label="Recycle bin cleanup (days)"
             description="Empty the recycle bin of files older than this. 0 turns cleanup off."
             min={0}

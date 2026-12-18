@@ -27,7 +27,7 @@ import {
   type TorrentsSearch,
 } from '../../qbittorrent/torrentView.js';
 import { useTorrentActions } from '../../qbittorrent/useTorrentActions.js';
-import * as ls from '../../radarr/styles.js';
+import * as ls from '../../ui/listStyles.js';
 import { formatSpeed } from '../../ui/format.js';
 import { PageHeader } from '../../ui/PageHeader.js';
 import { isIdle, useListKeyboard } from '../../ui/useListKeyboard.js';

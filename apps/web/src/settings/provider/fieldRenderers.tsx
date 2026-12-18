@@ -11,6 +11,7 @@ import {
   Tokenizer,
 } from '@var-ui/react';
 import type { ReactNode } from 'react';
+import { numberInput, tokenizer } from '../../ui/styles.js';
 import { hint, switchRow } from './styles.js';
 import { isSecretField, SECRET_MASK } from './model.js';
 
@@ -94,6 +95,7 @@ export function FieldControl(props: FieldControlProps) {
       return (
         <NumberInput
           {...common}
+          className={numberInput}
           invalid={invalid}
           // NaN is how NumberInput shows an empty value while staying controlled.
           value={typeof value === 'number' ? value : NaN}
@@ -117,6 +119,7 @@ export function FieldControl(props: FieldControlProps) {
       return (
         <Tokenizer
           {...common}
+          className={tokenizer}
           invalid={invalid}
           options={[]}
           placeholder={field.placeholder ?? undefined}
