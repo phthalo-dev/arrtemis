@@ -8,7 +8,7 @@
 #   qbittorrent  5.3.1_v2.1.3-ls494     (floor: >=5)
 #
 # Host ports are in the 1xxxx range so they never clash with real instances.
-# Seed files are copied into each config volume on first start only.
+# Seed files are copied into each config volume on first start only (never overwritten).
 x-common: &common
   restart: unless-stopped
   environment: &env
@@ -20,7 +20,7 @@ services:
   radarr:
     <<: *common
     image: lscr.io/linuxserver/radarr:7.0.3.10918-ls331
-    ports: ['17878:7878']
+    ports: ['127.0.0.1:17878:7878']
     volumes:
       - ./dev/data/radarr:/config
       - ./dev/seed/radarr:/seed:ro
@@ -28,7 +28,7 @@ services:
   sonarr:
     <<: *common
     image: lscr.io/linuxserver/sonarr:4.0.20.3014-ls9
-    ports: ['18989:8989']
+    ports: ['127.0.0.1:18989:8989']
     volumes:
       - ./dev/data/sonarr:/config
       - ./dev/seed/sonarr:/seed:ro
@@ -36,7 +36,7 @@ services:
   prowlarr:
     <<: *common
     image: lscr.io/linuxserver/prowlarr:3.1.0.5799-ls173
-    ports: ['19696:9696']
+    ports: ['127.0.0.1:19696:9696']
     volumes:
       - ./dev/data/prowlarr:/config
       - ./dev/seed/prowlarr:/seed:ro
@@ -48,7 +48,8 @@ services:
       <<: *env
       WEBUI_PORT: '8080'
       SEED_DEST: /config/qBittorrent/qBittorrent.conf
-    ports: ['18080:8080']
+      SEED_REQUIRE: Password_PBKDF2
+    ports: ['127.0.0.1:18080:8080']
     volumes:
       - ./dev/data/qbittorrent:/config
       - ./dev/data/downloads:/downloads
