@@ -1,0 +1,139 @@
+import { Hono } from 'hono';
+import type { AppEnv } from '../app.js';
+import type { QbitService } from '../config.js';
+import {
+  UPSTREAM_TIMEOUT_MS,
+  buildResponseHeaders,
+  forwardableHeaders,
+  parseProxyPath,
+  timedErrorStatus,
+  withHeaderTimeout,
+} from './arr.js';
+
+export class QbitAuthError extends Error {
+  constructor() {
+    super('qBittorrent login failed');
+    this.name = 'QbitAuthError';
+  }
+}
+
+const isSidCookie = (name: string) => name === 'SID' || name.startsWith('QBT_SID');
+
+/** Manages one qBittorrent web-UI session: lazy login, shared in-flight login, one retry on 403. */
+export class QbitSession {
+  private cookie: string | undefined;
+  private loginInFlight: Promise<string> | undefined;
+  private readonly origin: string;
+
+  constructor(
+    private readonly svc: QbitService,
+    private readonly fetchImpl: typeof fetch,
+    private readonly loginTimeoutMs = UPSTREAM_TIMEOUT_MS,
+  ) {
+    this.origin = new URL(svc.url).origin;
+  }
+
+  private login(): Promise<string> {
+    this.loginInFlight ??= this.doLogin().finally(() => {
+      this.loginInFlight = undefined;
+    });
+    return this.loginInFlight;
+  }
+
+  private async doLogin(): Promise<string> {
+    const res = await this.fetchImpl(`${this.svc.url}/api/v2/auth/login`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/x-www-form-urlencoded',
+        referer: this.origin,
+        origin: this.origin,
+      },
+      body: new URLSearchParams({
+        username: this.svc.username,
+        password: this.svc.password,
+      }).toString(),
+      redirect: 'manual',
+      signal: AbortSignal.timeout(this.loginTimeoutMs),
+    });
+    const body = (await res.text()).trim();
+    if (res.status !== 200 || body !== 'Ok.') throw new QbitAuthError();
+    for (const sc of res.headers.getSetCookie()) {
+      const pair = sc.split(';')[0] ?? '';
+      const eq = pair.indexOf('=');
+      if (eq > 0 && isSidCookie(pair.slice(0, eq).trim())) {
+        this.cookie = pair.trim();
+        return this.cookie;
+      }
+    }
+    throw new QbitAuthError();
+  }
+
+  private async send(cookie: string, path: string, init: RequestInit): Promise<Response> {
+    const headers = new Headers(init.headers);
+    headers.set('cookie', cookie);
+    headers.set('referer', this.origin);
+    headers.set('origin', this.origin);
+    return this.fetchImpl(`${this.svc.url}/${path}`, { ...init, headers, redirect: 'manual' });
+  }
+
+  /** `init.body` must be replayable (string / buffer), since a 403 triggers one retry. */
+  async request(path: string, init: RequestInit): Promise<Response> {
+    const used = this.cookie ?? (await this.login());
+    const res = await this.send(used, path, init);
+    if (res.status !== 403) return res;
+    await res.body?.cancel();
+    if (this.cookie === used) this.cookie = undefined;
+    const fresh = this.cookie ?? (await this.login());
+    return this.send(fresh, path, init);
+  }
+}
+
+export interface QbitProxyOptions {
+  timeoutMs?: number;
+}
+
+export function qbitRoutes(opts: QbitProxyOptions = {}): Hono<AppEnv> {
+  const timeoutMs = opts.timeoutMs ?? UPSTREAM_TIMEOUT_MS;
+  const app = new Hono<AppEnv>();
+  let session: QbitSession | undefined;
+
+  app.all('/qbittorrent/*', async (c) => {
+    const config = c.get('config');
+    const service = config.services.qbittorrent as QbitService | undefined;
+    if (!service) return c.json({ error: 'service_not_configured' }, 404);
+
+    const parsed = parseProxyPath(c.req.url, `${config.basePath}/api/qbittorrent/`);
+    if ('error' in parsed) return c.json({ error: parsed.error }, parsed.status);
+
+    session ??= new QbitSession(service, c.get('upstreamFetch'), timeoutMs);
+    const qbit = session;
+
+    const headers = forwardableHeaders(c.req.raw.headers);
+    const hasBody = !['GET', 'HEAD'].includes(c.req.method);
+    // Buffered so the request can be replayed after a 403 re-login.
+    const body = hasBody ? await c.req.arrayBuffer() : undefined;
+    if (hasBody) headers.delete('content-length');
+
+    let authFailed = false;
+    const result = await withHeaderTimeout(timeoutMs, c.req.raw.signal, async (signal) => {
+      try {
+        return await qbit.request(`${parsed.rest}${parsed.search}`, {
+          method: c.req.method,
+          headers,
+          body,
+          signal,
+        });
+      } catch (e) {
+        if (e instanceof QbitAuthError) authFailed = true;
+        throw e;
+      }
+    });
+    if (authFailed) return c.json({ error: 'upstream_auth_failed' }, 502);
+    if ('error' in result) return c.json({ error: result.error }, timedErrorStatus(result.error));
+
+    const resHeaders = buildResponseHeaders(result.res.headers, service.password);
+    return new Response(result.res.body, { status: result.res.status, headers: resHeaders });
+  });
+
+  return app;
+}

@@ -3,6 +3,7 @@ import { originCheck } from './auth/origin.js';
 import { authRoutes, sessionHandler } from './auth/routes.js';
 import { requireSession } from './auth/session.js';
 import { arrRoutes } from './proxy/arr.js';
+import { qbitRoutes } from './proxy/qbit.js';
 import type { Config } from './config.js';
 
 export interface AppDeps {
@@ -44,6 +45,7 @@ export function createApp(config: Config, deps: AppDeps = {}): Hono<AppEnv> {
   api.route('/api/auth', authRoutes());
   api.get('/api/session', sessionHandler);
   api.route('/api', arrRoutes({ timeoutMs: deps.upstreamTimeoutMs }));
+  api.route('/api', qbitRoutes({ timeoutMs: deps.upstreamTimeoutMs }));
   // Later route groups mount here, e.g. api.route('/api/radarr', radarrRoutes()).
 
   app.route(base || '/', api);

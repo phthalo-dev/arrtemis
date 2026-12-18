@@ -27,16 +27,74 @@ const REQUEST_STRIP = new Set([
   'accept-encoding',
 ]);
 
-export function buildUpstreamHeaders(incoming: Headers, apiKey: string): Headers {
+/** Browser headers that are safe to forward; credentials and routing headers are dropped. */
+export function forwardableHeaders(incoming: Headers): Headers {
   const out = new Headers();
   incoming.forEach((value, name) => {
     const n = name.toLowerCase();
     if (REQUEST_STRIP.has(n) || isHopByHop(n) || n.startsWith('x-forwarded-')) return;
     out.set(name, value);
   });
+  return out;
+}
+
+export function buildUpstreamHeaders(incoming: Headers, apiKey: string): Headers {
+  const out = forwardableHeaders(incoming);
   out.set('x-api-key', apiKey);
   return out;
 }
+
+/**
+ * Splits the proxied path out of the request URL and rejects `..` traversal.
+ * Returns the raw (still-encoded) rest plus the URL, or an error status.
+ */
+export function parseProxyPath(
+  requestUrl: string,
+  prefix: string,
+): { rest: string; decoded: string; search: string } | { status: 400 | 404; error: string } {
+  const url = new URL(requestUrl);
+  if (!url.pathname.startsWith(prefix)) return { status: 404, error: 'not_found' };
+  const rest = url.pathname.slice(prefix.length);
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(rest);
+  } catch {
+    return { status: 400, error: 'bad_request' };
+  }
+  if (decoded.split(/[/\\]/).includes('..')) return { status: 400, error: 'bad_request' };
+  return { rest, decoded, search: url.search };
+}
+
+export type TimedResult =
+  { res: Response } | { error: 'upstream_timeout' | 'upstream_unreachable' };
+
+/**
+ * Runs an upstream call with a header-only timeout (cleared once `fn` resolves)
+ * and aborts it if the client goes away.
+ */
+export async function withHeaderTimeout(
+  timeoutMs: number,
+  clientSignal: AbortSignal,
+  fn: (signal: AbortSignal) => Promise<Response>,
+): Promise<TimedResult> {
+  const timeoutCtl = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    timeoutCtl.abort();
+  }, timeoutMs);
+  try {
+    const res = await fn(AbortSignal.any([timeoutCtl.signal, clientSignal]));
+    return { res };
+  } catch {
+    return { error: timedOut ? 'upstream_timeout' : 'upstream_unreachable' };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export const timedErrorStatus = (e: 'upstream_timeout' | 'upstream_unreachable') =>
+  e === 'upstream_timeout' ? 504 : 502;
 
 export function buildResponseHeaders(upstream: Headers, apiKey: string): Headers {
   const out = new Headers();
@@ -115,16 +173,9 @@ export function arrRoutes(opts: ArrProxyOptions = {}): Hono<AppEnv> {
     if (!service) return c.json({ error: 'service_not_configured' }, 404);
 
     const url = new URL(c.req.url);
-    const prefix = `${config.basePath}/api/${name}/`;
-    if (!url.pathname.startsWith(prefix)) return c.json({ error: 'not_found' }, 404);
-    const rest = url.pathname.slice(prefix.length);
-    let decoded = rest;
-    try {
-      decoded = decodeURIComponent(rest);
-    } catch {
-      return c.json({ error: 'bad_request' }, 400);
-    }
-    if (decoded.split(/[/\\]/).includes('..')) return c.json({ error: 'bad_request' }, 400);
+    const parsed = parseProxyPath(c.req.url, `${config.basePath}/api/${name}/`);
+    if ('error' in parsed) return c.json({ error: parsed.error }, parsed.status);
+    const { rest, decoded } = parsed;
 
     const target = `${service.url}/${rest}${stripApiKeyParam(url.search)}`;
     const headers = buildUpstreamHeaders(c.req.raw.headers, service.apiKey);
@@ -134,44 +185,34 @@ export function arrRoutes(opts: ArrProxyOptions = {}): Hono<AppEnv> {
       decoded.toLowerCase().replace(/\/+/g, '/').replace(/\/+$/, ''),
     );
 
-    // The timeout only covers waiting for response headers; the client signal
-    // aborts the upstream request if the browser goes away.
-    const timeoutCtl = new AbortController();
-    let timedOut = false;
-    const timer = setTimeout(() => {
-      timedOut = true;
-      timeoutCtl.abort();
-    }, timeoutMs);
+    // Buffered so the redacted placeholder can be swapped for the real key.
+    let putBody: string | undefined;
+    if (isConfigHost && c.req.method === 'PUT') {
+      putBody = await c.req.text();
+      const obj = parseObject(putBody);
+      if (obj && Object.values(obj).includes(REDACTED)) {
+        putBody = JSON.stringify(mapApiKey(obj, (v) => (v === REDACTED ? service.apiKey : v)));
+      }
+      headers.delete('content-length');
+    }
 
-    let upstream: Response;
-    try {
+    const result = await withHeaderTimeout(timeoutMs, c.req.raw.signal, (signal) => {
       const init: RequestInit & { duplex?: 'half' } = {
         method: c.req.method,
         headers,
         redirect: 'manual',
-        signal: AbortSignal.any([timeoutCtl.signal, c.req.raw.signal]),
+        signal,
       };
-      if (isConfigHost && c.req.method === 'PUT') {
-        // Buffered so the redacted placeholder can be swapped for the real key.
-        let text = await c.req.text();
-        const obj = parseObject(text);
-        if (obj && Object.values(obj).includes(REDACTED)) {
-          text = JSON.stringify(mapApiKey(obj, (v) => (v === REDACTED ? service.apiKey : v)));
-        }
-        headers.delete('content-length');
-        init.body = text;
+      if (putBody !== undefined) {
+        init.body = putBody;
       } else if (hasBody) {
         init.body = c.req.raw.body;
         init.duplex = 'half';
       }
-      upstream = await c.get('upstreamFetch')(target, init);
-      clearTimeout(timer);
-    } catch {
-      clearTimeout(timer);
-      return timedOut
-        ? c.json({ error: 'upstream_timeout' }, 504)
-        : c.json({ error: 'upstream_unreachable' }, 502);
-    }
+      return c.get('upstreamFetch')(target, init);
+    });
+    if ('error' in result) return c.json({ error: result.error }, timedErrorStatus(result.error));
+    const upstream = result.res;
 
     const resHeaders = buildResponseHeaders(upstream.headers, service.apiKey);
     if (rest.split('/')[0] === 'MediaCover' && upstream.status >= 200 && upstream.status < 300) {
