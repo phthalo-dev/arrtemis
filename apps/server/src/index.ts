@@ -1,1 +1,1 @@
-export const name = '@arrtemis/server';
+export * from './config.js';
