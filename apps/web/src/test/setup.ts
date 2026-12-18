@@ -1,7 +1,27 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
-import { afterAll, afterEach, beforeAll } from 'vitest';
+import { afterAll, afterEach, beforeAll, vi } from 'vitest';
 import { server } from './server.js';
+
+// The shell opens SignalR connections to ok services; jsdom tests never talk to a real hub.
+vi.mock('@microsoft/signalr', () => {
+  class HubConnectionBuilder {
+    withUrl = () => this;
+    withAutomaticReconnect = () => this;
+    configureLogging = () => this;
+    build = () => ({
+      on() {},
+      onreconnected() {},
+      start: () => Promise.resolve(),
+      stop: () => Promise.resolve(),
+    });
+  }
+  return {
+    HubConnectionBuilder,
+    HttpTransportType: { WebSockets: 1, LongPolling: 4 },
+    LogLevel: { Warning: 3 },
+  };
+});
 
 // Node's own Web Storage global (undefined without --localstorage-file) shadows jsdom's.
 const dom = (globalThis as unknown as { jsdom: { window: Window } }).jsdom;

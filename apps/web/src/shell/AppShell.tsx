@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { useServices } from '../api/services.js';
 import { useSession } from '../api/session.js';
 import { CommandLayer } from '../commands/CommandLayer.js';
+import { useArrLive } from '../live/useArrLive.js';
 import { isServiceName, serviceRegistry } from '../services/registry.js';
 import { sidebarFooter, wordmark } from '../styles/app.js';
 import { useThemePreference } from '../theme/useThemePreference.js';
@@ -34,9 +35,29 @@ export function AppShell({ children }: { children: ReactNode }) {
       }
     >
       {children}
+      <LiveUpdates />
       <CommandLayer />
     </VarAppShell>
   );
+}
+
+const ARR_SERVICES = ['radarr', 'sonarr', 'prowlarr'] as const;
+
+/** One SignalR connection per *arr service that is `ok`; gated services are never contacted. */
+function LiveUpdates() {
+  const { data: services } = useServices();
+  return (
+    <>
+      {ARR_SERVICES.filter((n) => services?.find((s) => s.name === n)?.state === 'ok').map((n) => (
+        <ArrLive key={n} service={n} />
+      ))}
+    </>
+  );
+}
+
+function ArrLive({ service }: { service: (typeof ARR_SERVICES)[number] }) {
+  useArrLive(service);
+  return null;
 }
 
 /** The current service's sections; hidden while the service is gated (they'd all be the gate). */

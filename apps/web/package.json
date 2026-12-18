@@ -27,8 +27,10 @@
     "vite": "^8.4.4"
   },
   "dependencies": {
+    "@arrtemis/qbit-client": "workspace:*",
     "@arrtemis/theme": "workspace:*",
     "@internationalized/date": "^3.12.4",
+    "@microsoft/signalr": "^11.0.0",
     "@tanstack/react-query": "^5.108.7",
     "@tanstack/react-router": "^1.171.0",
     "@var-ui/core": "^0.14.0",
