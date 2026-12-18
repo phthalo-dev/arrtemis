@@ -38,6 +38,8 @@ export async function login(username: string, password: string): Promise<LoginRe
   return 'error';
 }
 
+/** Rejects when the server did not end the session (non-ok response or network error). */
 export async function logout(): Promise<void> {
-  await apiFetch('/api/auth/logout', { method: 'POST' });
+  const res = await apiFetch('/api/auth/logout', { method: 'POST' });
+  if (!res.ok) throw new Error(`POST /api/auth/logout failed: ${res.status}`);
 }

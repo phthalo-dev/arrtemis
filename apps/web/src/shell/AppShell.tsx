@@ -1,5 +1,5 @@
 import { useParams } from '@tanstack/react-router';
-import { AppShell as VarAppShell, Button, ColorModeToggle, SideNav } from '@var-ui/react';
+import { AppShell as VarAppShell, Button, ColorModeToggle, SideNav, Text } from '@var-ui/react';
 import type { ReactNode } from 'react';
 import { useServices } from '../api/services.js';
 import { useSession } from '../api/session.js';
@@ -9,7 +9,7 @@ import { isServiceName, serviceRegistry } from '../services/registry.js';
 import { sidebarFooter, wordmark } from '../styles/app.js';
 import { useThemePreference } from '../theme/useThemePreference.js';
 import { ServiceSwitcher } from './ServiceSwitcher.js';
-import { useSignOut } from './useSignOut.js';
+import { useSignOut, useSignOutFailed } from './useSignOut.js';
 
 /**
  * The app frame: a quiet sidebar (wordmark, service switcher, the current service's sections,
@@ -84,6 +84,7 @@ function ShellFooter() {
   const [preference, setPreference] = useThemePreference();
   const { data: session } = useSession();
   const signOut = useSignOut();
+  const signOutFailed = useSignOutFailed();
 
   return (
     <div className={sidebarFooter}>
@@ -95,9 +96,14 @@ function ShellFooter() {
         aria-label="Theme"
       />
       {session?.mode === 'password' && (
-        <Button size="sm" appearance="ghost" onClick={() => void signOut()}>
+        <Button size="sm" appearance="ghost" onClick={signOut}>
           Sign out
         </Button>
+      )}
+      {signOutFailed && (
+        <Text size="sm" tone="danger" role="alert">
+          Couldn't sign out. Try again.
+        </Text>
       )}
     </div>
   );

@@ -213,6 +213,42 @@ describe('app shell and service switcher', () => {
     expect(ctx()?.status).toBeUndefined();
   });
 
+  test('sign out clears every cached query', async () => {
+    let session: Session = { authenticated: true, mode: 'password', username: 'admin' };
+    server.use(
+      http.get('*/api/session', () => HttpResponse.json(session)),
+      http.get('*/api/services', () => HttpResponse.json([ok('radarr')])),
+      http.post('*/api/auth/logout', () => {
+        session = { authenticated: false, mode: 'password' };
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const router = renderApp('/radarr/movies');
+    const { queryClient } = router.options.context;
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Sign out' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
+    await screen.findByLabelText('Username');
+    expect(queryClient.getQueryData(['services'])).toBeUndefined();
+  });
+
+  test.each([
+    ['a non-ok response', () => HttpResponse.json({ error: 'internal' }, { status: 500 })],
+    ['a network error', () => HttpResponse.error()],
+  ])('a failed sign out (%s) stays put and says so', async (_label, logout) => {
+    server.use(
+      http.get('*/api/session', () =>
+        HttpResponse.json({ authenticated: true, mode: 'password', username: 'admin' }),
+      ),
+      http.get('*/api/services', () => HttpResponse.json([ok('radarr')])),
+      http.post('*/api/auth/logout', logout),
+    );
+    const router = renderApp('/radarr/movies');
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Sign out' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't sign out. Try again.");
+    expect(router.state.location.pathname).toBe('/radarr/movies');
+    expect(screen.getByRole('heading', { name: 'Movies' })).toBeInTheDocument();
+  });
+
   test('no sign out with AUTH=none', async () => {
     mockApi([ok('radarr')]);
     renderApp('/radarr/movies');

@@ -106,7 +106,7 @@ export function CommandLayer() {
             id: 'auth:signout',
             title: 'Sign out',
             group: 'Account',
-            run: () => void signOut(),
+            run: signOut,
           },
         ]
       : []),

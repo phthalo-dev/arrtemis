@@ -87,6 +87,7 @@ export const pageTitle = style('arrtemis-page-title', {
 export const sidebarFooter = style('arrtemis-sidebar-footer', {
   flex: 1,
   display: 'flex',
+  flexWrap: 'wrap',
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: t.space.sm,
