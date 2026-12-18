@@ -102,6 +102,56 @@ describe('/radarr/movies/$movieId detail', () => {
     expect(puts[0]).toEqual({ ...wire(downloaded), monitored: false });
   });
 
+  test('a second m while the first PUT is in flight is ignored', async () => {
+    let release!: () => void;
+    const held = new Promise<void>((r) => (release = r));
+    server.use(
+      http.put('*/api/radarr/api/v3/movie/:id', async ({ request }) => {
+        const body = (await request.clone().json()) as Movie;
+        await held;
+        return HttpResponse.json(body);
+      }),
+    );
+    const puts = spy('put', `/movie/${downloaded.id}`);
+    renderApp(`/radarr/movies/${downloaded.id}`);
+    await heading(downloaded.title!);
+    const user = userEvent.setup();
+    await user.keyboard('m');
+    await waitFor(() => expect(puts).toHaveLength(1));
+    await user.keyboard('m');
+    await new Promise((r) => setTimeout(r, 100));
+    release();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(puts).toHaveLength(1);
+  });
+
+  test('failed monitor, search and edit show danger toasts', async () => {
+    server.use(
+      http.put('*/api/radarr/api/v3/movie/:id', () => new HttpResponse('nope', { status: 500 })),
+      http.post('*/api/radarr/api/v3/command', () => new HttpResponse('nope', { status: 500 })),
+    );
+    renderApp(`/radarr/movies/${downloaded.id}`);
+    await heading(downloaded.title!);
+    const user = userEvent.setup();
+    await user.keyboard('m');
+    expect(await screen.findByText('Couldn’t change monitoring')).toHaveAttribute(
+      'data-tone',
+      'danger',
+    );
+    await user.keyboard('s');
+    expect(await screen.findByText('Couldn’t start a search')).toHaveAttribute(
+      'data-tone',
+      'danger',
+    );
+    await user.keyboard('e');
+    const drawer = await screen.findByRole('dialog', { name: 'Edit movie' });
+    const other = qualityProfiles.find((p) => p.id !== downloaded.qualityProfileId)!;
+    await user.click(within(drawer).getByRole('button', { name: /Quality profile/ }));
+    await user.click(await screen.findByRole('option', { name: other.name! }));
+    await user.click(within(drawer).getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText('Couldn’t save')).toHaveAttribute('data-tone', 'danger');
+  });
+
   test('Search POSTs a MoviesSearch command and shows a toast', async () => {
     const posts = spy('post', '/command');
     renderApp(`/radarr/movies/${downloaded.id}`);

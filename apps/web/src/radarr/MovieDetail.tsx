@@ -59,14 +59,24 @@ export function MovieDetail({ movieId, tab, onTabChange, onBack }: MovieDetailPr
 
   const data = movie.data ? { ...movie.data, id: movieId } : undefined;
 
+  // A second toggle before the first PUT settles would race it; ignore it instead.
+  const toggling = useRef(false);
   const toggleMonitored = () => {
     const m = data;
-    if (!m) return;
+    if (!m || toggling.current) return;
+    toggling.current = true;
     update.mutate(
       { ...m, monitored: !m.monitored },
       {
         onError: () =>
-          toast({ title: 'Couldn’t change monitoring', description: 'Radarr didn’t accept it.' }),
+          toast({
+            title: 'Couldn’t change monitoring',
+            description: 'Radarr didn’t accept it.',
+            tone: 'danger',
+          }),
+        onSettled: () => {
+          toggling.current = false;
+        },
       },
     );
   };
@@ -76,7 +86,11 @@ export function MovieDetail({ movieId, tab, onTabChange, onBack }: MovieDetailPr
     search.mutate(m.id, {
       onSuccess: () => toast({ title: 'Searching for movie', description: m.title ?? undefined }),
       onError: () =>
-        toast({ title: 'Couldn’t start a search', description: 'Radarr didn’t answer.' }),
+        toast({
+          title: 'Couldn’t start a search',
+          description: 'Radarr didn’t answer.',
+          tone: 'danger',
+        }),
     });
   };
   // Commands register once; they reach this render's data and handlers through the ref.

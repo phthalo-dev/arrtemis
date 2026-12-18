@@ -1,7 +1,7 @@
 import type { Torrent } from '@arrtemis/qbit-client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from '@var-ui/react';
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { qbitClient } from '../api/clients.js';
 import { isStopped } from './torrentState.js';
 
@@ -9,11 +9,14 @@ const MAINDATA = ['qbittorrent', 'maindata'] as const;
 
 /**
  * Pause/resume and delete for one torrent, with toasts. On success the maindata poll runs at
- * once, so the list shows the new state without waiting for the next tick.
+ * once, so the list shows the new state without waiting for the next tick. A pause/resume of a
+ * torrent whose last one is still in flight is ignored, so a quick double press can't send the
+ * same request twice.
  */
 export function useTorrentActions() {
   const queryClient = useQueryClient();
   const refresh = () => void queryClient.refetchQueries({ queryKey: MAINDATA });
+  const toggling = useRef(new Set<string>());
 
   const toggle = useMutation({
     mutationFn: async (t: Torrent) => {
@@ -31,6 +34,8 @@ export function useTorrentActions() {
         description: 'qBittorrent didn’t accept it.',
         tone: 'danger',
       }),
+    // Here, not on `mutate`: per-call callbacks fire only for the latest call.
+    onSettled: (_r, _e, t) => void toggling.current.delete(t.hash),
   });
 
   const remove = useMutation({
@@ -55,7 +60,11 @@ export function useTorrentActions() {
   const { mutate: removeMutate } = remove;
   return useMemo(
     () => ({
-      toggle: (t: Torrent) => toggleMutate(t),
+      toggle: (t: Torrent) => {
+        if (toggling.current.has(t.hash)) return;
+        toggling.current.add(t.hash);
+        toggleMutate(t);
+      },
       remove: (torrent: Torrent, deleteFiles: boolean, onDone?: () => void) =>
         removeMutate({ torrent, deleteFiles }, { onSuccess: onDone }),
     }),

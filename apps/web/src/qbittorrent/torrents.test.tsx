@@ -383,6 +383,31 @@ describe('torrent commands', () => {
     expect(await screen.findByText('Torrent resumed')).toBeInTheDocument();
   });
 
+  test('a second p while the first action is in flight is ignored', async () => {
+    scriptedQbit();
+    let release!: () => void;
+    const held = new Promise<void>((r) => (release = r));
+    let stops = 0;
+    server.use(
+      http.post('*/api/qbittorrent/api/v2/torrents/stop', async () => {
+        stops += 1;
+        await held;
+        return new HttpResponse('');
+      }),
+    );
+    renderApp('/qbittorrent/torrents');
+    await table();
+    const user = userEvent.setup();
+    await user.keyboard('j');
+    await user.keyboard('p');
+    await waitFor(() => expect(stops).toBe(1));
+    await user.keyboard('p');
+    await new Promise((r) => setTimeout(r, 100));
+    release();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(stops).toBe(1);
+  });
+
   test('p does nothing while typing in the filter', async () => {
     scriptedQbit();
     const stops = spyAction('stop');

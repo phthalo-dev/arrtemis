@@ -66,7 +66,11 @@ function EditForm({ movie, onDone }: { movie: Movie & { id: number }; onDone: ()
       });
       onDone();
     } catch {
-      toast({ title: 'Couldn’t save', description: 'Radarr didn’t accept the change.' });
+      toast({
+        title: 'Couldn’t save',
+        description: 'Radarr didn’t accept the change.',
+        tone: 'danger',
+      });
     }
   };
 
