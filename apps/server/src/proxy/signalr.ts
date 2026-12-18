@@ -6,6 +6,7 @@ import type { AppEnv } from '../app.js';
 import { addressedHost, originMatchesHost } from '../auth/origin.js';
 import { verifySessionCookie } from '../auth/session.js';
 import type { ArrService, Config } from '../config.js';
+import { PROXY_BODY_LIMIT, limitBody } from '../limits.js';
 import {
   buildUpstreamHeaders,
   parseProxyPath,
@@ -46,7 +47,9 @@ export function signalrHttpRoutes(opts: { timeoutMs?: number } = {}): Hono<AppEn
   const timeoutMs = opts.timeoutMs ?? UPSTREAM_TIMEOUT_MS;
   const app = new Hono<AppEnv>();
 
-  app.all(`/signalr/:service{${SERVICES.join('|')}}/*`, async (c) => {
+  const route = `/signalr/:service{${SERVICES.join('|')}}/*`;
+  app.use(route, limitBody(PROXY_BODY_LIMIT));
+  app.all(route, async (c) => {
     const config = c.get('config');
     const name = c.req.param('service') as SignalrService;
     const service = config.services[name] as ArrService | undefined;

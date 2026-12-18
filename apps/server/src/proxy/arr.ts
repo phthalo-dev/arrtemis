@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import type { AppEnv } from '../app.js';
 import type { ArrService } from '../config.js';
+import { PROXY_BODY_LIMIT, limitBody } from '../limits.js';
 import {
   PROXY_SECURITY_HEADERS,
   REDACTED,
@@ -222,7 +223,9 @@ export function arrRoutes(opts: ArrProxyOptions = {}): Hono<AppEnv> {
   const timeoutMs = opts.timeoutMs ?? UPSTREAM_TIMEOUT_MS;
   const app = new Hono<AppEnv>();
 
-  app.all(`/:service{${SERVICES.join('|')}}/*`, async (c) => {
+  const route = `/:service{${SERVICES.join('|')}}/*`;
+  app.use(route, limitBody(PROXY_BODY_LIMIT));
+  app.all(route, async (c) => {
     const config = c.get('config');
     const name = c.req.param('service') as (typeof SERVICES)[number];
     const service = config.services[name] as ArrService | undefined;

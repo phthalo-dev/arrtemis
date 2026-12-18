@@ -353,3 +353,34 @@ test('TRUST_PROXY=false: X-Forwarded-For is ignored (socket address used)', asyn
   }
   expect((await login(direct, 'admin', 'pw', { 'x-forwarded-for': '10.0.3.99' })).status).toBe(429);
 });
+
+test('login body over 4 KB → 413 payload_too_large (content-length and chunked)', async () => {
+  const big = JSON.stringify({ username: 'admin', password: 'x'.repeat(5000) });
+  const r1 = await app.request('/api/auth/login', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'content-length': String(big.length) },
+    body: big,
+  });
+  expect(r1.status).toBe(413);
+  expect(await r1.json()).toEqual({ error: 'payload_too_large' });
+
+  // No content-length: the limit is enforced while the stream is read, before JSON parsing.
+  const enc = new TextEncoder();
+  const chunked = new ReadableStream<Uint8Array>({
+    start(ctl) {
+      for (let i = 0; i < 10; i++) ctl.enqueue(enc.encode('x'.repeat(1000)));
+      ctl.close();
+    },
+  });
+  const r2 = await app.request('/api/auth/login', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: chunked,
+    duplex: 'half',
+  } as RequestInit);
+  expect(r2.status).toBe(413);
+  expect(await r2.json()).toEqual({ error: 'payload_too_large' });
+
+  // A normal login still works.
+  expect((await login(app, 'admin', 'pw')).status).toBe(204);
+});

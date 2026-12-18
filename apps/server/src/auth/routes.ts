@@ -3,6 +3,7 @@ import { getConnInfo } from '@hono/node-server/conninfo';
 import { verify } from '@node-rs/argon2';
 import { Hono, type Context } from 'hono';
 import type { AppEnv } from '../app.js';
+import { LOGIN_BODY_LIMIT, limitBody } from '../limits.js';
 import { LoginRateLimiter } from './rate-limit.js';
 import { endSession, sessionUser, startSession } from './session.js';
 
@@ -46,7 +47,7 @@ export function authRoutes(): Hono<AppEnv> {
   const limiter = new LoginRateLimiter();
   const auth = new Hono<AppEnv>();
 
-  auth.post('/login', async (c) => {
+  auth.post('/login', limitBody(LOGIN_BODY_LIMIT), async (c) => {
     const config = c.get('config');
     if (config.auth.mode !== 'password') return c.body(null, 204);
     const now = c.get('now');

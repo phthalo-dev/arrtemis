@@ -285,3 +285,15 @@ test('upstream 401 on an API call → 502 upstream_unauthorized, never a 401', a
   expect(r.status).toBe(502);
   expect(await r.json()).toEqual({ error: 'upstream_unauthorized', service: 'qbittorrent' });
 });
+
+test('request bodies over 100 MB → 413 payload_too_large', async () => {
+  ups = await startFakeUpstream((req) => (isLogin(req) ? loginOk() : Response.json({})));
+  const r = await createApp(cfg()).request('/api/qbittorrent/api/v2/torrents/add', {
+    method: 'POST',
+    headers: { 'content-length': String(100 * 1024 * 1024 + 1) },
+    body: 'x',
+  });
+  expect(r.status).toBe(413);
+  expect(await r.json()).toEqual({ error: 'payload_too_large' });
+  expect(ups.requests).toHaveLength(0);
+});

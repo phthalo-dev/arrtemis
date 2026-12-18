@@ -357,3 +357,31 @@ test('upstream 401 (rejected API key) → 502 upstream_unauthorized, never a 401
   expect(r.status).toBe(502);
   expect(await r.json()).toEqual({ error: 'upstream_unauthorized', service: 'radarr' });
 });
+
+test('request bodies over 100 MB → 413 payload_too_large (content-length and chunked)', async () => {
+  ups = await startFakeUpstream(() => Response.json({}));
+  const app = createApp(cfg());
+  const r1 = await app.request('/api/radarr/api/v3/movie', {
+    method: 'POST',
+    headers: { 'content-length': String(100 * 1024 * 1024 + 1) },
+    body: 'x',
+  });
+  expect(r1.status).toBe(413);
+  expect(await r1.json()).toEqual({ error: 'payload_too_large' });
+
+  const mb = new Uint8Array(1024 * 1024);
+  let sent = 0;
+  const chunked = new ReadableStream<Uint8Array>({
+    pull(ctl) {
+      if (sent++ > 100) ctl.close();
+      else ctl.enqueue(mb);
+    },
+  });
+  const r2 = await app.request('/api/radarr/api/v3/movie', {
+    method: 'POST',
+    body: chunked,
+    duplex: 'half',
+  } as RequestInit);
+  expect(r2.status).toBe(413);
+  expect(ups.requests).toHaveLength(0);
+});

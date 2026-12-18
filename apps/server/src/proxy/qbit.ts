@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import type { AppEnv } from '../app.js';
 import type { QbitService } from '../config.js';
+import { PROXY_BODY_LIMIT, limitBody } from '../limits.js';
 import {
   UPSTREAM_TIMEOUT_MS,
   forwardableHeaders,
@@ -112,6 +113,7 @@ export function qbitRoutes(opts: QbitProxyOptions = {}): Hono<AppEnv> {
   const app = new Hono<AppEnv>();
   let session: QbitSession | undefined;
 
+  app.use('/qbittorrent/*', limitBody(PROXY_BODY_LIMIT));
   app.all('/qbittorrent/*', async (c) => {
     const config = c.get('config');
     const service = config.services.qbittorrent as QbitService | undefined;
