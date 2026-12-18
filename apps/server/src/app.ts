@@ -4,6 +4,7 @@ import { authRoutes, sessionHandler } from './auth/routes.js';
 import { requireSession } from './auth/session.js';
 import { arrRoutes } from './proxy/arr.js';
 import { qbitRoutes } from './proxy/qbit.js';
+import { signalrHttpRoutes } from './proxy/signalr.js';
 import type { Config } from './config.js';
 
 export interface AppDeps {
@@ -48,6 +49,12 @@ export function createApp(config: Config, deps: AppDeps = {}): Hono<AppEnv> {
   api.route('/api', qbitRoutes({ timeoutMs: deps.upstreamTimeoutMs }));
   // Later route groups mount here, e.g. api.route('/api/radarr', radarrRoutes()).
 
+  // SignalR negotiate (HTTP); the websocket upgrade is handled by attachSignalrProxy.
+  const signalr = new Hono<AppEnv>();
+  signalr.use('/signalr/*', requireSession);
+  signalr.route('/', signalrHttpRoutes({ timeoutMs: deps.upstreamTimeoutMs }));
+
   app.route(base || '/', api);
+  app.route(base || '/', signalr);
   return app;
 }

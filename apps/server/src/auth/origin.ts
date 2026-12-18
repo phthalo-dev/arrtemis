@@ -16,6 +16,28 @@ function normaliseHost(protocol: string, host: string): string | undefined {
   }
 }
 
+/** True if `origin` is an http(s) origin whose host equals `expectedHost` (default ports ignored). */
+export function originMatchesHost(origin: string, expectedHost: string): boolean {
+  let parsed: URL;
+  try {
+    parsed = new URL(origin);
+  } catch {
+    return false;
+  }
+  return (
+    (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
+    parsed.host.toLowerCase() === normaliseHost(parsed.protocol, expectedHost)?.toLowerCase()
+  );
+}
+
+/** Host the client addressed: first X-Forwarded-Host entry, else Host. */
+export function addressedHost(
+  forwardedHost: string | undefined,
+  host: string | undefined,
+): string | undefined {
+  return forwardedHost?.split(',')[0]?.trim() || host?.trim() || undefined;
+}
+
 /**
  * Rejects mutating requests whose Origin doesn't match the host the client addressed.
  * Requests without an Origin header (non-browser clients) are allowed.
@@ -24,17 +46,7 @@ export const originCheck: MiddlewareHandler = async (c, next) => {
   if (SAFE_METHODS.has(c.req.method)) return next();
   const origin = c.req.header('origin');
   if (origin === undefined) return next();
-  let parsed: URL | undefined;
-  try {
-    parsed = new URL(origin);
-  } catch {
-    parsed = undefined;
-  }
   const expected = requestHost(c.req.header('x-forwarded-host'), c.req.header('host'), c.req.url);
-  const ok =
-    parsed !== undefined &&
-    (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
-    parsed.host.toLowerCase() === normaliseHost(parsed.protocol, expected)?.toLowerCase();
-  if (!ok) return c.json({ error: 'forbidden_origin' }, 403);
+  if (!originMatchesHost(origin, expected)) return c.json({ error: 'forbidden_origin' }, 403);
   return next();
 };

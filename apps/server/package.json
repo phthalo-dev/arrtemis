@@ -7,11 +7,18 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run --passWithNoTests",
-    "build": "tsc --noEmit"
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/main.js",
+    "dev": "tsx watch src/main.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.13",
     "@node-rs/argon2": "^2.2.2",
-    "hono": "^5.0.3"
+    "hono": "^5.0.3",
+    "ws": "^8.23.3"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.18.2",
+    "tsx": "^4.23.16"
   }
 }
