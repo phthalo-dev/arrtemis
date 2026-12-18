@@ -18,7 +18,7 @@ vi.mock('@microsoft/signalr', () => {
   }
   return {
     HubConnectionBuilder,
-    HttpTransportType: { WebSockets: 1, LongPolling: 4 },
+    HttpTransportType: { WebSockets: 1 },
     LogLevel: { Warning: 3 },
   };
 });

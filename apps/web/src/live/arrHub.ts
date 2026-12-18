@@ -24,7 +24,9 @@ export function connectArrHub(
 ): { stop(): Promise<void> } {
   const connection: HubConnection = new HubConnectionBuilder()
     .withUrl(`${basePath()}/signalr/${service}/messages`, {
-      transport: HttpTransportType.WebSockets | HttpTransportType.LongPolling,
+      // WebSockets only: a long poll is held open for up to 100 s, past the proxy's 30 s
+      // header timeout, and would fail every cycle.
+      transport: HttpTransportType.WebSockets,
     })
     .withAutomaticReconnect()
     .configureLogging(LogLevel.Warning)

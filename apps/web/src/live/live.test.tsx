@@ -50,7 +50,7 @@ vi.mock('@microsoft/signalr', () => {
   }
   return {
     HubConnectionBuilder,
-    HttpTransportType: { WebSockets: 1, LongPolling: 4 },
+    HttpTransportType: { WebSockets: 1 },
     LogLevel: { Warning: 3 },
   };
 });
@@ -125,7 +125,8 @@ describe('arr live updates', () => {
     renderHook(() => useArrLive('radarr'), { wrapper });
 
     expect(hub.url).toBe('/signalr/radarr/messages');
-    expect(hub.withUrlOptions).toEqual({ transport: 5 });
+    // WebSockets only: long polls would hit the proxy's 30 s header timeout.
+    expect(hub.withUrlOptions).toEqual({ transport: 1 });
     hub.handlers.receiveMessage?.({ name: 'movie', body: { action: 'updated' } });
 
     expect(queryClient.getQueryState(['radarr', 'movie', 1])?.isInvalidated).toBe(true);
