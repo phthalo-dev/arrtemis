@@ -4,6 +4,11 @@ import { arrClient } from '../api/clients.js';
 import { basePath } from '../api/basePath.js';
 import { useServices } from '../api/services.js';
 import { queryKey } from '../live/queryKeys.js';
+import {
+  SettingsValidationError,
+  useSettingsForm,
+  type SettingsValidationIssue,
+} from '../settings/useSettingsForm.js';
 
 type S = RadarrComponents['schemas'];
 export type Movie = S['MovieResource'];
@@ -164,4 +169,36 @@ export function useMovieSearch() {
         }),
       ),
   });
+}
+
+export type MediaManagementConfig = S['MediaManagementConfigResource'];
+
+/**
+ * Radarr's media management settings as an editable form (see `useSettingsForm`). The save
+ * sends the full resource; a 400 carries `[{propertyName, errorMessage}]`, surfaced per field.
+ */
+export function useMediaManagementForm() {
+  const enabled = useRadarrEnabled();
+  return useSettingsForm<MediaManagementConfig>(
+    queryKey('radarr', 'config', 'mediamanagement'),
+    async () => unwrap(await arrClient('radarr').GET('/api/v3/config/mediamanagement', {})),
+    async (body) => {
+      const r = await arrClient('radarr').PUT('/api/v3/config/mediamanagement/{id}', {
+        params: { path: { id: String(body.id ?? 1) } },
+        body,
+      });
+      if (r.response.status === 400) {
+        const issues: unknown = r.error;
+        if (Array.isArray(issues))
+          throw new SettingsValidationError(
+            issues.filter(
+              (e): e is SettingsValidationIssue =>
+                typeof e?.propertyName === 'string' && typeof e?.errorMessage === 'string',
+            ),
+          );
+      }
+      return unwrap(r);
+    },
+    { enabled },
+  );
 }

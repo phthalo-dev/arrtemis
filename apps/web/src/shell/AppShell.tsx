@@ -1,4 +1,4 @@
-import { useParams } from '@tanstack/react-router';
+import { useParams, useRouterState } from '@tanstack/react-router';
 import { AppShell as VarAppShell, Button, ColorModeToggle, SideNav, Text } from '@var-ui/react';
 import type { ReactNode } from 'react';
 import { useServices } from '../api/services.js';
@@ -73,11 +73,28 @@ function SectionNav({
   const def = serviceRegistry[service];
   return (
     <SideNav.Section title={def.label}>
-      {def.sections.map((s) => (
-        <SideNav.Item key={s.id} label={s.label} href={s.to} selected={s.id === current} />
-      ))}
+      <SectionItems def={def} current={current} />
     </SideNav.Section>
   );
+}
+
+/**
+ * Split from `SectionNav` so that following the route re-renders only these items: pages with
+ * their own routes (`/radarr/movies/…`, `/radarr/settings/…`) have no `$section` param, so the
+ * selected section falls back to the path's second segment.
+ */
+function SectionItems({
+  def,
+  current,
+}: {
+  def: (typeof serviceRegistry)[keyof typeof serviceRegistry];
+  current?: string;
+}) {
+  const segment = useRouterState({ select: (st) => st.location.pathname.split('/')[2] });
+  const selected = current ?? segment;
+  return def.sections.map((s) => (
+    <SideNav.Item key={s.id} label={s.label} href={s.to} selected={s.id === selected} />
+  ));
 }
 
 function ShellFooter() {

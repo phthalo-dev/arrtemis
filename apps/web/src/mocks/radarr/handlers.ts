@@ -88,15 +88,18 @@ export const radarrHandlers = [
   http.get(`${R}/rootfolder`, () => down() ?? HttpResponse.json(rootFolders)),
 
   http.get(`${R}/config/mediamanagement`, () => down() ?? HttpResponse.json(mediaManagement)),
-  http.put(`${R}/config/mediamanagement`, async ({ request }) => {
-    const gate = down();
-    if (gate) return gate;
-    mediaManagement = {
-      ...mediaManagement,
-      ...((await request.clone().json()) as S['MediaManagementConfigResource']),
-    };
-    return HttpResponse.json(mediaManagement);
-  }),
+  // Radarr's real route is `PUT config/mediamanagement/{id}`; the bare path is kept too.
+  ...[`${R}/config/mediamanagement`, `${R}/config/mediamanagement/:id`].map((path) =>
+    http.put(path, async ({ request }) => {
+      const gate = down();
+      if (gate) return gate;
+      mediaManagement = {
+        ...mediaManagement,
+        ...((await request.clone().json()) as S['MediaManagementConfigResource']),
+      };
+      return HttpResponse.json(mediaManagement);
+    }),
+  ),
 
   http.post(`${R}/command`, async ({ request }) => {
     const gate = down();

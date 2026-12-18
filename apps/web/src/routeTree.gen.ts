@@ -17,6 +17,8 @@ import { Route as ServiceSectionRouteImport } from './routes/$service/$section'
 import { Route as DevProviderFormRouteImport } from './routes/dev/provider-form'
 import { Route as ServiceMoviesIndexRouteImport } from './routes/$service/movies.index'
 import { Route as ServiceMoviesMovieIdRouteImport } from './routes/$service/movies.$movieId'
+import { Route as ServiceSettingsIndexRouteImport } from './routes/$service/settings/index'
+import { Route as ServiceSettingsMediaManagementRouteImport } from './routes/$service/settings/media-management'
 import { Route as ServiceSettingsProvidersKindRouteImport } from './routes/$service/settings/providers.$kind'
 
 const IndexRoute = IndexRouteImport.update({
@@ -59,6 +61,17 @@ const ServiceMoviesMovieIdRoute = ServiceMoviesMovieIdRouteImport.update({
   path: '/movies/$movieId',
   getParentRoute: () => ServiceRouteRoute,
 } as any)
+const ServiceSettingsIndexRoute = ServiceSettingsIndexRouteImport.update({
+  id: '/settings/',
+  path: '/settings/',
+  getParentRoute: () => ServiceRouteRoute,
+} as any)
+const ServiceSettingsMediaManagementRoute =
+  ServiceSettingsMediaManagementRouteImport.update({
+    id: '/settings/media-management',
+    path: '/settings/media-management',
+    getParentRoute: () => ServiceRouteRoute,
+  } as any)
 const ServiceSettingsProvidersKindRoute =
   ServiceSettingsProvidersKindRouteImport.update({
     id: '/settings/providers/$kind',
@@ -74,7 +87,9 @@ export interface FileRoutesByFullPath {
   '/dev/provider-form': typeof DevProviderFormRoute
   '/$service/': typeof ServiceIndexRoute
   '/$service/movies/$movieId': typeof ServiceMoviesMovieIdRoute
+  '/$service/settings/media-management': typeof ServiceSettingsMediaManagementRoute
   '/$service/movies/': typeof ServiceMoviesIndexRoute
+  '/$service/settings/': typeof ServiceSettingsIndexRoute
   '/$service/settings/providers/$kind': typeof ServiceSettingsProvidersKindRoute
 }
 export interface FileRoutesByTo {
@@ -84,7 +99,9 @@ export interface FileRoutesByTo {
   '/dev/provider-form': typeof DevProviderFormRoute
   '/$service': typeof ServiceIndexRoute
   '/$service/movies/$movieId': typeof ServiceMoviesMovieIdRoute
+  '/$service/settings/media-management': typeof ServiceSettingsMediaManagementRoute
   '/$service/movies': typeof ServiceMoviesIndexRoute
+  '/$service/settings': typeof ServiceSettingsIndexRoute
   '/$service/settings/providers/$kind': typeof ServiceSettingsProvidersKindRoute
 }
 export interface FileRoutesById {
@@ -96,7 +113,9 @@ export interface FileRoutesById {
   '/dev/provider-form': typeof DevProviderFormRoute
   '/$service/': typeof ServiceIndexRoute
   '/$service/movies/$movieId': typeof ServiceMoviesMovieIdRoute
+  '/$service/settings/media-management': typeof ServiceSettingsMediaManagementRoute
   '/$service/movies/': typeof ServiceMoviesIndexRoute
+  '/$service/settings/': typeof ServiceSettingsIndexRoute
   '/$service/settings/providers/$kind': typeof ServiceSettingsProvidersKindRoute
 }
 export interface FileRouteTypes {
@@ -109,7 +128,9 @@ export interface FileRouteTypes {
     | '/dev/provider-form'
     | '/$service/'
     | '/$service/movies/$movieId'
+    | '/$service/settings/media-management'
     | '/$service/movies/'
+    | '/$service/settings/'
     | '/$service/settings/providers/$kind'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -119,7 +140,9 @@ export interface FileRouteTypes {
     | '/dev/provider-form'
     | '/$service'
     | '/$service/movies/$movieId'
+    | '/$service/settings/media-management'
     | '/$service/movies'
+    | '/$service/settings'
     | '/$service/settings/providers/$kind'
   id:
     | '__root__'
@@ -130,7 +153,9 @@ export interface FileRouteTypes {
     | '/dev/provider-form'
     | '/$service/'
     | '/$service/movies/$movieId'
+    | '/$service/settings/media-management'
     | '/$service/movies/'
+    | '/$service/settings/'
     | '/$service/settings/providers/$kind'
   fileRoutesById: FileRoutesById
 }
@@ -199,6 +224,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServiceMoviesMovieIdRouteImport
       parentRoute: typeof ServiceRouteRoute
     }
+    '/$service/settings/': {
+      id: '/$service/settings/'
+      path: '/settings'
+      fullPath: '/$service/settings/'
+      preLoaderRoute: typeof ServiceSettingsIndexRouteImport
+      parentRoute: typeof ServiceRouteRoute
+    }
+    '/$service/settings/media-management': {
+      id: '/$service/settings/media-management'
+      path: '/settings/media-management'
+      fullPath: '/$service/settings/media-management'
+      preLoaderRoute: typeof ServiceSettingsMediaManagementRouteImport
+      parentRoute: typeof ServiceRouteRoute
+    }
     '/$service/settings/providers/$kind': {
       id: '/$service/settings/providers/$kind'
       path: '/settings/providers/$kind'
@@ -213,7 +252,9 @@ interface ServiceRouteRouteChildren {
   ServiceSectionRoute: typeof ServiceSectionRoute
   ServiceIndexRoute: typeof ServiceIndexRoute
   ServiceMoviesMovieIdRoute: typeof ServiceMoviesMovieIdRoute
+  ServiceSettingsMediaManagementRoute: typeof ServiceSettingsMediaManagementRoute
   ServiceMoviesIndexRoute: typeof ServiceMoviesIndexRoute
+  ServiceSettingsIndexRoute: typeof ServiceSettingsIndexRoute
   ServiceSettingsProvidersKindRoute: typeof ServiceSettingsProvidersKindRoute
 }
 
@@ -221,7 +262,9 @@ const ServiceRouteRouteChildren: ServiceRouteRouteChildren = {
   ServiceSectionRoute: ServiceSectionRoute,
   ServiceIndexRoute: ServiceIndexRoute,
   ServiceMoviesMovieIdRoute: ServiceMoviesMovieIdRoute,
+  ServiceSettingsMediaManagementRoute: ServiceSettingsMediaManagementRoute,
   ServiceMoviesIndexRoute: ServiceMoviesIndexRoute,
+  ServiceSettingsIndexRoute: ServiceSettingsIndexRoute,
   ServiceSettingsProvidersKindRoute: ServiceSettingsProvidersKindRoute,
 }
 
