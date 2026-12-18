@@ -79,7 +79,13 @@ export function useSettingsForm<T extends object>(
   queryKey: QueryKey,
   load: () => Promise<T>,
   save: (value: T) => Promise<T>,
-  opts: { enabled?: boolean } = {},
+  opts: {
+    enabled?: boolean;
+    /** Field paths the form renders for this value; an error on any other path is form-level. */
+    fields?: (value: T) => string[];
+    /** Shown when a 400 carries no usable issue list. */
+    rejectedMessage?: string;
+  } = {},
 ): SettingsForm<T> {
   const qc = useQueryClient();
   const query = useQuery({ queryKey, queryFn: load, enabled: opts.enabled ?? true });
@@ -94,9 +100,18 @@ export function useSettingsForm<T extends object>(
     return Object.entries(edits).reduce((acc, [p, v]) => setIn(acc, p.split('.'), v), loaded);
   }, [loaded, edits]);
   const dirty = Object.keys(edits).length > 0;
+  // A cleared number input is NaN, which JSON would turn into null: keep the edit so the field
+  // shows what the user did, flag it, and never send it.
+  const localErrors = useMemo(() => {
+    const out: Record<string, string> = {};
+    for (const [p, v] of Object.entries(edits)) if (Number.isNaN(v)) out[p] = 'Enter a number';
+    return out;
+  }, [edits]);
+  const latestLocal = useRef(localErrors);
+  latestLocal.current = localErrors;
 
-  const latest = useRef({ loaded, value });
-  latest.current = { loaded, value };
+  const latest = useRef({ loaded, value, opts });
+  latest.current = { loaded, value, opts };
 
   const set = useCallback((path: string, v: unknown) => {
     setEdits((prev) => {
@@ -125,7 +140,7 @@ export function useSettingsForm<T extends object>(
 
   const submit = useCallback(async () => {
     const current = latest.current.value;
-    if (!current) return false;
+    if (!current || Object.keys(latestLocal.current).length > 0) return false;
     setErrors({});
     setFormError(undefined);
     try {
@@ -135,16 +150,23 @@ export function useSettingsForm<T extends object>(
       return true;
     } catch (e) {
       if (e instanceof SettingsValidationError) {
-        const paths = new Map(leafPaths(current).map((p) => [p.toLowerCase(), p]));
+        const rendered = latest.current.opts.fields?.(current) ?? leafPaths(current);
+        const paths = new Map(rendered.map((p) => [p.toLowerCase(), p]));
         const byField: Record<string, string> = {};
         const orphans: string[] = [];
         for (const issue of e.issues) {
           const path = paths.get(issue.propertyName.toLowerCase());
           if (path) byField[path] ??= issue.errorMessage;
-          else orphans.push(issue.errorMessage);
+          else orphans.push(`${issue.propertyName}: ${issue.errorMessage}`);
         }
         setErrors(byField);
-        setFormError(orphans.length > 0 ? orphans.join(' ') : undefined);
+        setFormError(
+          orphans.length > 0
+            ? orphans.join(' ')
+            : e.issues.length === 0
+              ? (latest.current.opts.rejectedMessage ?? 'The server rejected the change.')
+              : undefined,
+        );
       } else {
         setFormError(e instanceof Error ? e.message : 'Couldn’t save the changes.');
       }
@@ -162,7 +184,7 @@ export function useSettingsForm<T extends object>(
     saving: mutation.isPending,
     isLoading: query.isPending,
     isError: query.isError,
-    errors,
+    errors: { ...errors, ...localErrors },
     formError,
   };
 }

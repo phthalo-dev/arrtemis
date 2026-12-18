@@ -45,6 +45,9 @@ function putBodies() {
 
 const settingsHeading = () =>
   screen.findByRole('heading', { level: 1, name: 'Settings' }, { timeout: 5000 });
+/** NumberInput's label matches both its group and the input; take the input. */
+const findNumber = async (label: string) =>
+  (await screen.findAllByLabelText(label)).find((el) => el.tagName === 'INPUT')!;
 const toggle = (name: string | RegExp) => screen.findByRole('switch', { name });
 
 beforeEach(() => {
@@ -131,7 +134,7 @@ describe('useSettingsForm', () => {
     act(() => result.current.set('a', 2));
     await act(() => result.current.submit());
     expect(result.current.errors).toEqual({ 'n.b': 'Bad b' });
-    expect(result.current.formError).toBe('Unknown thing');
+    expect(result.current.formError).toBe('Nope: Unknown thing');
     expect(result.current.dirty).toBe(true);
     act(() => result.current.set('n.b', 'z'));
     expect(result.current.errors).toEqual({});
@@ -203,8 +206,55 @@ describe('/radarr/settings/media-management', () => {
     await user.type(bin, '/nope');
     await user.click(screen.getByRole('button', { name: /^Save/ }));
     expect(await screen.findByText('Folder does not exist')).toBeVisible();
-    expect(await screen.findByText('Something else is wrong')).toBeVisible();
+    expect(await screen.findByText('Mystery: Something else is wrong')).toBeVisible();
     expect(screen.getByLabelText('Recycle bin')).toHaveValue('/nope');
+    expect(screen.getByText('Unsaved changes')).toBeVisible();
+  });
+
+  test('clearing a number field blocks the save and shows an inline error; no NaN is sent', async () => {
+    const user = userEvent.setup();
+    const bodies = putBodies();
+    renderApp('/radarr/settings/media-management');
+    const field = await findNumber('Minimum free space (MB)');
+    await user.clear(field);
+    await user.tab(); // NumberInput commits on blur
+    expect(await screen.findByText('Enter a number')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: /^Save/ }));
+    await new Promise((r) => setTimeout(r, 100));
+    expect(bodies).toHaveLength(0);
+    await user.type(await findNumber('Minimum free space (MB)'), '200');
+    await user.tab();
+    await waitFor(() => expect(screen.queryByText('Enter a number')).not.toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: /^Save/ }));
+    await waitFor(() => expect(bodies).toHaveLength(1));
+    expect(bodies[0]).toMatchObject({ minimumFreeSpaceWhenImporting: 200 });
+  });
+
+  test.each([
+    [
+      'an error on an unrendered field',
+      [{ propertyName: 'ScriptImportPath', errorMessage: 'Bad script' }],
+      'ScriptImportPath: Bad script',
+    ],
+    [
+      'an error on extra extensions while hidden',
+      [{ propertyName: 'extraFileExtensions', errorMessage: 'Nope' }],
+      'extraFileExtensions: Nope',
+    ],
+    ['an empty issue list', [], 'Radarr rejected the change.'],
+    ['malformed issues', [{ foo: 1 }, 'x'], 'Radarr rejected the change.'],
+    ['a non-array body', { message: 'boom' }, 'Radarr rejected the change.'],
+  ])('a 400 with %s shows a form-level error', async (_n, body, text) => {
+    const user = userEvent.setup();
+    server.use(
+      http.put(/\/api\/radarr\/api\/v3\/config\/mediamanagement/, () =>
+        HttpResponse.json(body, { status: 400 }),
+      ),
+    );
+    renderApp('/radarr/settings/media-management');
+    await user.click(await toggle('Delete empty folders'));
+    await user.click(screen.getByRole('button', { name: /^Save/ }));
+    expect(await screen.findByText(text)).toBeVisible();
     expect(screen.getByText('Unsaved changes')).toBeVisible();
   });
 

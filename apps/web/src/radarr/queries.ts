@@ -171,6 +171,27 @@ export function useMovieSearch() {
   });
 }
 
+/** The paths `MediaManagementForm` renders; `extraFileExtensions` only while extras are imported. */
+const mediaManagementFields = (v: MediaManagementConfig): string[] => [
+  'createEmptyMovieFolders',
+  'deleteEmptyFolders',
+  'skipFreeSpaceCheckWhenImporting',
+  'minimumFreeSpaceWhenImporting',
+  'copyUsingHardlinks',
+  'importExtraFiles',
+  ...(v.importExtraFiles ? ['extraFileExtensions'] : []),
+  'autoUnmonitorPreviouslyDownloadedMovies',
+  'downloadPropersAndRepacks',
+  'enableMediaInfo',
+  'rescanAfterRefresh',
+  'fileDate',
+  'recycleBin',
+  'recycleBinCleanupDays',
+  'setPermissionsLinux',
+  'chmodFolder',
+  'chownGroup',
+];
+
 export type MediaManagementConfig = S['MediaManagementConfigResource'];
 
 /**
@@ -189,16 +210,17 @@ export function useMediaManagementForm() {
       });
       if (r.response.status === 400) {
         const issues: unknown = r.error;
-        if (Array.isArray(issues))
-          throw new SettingsValidationError(
-            issues.filter(
-              (e): e is SettingsValidationIssue =>
-                typeof e?.propertyName === 'string' && typeof e?.errorMessage === 'string',
-            ),
-          );
+        throw new SettingsValidationError(
+          Array.isArray(issues)
+            ? issues.filter(
+                (e): e is SettingsValidationIssue =>
+                  typeof e?.propertyName === 'string' && typeof e?.errorMessage === 'string',
+              )
+            : [],
+        );
       }
       return unwrap(r);
     },
-    { enabled },
+    { enabled, fields: mediaManagementFields, rejectedMessage: 'Radarr rejected the change.' },
   );
 }
