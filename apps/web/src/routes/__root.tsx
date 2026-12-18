@@ -1,10 +1,7 @@
-import { arrtemisDark, arrtemisLight } from '@arrtemis/theme';
-import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
+import type { QueryClient } from '@tanstack/react-query';
 import { createRootRouteWithContext, Outlet, redirect } from '@tanstack/react-router';
-import { DesignSystemProvider, IconProvider } from '@var-ui/react';
-import { defaultIcons } from '@var-ui/icons';
 import { hasAccess, sessionQuery } from '../api/session.js';
-import { useResolvedTheme, useThemePreference } from '../theme/useThemePreference.js';
+import { ServerError } from '../shell/ServerError.js';
 
 export interface RouterContext {
   queryClient: QueryClient;
@@ -18,25 +15,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     }
     return { session };
   },
-  component: Root,
+  component: Outlet,
+  errorComponent: ServerError,
   notFoundComponent: () => null,
 });
-
-function Root() {
-  const { queryClient } = Route.useRouteContext();
-  const [preference] = useThemePreference();
-  const mode = useResolvedTheme(preference);
-  return (
-    <QueryClientProvider client={queryClient}>
-      <DesignSystemProvider
-        applyToDocument
-        colorMode={mode}
-        customTheme={mode === 'dark' ? arrtemisDark : arrtemisLight}
-      >
-        <IconProvider icons={defaultIcons}>
-          <Outlet />
-        </IconProvider>
-      </DesignSystemProvider>
-    </QueryClientProvider>
-  );
-}

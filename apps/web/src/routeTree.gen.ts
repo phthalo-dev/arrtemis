@@ -10,11 +10,19 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ServiceRouteRouteImport } from './routes/$service/route'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as ServiceIndexRouteImport } from './routes/$service/index'
+import { Route as ServiceSectionRouteImport } from './routes/$service/$section'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServiceRouteRoute = ServiceRouteRouteImport.update({
+  id: '/$service',
+  path: '/$service',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -22,30 +30,55 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ServiceIndexRoute = ServiceIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ServiceRouteRoute,
+} as any)
+const ServiceSectionRoute = ServiceSectionRouteImport.update({
+  id: '/$section',
+  path: '/$section',
+  getParentRoute: () => ServiceRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$service': typeof ServiceRouteRouteWithChildren
   '/login': typeof LoginRoute
+  '/$service/$section': typeof ServiceSectionRoute
+  '/$service/': typeof ServiceIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/$service/$section': typeof ServiceSectionRoute
+  '/$service': typeof ServiceIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$service': typeof ServiceRouteRouteWithChildren
   '/login': typeof LoginRoute
+  '/$service/$section': typeof ServiceSectionRoute
+  '/$service/': typeof ServiceIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login'
+  fullPaths: '/' | '/$service' | '/login' | '/$service/$section' | '/$service/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login'
-  id: '__root__' | '/' | '/login'
+  to: '/' | '/login' | '/$service/$section' | '/$service'
+  id:
+    | '__root__'
+    | '/'
+    | '/$service'
+    | '/login'
+    | '/$service/$section'
+    | '/$service/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ServiceRouteRoute: typeof ServiceRouteRouteWithChildren
   LoginRoute: typeof LoginRoute
 }
 
@@ -58,6 +91,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$service': {
+      id: '/$service'
+      path: '/$service'
+      fullPath: '/$service'
+      preLoaderRoute: typeof ServiceRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -65,11 +105,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$service/': {
+      id: '/$service/'
+      path: '/'
+      fullPath: '/$service/'
+      preLoaderRoute: typeof ServiceIndexRouteImport
+      parentRoute: typeof ServiceRouteRoute
+    }
+    '/$service/$section': {
+      id: '/$service/$section'
+      path: '/$section'
+      fullPath: '/$service/$section'
+      preLoaderRoute: typeof ServiceSectionRouteImport
+      parentRoute: typeof ServiceRouteRoute
+    }
   }
 }
 
+interface ServiceRouteRouteChildren {
+  ServiceSectionRoute: typeof ServiceSectionRoute
+  ServiceIndexRoute: typeof ServiceIndexRoute
+}
+
+const ServiceRouteRouteChildren: ServiceRouteRouteChildren = {
+  ServiceSectionRoute: ServiceSectionRoute,
+  ServiceIndexRoute: ServiceIndexRoute,
+}
+
+const ServiceRouteRouteWithChildren = ServiceRouteRoute._addFileChildren(
+  ServiceRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ServiceRouteRoute: ServiceRouteRouteWithChildren,
   LoginRoute: LoginRoute,
 }
 export const routeTree = rootRouteImport

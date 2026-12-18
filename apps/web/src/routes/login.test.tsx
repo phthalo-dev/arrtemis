@@ -21,6 +21,9 @@ function fakeAuth(session: Session, loginStatus?: 401 | 429) {
   const logins: unknown[] = [];
   server.use(
     http.get('*/api/session', () => HttpResponse.json(current)),
+    http.get('*/api/services', () =>
+      HttpResponse.json([{ name: 'radarr', state: 'ok', version: '5.1.0', minVersion: '5.0.0' }]),
+    ),
     http.post('*/api/auth/login', async ({ request }) => {
       logins.push(await request.json());
       if (loginStatus === 401)
@@ -68,15 +71,34 @@ describe('auth gate and login', () => {
     fakeAuth({ authenticated: false, mode: 'password' });
     const router = renderApp('/login');
     await submitLogin();
-    await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/radarr/movies'));
     expect(await screen.findByTestId('app-shell')).toBeInTheDocument();
+  });
+
+  test('search params survive a login round-trip with their types', async () => {
+    fakeAuth({ authenticated: false, mode: 'password' });
+    const router = renderApp('/radarr/movies?page=2');
+    await screen.findByLabelText('Username');
+    expect(router.state.location.search).toEqual({ redirect: '/radarr/movies?page=2' });
+
+    await submitLogin();
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/radarr/movies'));
+    expect(router.state.location.search).toEqual({ page: 2 });
+    expect(await screen.findByRole('heading', { name: 'Movies' })).toBeInTheDocument();
   });
 
   test('an off-site redirect is ignored', async () => {
     fakeAuth({ authenticated: false, mode: 'password' });
     const router = renderApp('/login?redirect=%2F%2Fevil.example%2F');
     await submitLogin();
-    await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/radarr/movies'));
+  });
+
+  test('an off-site redirect is ignored when already signed in', async () => {
+    fakeAuth({ authenticated: true, mode: 'password', username: 'admin' });
+    const router = renderApp('/login?redirect=%2F%2Fevil.example%2F');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/radarr/movies'));
   });
 
   test('401 shows "Incorrect username or password"; 429 shows "Too many attempts. Try again in a few minutes."', async () => {
@@ -104,7 +126,7 @@ describe('auth gate and login', () => {
 
     const root = renderApp('/');
     expect(await screen.findAllByTestId('app-shell')).not.toHaveLength(0);
-    expect(root.state.location.pathname).toBe('/');
+    expect(root.state.location.pathname).toBe('/radarr/movies');
     expect(screen.queryByLabelText('Username')).not.toBeInTheDocument();
   });
 
@@ -130,6 +152,6 @@ describe('auth gate and login', () => {
   test('an authenticated user visiting /login goes to the shell', async () => {
     fakeAuth({ authenticated: true, mode: 'password', username: 'admin' });
     const router = renderApp('/login');
-    await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/radarr/movies'));
   });
 });

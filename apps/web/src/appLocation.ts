@@ -8,13 +8,3 @@ export function safeRedirect(value: unknown): string | undefined {
   if (value.includes('\\')) return undefined;
   return value;
 }
-
-/** Router navigation options for an app path, independent of the base path. */
-export function appLocation(path: string) {
-  const url = new URL(path, 'http://app.invalid');
-  return {
-    to: url.pathname,
-    search: Object.fromEntries(url.searchParams),
-    hash: url.hash.slice(1) || undefined,
-  };
-}

@@ -49,19 +49,47 @@ export const authForm = style('arrtemis-auth-form', {
 
 export const fullWidth = style('arrtemis-full-width', { width: '100%' });
 
-/** Placeholder shell until Task 12: a hairline top bar holding the wordmark. */
-export const shell = style('arrtemis-shell', {
+/** Full-viewport centring for whole-app states (server unreachable). */
+export const centerScreen = style('arrtemis-center-screen', {
   minHeight: '100dvh',
+  display: 'grid',
+  placeItems: 'center',
+  padding: t.space.lg,
   backgroundColor: t.color.background.app,
 });
 
-export const shellBar = style('arrtemis-shell-bar', {
-  height: '2.75rem',
+/** A service gate or setup message, centred in the main area. */
+export const gate = style('arrtemis-gate', {
+  minHeight: '100%',
+  display: 'grid',
+  placeItems: 'center',
+  padding: t.space.xl,
+});
+
+/** A page in the main area. */
+export const page = style('arrtemis-page', {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: t.space.xs,
+  paddingBlock: t.space.lg,
+  paddingInline: t.space.xl,
+});
+
+export const pageTitle = style('arrtemis-page-title', {
+  margin: 0,
+  fontSize: t.fontSize.lg,
+  fontWeight: 600,
+  letterSpacing: appTokens.tracking.tight,
+  color: t.color.text.primary,
+});
+
+/** Sidebar footer: theme toggle, then sign-out pushed to the end. */
+export const sidebarFooter = style('arrtemis-sidebar-footer', {
+  flex: 1,
   display: 'flex',
   alignItems: 'center',
-  paddingInline: t.space.lg,
-  borderBottom: `1px solid ${t.color.border.default}`,
-  backgroundColor: t.color.background.surface,
+  justifyContent: 'space-between',
+  gap: t.space.sm,
 });
 
 export const tabular = style('arrtemis-tabular', {

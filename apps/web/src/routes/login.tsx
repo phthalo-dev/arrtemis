@@ -3,7 +3,7 @@ import { createFileRoute, redirect, useRouter } from '@tanstack/react-router';
 import { Button, Form, Text, TextField } from '@var-ui/react';
 import { useState } from 'react';
 import { login, sessionQuery, hasAccess, type LoginResult } from '../api/session.js';
-import { appLocation, safeRedirect } from '../appLocation.js';
+import { safeRedirect } from '../appLocation.js';
 import { authCard, authForm, authHeader, authScreen, fullWidth, wordmark } from '../styles/app.js';
 
 export const Route = createFileRoute('/login')({
@@ -12,7 +12,9 @@ export const Route = createFileRoute('/login')({
     return target ? { redirect: target } : {};
   },
   beforeLoad: ({ context, search }) => {
-    if (hasAccess(context.session)) throw redirect(appLocation(search.redirect ?? '/') as never);
+    // `href`, not `to` + `search`: the router re-parses the target with its own `parseSearch`,
+    // so `?page=2` comes back as the number 2.
+    if (hasAccess(context.session)) throw redirect({ href: safeRedirect(search.redirect) ?? '/' });
   },
   component: LoginPage,
 });
@@ -24,7 +26,9 @@ const messages: Record<Exclude<LoginResult, 'ok'>, string> = {
 };
 
 function LoginPage() {
-  const { redirect: target } = Route.useSearch();
+  // Re-checked here: a route's search also carries its parents' raw params, so an unsafe
+  // `redirect` that `validateSearch` dropped can still show up through the root.
+  const target = safeRedirect(Route.useSearch().redirect);
   const router = useRouter();
   const queryClient = useQueryClient();
   const [error, setError] = useState<string>();
@@ -41,7 +45,7 @@ function LoginPage() {
     }
     if (result === 'ok') {
       queryClient.removeQueries({ queryKey: sessionQuery.queryKey });
-      await router.navigate(appLocation(target ?? '/') as never);
+      await router.navigate({ href: target ?? '/' });
       return;
     }
     setPending(false);
