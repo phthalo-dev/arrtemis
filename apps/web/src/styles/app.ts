@@ -95,3 +95,33 @@ export const sidebarFooter = style('arrtemis-sidebar-footer', {
 export const tabular = style('arrtemis-tabular', {
   fontVariantNumeric: appTokens.numeric.tabular.var,
 });
+
+/** The shortcut sheet: one group heading, then a row per shortcut. */
+export const sheetGroup = style('arrtemis-sheet-group', {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: t.space.xs,
+  margin: 0,
+  padding: 0,
+  listStyle: 'none',
+});
+
+export const sheetHeading = style('arrtemis-sheet-heading', {
+  margin: 0,
+  paddingTop: t.space.md,
+  fontSize: t.fontSize.sm,
+  fontWeight: 600,
+  color: t.color.text.secondary,
+});
+
+export const sheetRow = style('arrtemis-sheet-row', {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: t.space.md,
+});
+
+export const sheetKeys = style('arrtemis-sheet-keys', {
+  display: 'inline-flex',
+  gap: t.space.xs,
+});

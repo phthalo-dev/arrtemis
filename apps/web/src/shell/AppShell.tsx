@@ -1,13 +1,14 @@
-import { useQueryClient } from '@tanstack/react-query';
-import { useParams, useRouter } from '@tanstack/react-router';
+import { useParams } from '@tanstack/react-router';
 import { AppShell as VarAppShell, Button, ColorModeToggle, SideNav } from '@var-ui/react';
 import type { ReactNode } from 'react';
 import { useServices } from '../api/services.js';
-import { logout, sessionQuery, useSession } from '../api/session.js';
+import { useSession } from '../api/session.js';
+import { CommandLayer } from '../commands/CommandLayer.js';
 import { isServiceName, serviceRegistry } from '../services/registry.js';
 import { sidebarFooter, wordmark } from '../styles/app.js';
 import { useThemePreference } from '../theme/useThemePreference.js';
 import { ServiceSwitcher } from './ServiceSwitcher.js';
+import { useSignOut } from './useSignOut.js';
 
 /**
  * The app frame: a quiet sidebar (wordmark, service switcher, the current service's sections,
@@ -33,6 +34,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       }
     >
       {children}
+      <CommandLayer />
     </VarAppShell>
   );
 }
@@ -60,14 +62,7 @@ function SectionNav({
 function ShellFooter() {
   const [preference, setPreference] = useThemePreference();
   const { data: session } = useSession();
-  const queryClient = useQueryClient();
-  const router = useRouter();
-
-  async function signOut() {
-    await logout();
-    queryClient.removeQueries({ queryKey: sessionQuery.queryKey });
-    await router.navigate({ to: '/login' });
-  }
+  const signOut = useSignOut();
 
   return (
     <div className={sidebarFooter}>

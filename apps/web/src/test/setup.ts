@@ -28,6 +28,17 @@ if (!window.matchMedia) {
     }) as MediaQueryList;
 }
 
+// jsdom's <dialog> has no showModal/close; Var UI's Dialog and CommandPalette call them.
+HTMLDialogElement.prototype.showModal ??= function showModal(this: HTMLDialogElement) {
+  this.setAttribute('open', '');
+};
+HTMLDialogElement.prototype.show ??= HTMLDialogElement.prototype.showModal;
+HTMLDialogElement.prototype.close ??= function close(this: HTMLDialogElement) {
+  if (!this.hasAttribute('open')) return;
+  this.removeAttribute('open');
+  this.dispatchEvent(new Event('close'));
+};
+
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => {
   cleanup();

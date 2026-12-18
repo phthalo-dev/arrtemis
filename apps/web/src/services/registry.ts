@@ -6,47 +6,56 @@ export interface ServiceDefinition {
   sections: { id: string; label: string; to: string; shortcut?: string }[];
 }
 
-function define(name: ServiceName, label: string, sections: string[]): ServiceDefinition {
+/** Each section is `[label, key]`; the key completes the `g <key>` navigation sequence. */
+function define(
+  name: ServiceName,
+  label: string,
+  sections: [label: string, key: string][],
+): ServiceDefinition {
   return {
     name,
     label,
-    sections: sections.map((s) => {
-      const id = s.toLowerCase();
-      return { id, label: s, to: `/${name}/${id}` };
+    sections: sections.map(([sectionLabel, key]) => {
+      const id = sectionLabel.toLowerCase();
+      return { id, label: sectionLabel, to: `/${name}/${id}`, shortcut: `g ${key}` };
     }),
   };
 }
 
 /**
  * Every service arrtemis knows, in switcher order. The foundation's sections are placeholders
- * ("Coming soon"); keyboard shortcuts arrive with the command layer.
+ * ("Coming soon"). Shortcuts are `g` sequences relative to the current service.
  */
 export const serviceRegistry: Record<ServiceName, ServiceDefinition> = {
   radarr: define('radarr', 'Radarr', [
-    'Movies',
-    'Calendar',
-    'Activity',
-    'Wanted',
-    'Settings',
-    'System',
+    ['Movies', 'm'],
+    ['Calendar', 'c'],
+    ['Activity', 'a'],
+    ['Wanted', 'w'],
+    ['Settings', 's'],
+    ['System', 'y'],
   ]),
   sonarr: define('sonarr', 'Sonarr', [
-    'Series',
-    'Calendar',
-    'Activity',
-    'Wanted',
-    'Settings',
-    'System',
+    ['Series', 'e'],
+    ['Calendar', 'c'],
+    ['Activity', 'a'],
+    ['Wanted', 'w'],
+    ['Settings', 's'],
+    ['System', 'y'],
   ]),
   prowlarr: define('prowlarr', 'Prowlarr', [
-    'Indexers',
-    'Search',
-    'Stats',
-    'History',
-    'Settings',
-    'System',
+    ['Indexers', 'i'],
+    ['Search', 'f'],
+    ['Stats', 't'],
+    ['History', 'h'],
+    ['Settings', 's'],
+    ['System', 'y'],
   ]),
-  qbittorrent: define('qbittorrent', 'qBittorrent', ['Torrents', 'RSS', 'Settings']),
+  qbittorrent: define('qbittorrent', 'qBittorrent', [
+    ['Torrents', 'o'],
+    ['RSS', 'r'],
+    ['Settings', 's'],
+  ]),
 };
 
 export const serviceNames = Object.keys(serviceRegistry) as ServiceName[];
