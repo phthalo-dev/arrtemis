@@ -46,8 +46,8 @@ async function errorBody(res: Response): Promise<{ error?: unknown; service?: un
  * The response handling every arrtemis API call shares:
  * - arrtemis' own 401 (`{error:'unauthenticated'}`) means the session has gone away, so the
  *   user is sent to `/login?redirect=<where they were>`. Any other 401 is left to the caller.
- * - 502 `upstream_unauthorized` means a service rejected arrtemis' API key or password; the
- *   session is fine, so this never navigates.
+ * - 502 `upstream_unauthorized` (or `upstream_auth_failed`, qBittorrent's login) means a service
+ *   rejected arrtemis' API key or password; the session is fine, so this never navigates.
  */
 async function handle(res: Response, isLoginCall: boolean): Promise<Response> {
   if (res.status === 401 && !isLoginCall) {
@@ -59,6 +59,9 @@ async function handle(res: Response, isLoginCall: boolean): Promise<Response> {
     const body = await errorBody(res);
     if (body.error === 'upstream_unauthorized' && typeof body.service === 'string') {
       onUpstreamUnauthorized?.(body.service);
+    } else if (body.error === 'upstream_auth_failed') {
+      // The qBittorrent proxy's own login was rejected.
+      onUpstreamUnauthorized?.('qbittorrent');
     }
   }
   return res;

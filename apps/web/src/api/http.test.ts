@@ -55,6 +55,23 @@ describe('apiFetch', () => {
     expect(onUpstream).toHaveBeenCalledExactlyOnceWith('radarr');
   });
 
+  test('502 upstream_auth_failed (qBittorrent login rejected) reports qbittorrent', async () => {
+    server.use(
+      http.get('*/api/qbittorrent/api/v2/app/version', () =>
+        HttpResponse.json({ error: 'upstream_auth_failed' }, { status: 502 }),
+      ),
+    );
+    const navigate = vi.fn();
+    const onUpstream = vi.fn();
+    setNavigator(navigate);
+    setUpstreamUnauthorizedHandler(onUpstream);
+
+    await apiFetch('/api/qbittorrent/api/v2/app/version');
+
+    expect(navigate).not.toHaveBeenCalled();
+    expect(onUpstream).toHaveBeenCalledExactlyOnceWith('qbittorrent');
+  });
+
   test('401 from any /api call navigates to /login?redirect=<current path>', async () => {
     window.history.replaceState(null, '', '/movies?sort=title');
     server.use(http.get('*/api/movies', unauthenticated));
