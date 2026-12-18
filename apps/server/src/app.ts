@@ -39,7 +39,7 @@ export function createApp(config: Config, deps: AppDeps = {}): Hono<AppEnv> {
   const getQbitSession = (): QbitSession | undefined => {
     const svc = config.services.qbittorrent as QbitService | undefined;
     if (!svc) return undefined;
-    qbitSession ??= new QbitSession(svc, upstreamFetch, deps.upstreamTimeoutMs);
+    qbitSession ??= new QbitSession(svc, upstreamFetch, deps.upstreamTimeoutMs, now);
     return qbitSession;
   };
 

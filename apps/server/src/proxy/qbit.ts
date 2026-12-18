@@ -22,24 +22,47 @@ export class QbitAuthError extends Error {
 
 const isSidCookie = (name: string) => name === 'SID' || name.startsWith('QBT_SID');
 
-/** Manages one qBittorrent web-UI session: lazy login, shared in-flight login, one retry on 403. */
+/** How long a failed login is remembered; qBittorrent bans IPs after repeated failures. */
+export const LOGIN_BACKOFF_MS = 30_000;
+
+/**
+ * Manages one qBittorrent web-UI session: lazy login, shared in-flight login, one retry on 403.
+ * A failed login (rejected credentials or a network error) is cached for `LOGIN_BACKOFF_MS`;
+ * meanwhile every login attempt fails fast with the same error without contacting qBittorrent.
+ */
 export class QbitSession {
   private cookie: string | undefined;
   private loginInFlight: Promise<string> | undefined;
+  private failure: { at: number; error: unknown } | undefined;
   private readonly origin: string;
 
   constructor(
     private readonly svc: QbitService,
     private readonly fetchImpl: typeof fetch,
     private readonly loginTimeoutMs = UPSTREAM_TIMEOUT_MS,
+    private readonly now: () => number = Date.now,
   ) {
     this.origin = new URL(svc.url).origin;
   }
 
   private login(): Promise<string> {
-    this.loginInFlight ??= this.doLogin().finally(() => {
-      this.loginInFlight = undefined;
-    });
+    if (this.failure && this.now() - this.failure.at < LOGIN_BACKOFF_MS) {
+      return Promise.reject(this.failure.error);
+    }
+    this.loginInFlight ??= this.doLogin()
+      .then(
+        (cookie) => {
+          this.failure = undefined;
+          return cookie;
+        },
+        (error: unknown) => {
+          this.failure = { at: this.now(), error };
+          throw error;
+        },
+      )
+      .finally(() => {
+        this.loginInFlight = undefined;
+      });
     return this.loginInFlight;
   }
 
@@ -127,7 +150,7 @@ export function qbitRoutes(opts: QbitProxyOptions = {}): Hono<AppEnv> {
 
     const qbit =
       opts.getSession?.() ??
-      (session ??= new QbitSession(service, c.get('upstreamFetch'), timeoutMs));
+      (session ??= new QbitSession(service, c.get('upstreamFetch'), timeoutMs, c.get('now')));
 
     const headers = forwardableHeaders(c.req.raw.headers);
     const hasBody = !['GET', 'HEAD'].includes(c.req.method);

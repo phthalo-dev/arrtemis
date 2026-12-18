@@ -297,3 +297,50 @@ test('request bodies over 100 MB → 413 payload_too_large', async () => {
   expect(await r.json()).toEqual({ error: 'payload_too_large' });
   expect(ups.requests).toHaveLength(0);
 });
+
+test('after a failed login, requests fail fast for 30 s, then login is retried', async () => {
+  let clock = 1_000_000;
+  let accept = false;
+  ups = await startFakeUpstream((req) => {
+    if (isLogin(req)) return accept ? loginOk() : new Response('Unauthorized', { status: 401 });
+    return Response.json({ ok: true });
+  });
+  const app = createApp(cfg(), { now: () => clock });
+  const get = () => app.request('/api/qbittorrent/api/v2/app/version');
+
+  expect((await get()).status).toBe(502);
+  expect(logins()).toHaveLength(1);
+
+  accept = true; // fixed upstream-side, but we must not hammer qBittorrent inside the window
+  clock += 29_999;
+  const r = await get();
+  expect(r.status).toBe(502);
+  expect(await r.json()).toEqual({ error: 'upstream_auth_failed' });
+  expect(ups.requests).toHaveLength(1);
+
+  clock += 1;
+  const ok = await get();
+  expect(ok.status).toBe(200);
+  expect(logins()).toHaveLength(2);
+});
+
+test('stale session: concurrent requests that both get 403 trigger a single re-login', async () => {
+  let n = 0;
+  let stale = false;
+  ups = await startFakeUpstream(async (req) => {
+    if (isLogin(req)) return loginOk(`s${++n}`);
+    if (stale && req.headers.get('cookie') === 'SID=s1') {
+      await new Promise((res) => setTimeout(res, 30));
+      return new Response('Forbidden', { status: 403 });
+    }
+    return Response.json({ ok: true });
+  });
+  const app = createApp(cfg());
+  expect((await app.request('/api/qbittorrent/api/v2/app/version')).status).toBe(200);
+  stale = true;
+  const rs = await Promise.all(
+    [1, 2, 3].map((i) => app.request(`/api/qbittorrent/api/v2/app/version?i=${i}`)),
+  );
+  expect(rs.map((r) => r.status)).toEqual([200, 200, 200]);
+  expect(logins()).toHaveLength(2);
+});

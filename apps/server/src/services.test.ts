@@ -159,3 +159,38 @@ test('requires a session in password mode', async () => {
   c.auth = { mode: 'password', username: 'u', passwordHash: 'x', sessionSecret: 's' };
   expect((await createApp(c).request('/api/services')).status).toBe(401);
 });
+
+test('a failed qBittorrent login is cached for 30 s: status comes from the cache', async () => {
+  let clock = 1_000_000;
+  const now = () => clock;
+  const q = await up(() => new Response('Unauthorized', { status: 401 }));
+  const app = createApp(cfg({ qbittorrent: qbit(q.url) }), { now });
+  const state = async () =>
+    ((await (await app.request('/api/services')).json()) as ServiceStatus[])[0]!.state;
+  expect(await state()).toBe('unauthorized');
+  clock += 29_000;
+  expect(await state()).toBe('unauthorized');
+  expect(q.requests).toHaveLength(1);
+});
+
+test('a qBittorrent login network failure is cached as unreachable', async () => {
+  let clock = 1_000_000;
+  let calls = 0;
+  const failing: typeof fetch = () => {
+    calls++;
+    return Promise.reject(new TypeError('fetch failed'));
+  };
+  const app = createApp(cfg({ qbittorrent: qbit('http://qbit.invalid') }), {
+    now: () => clock,
+    upstreamFetch: failing,
+  });
+  const state = async () =>
+    ((await (await app.request('/api/services')).json()) as ServiceStatus[])[0]!.state;
+  expect(await state()).toBe('unreachable');
+  clock += 10_000;
+  expect(await state()).toBe('unreachable');
+  expect(calls).toBe(1);
+  clock += 21_000;
+  expect(await state()).toBe('unreachable');
+  expect(calls).toBe(2);
+});
