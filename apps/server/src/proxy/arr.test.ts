@@ -146,7 +146,8 @@ test('API key never appears in any response header or body', async () => {
   const app = createApp(cfg());
   const r = await app.request('/api/radarr/api/v3/movie');
   expect(r.headers.get('set-cookie')).toBeNull();
-  expect(r.headers.get('x-leak')).toBeNull();
+  // Header values are scrubbed, not dropped (M7).
+  expect(r.headers.get('x-leak')).toBe('key=********');
   expect(r.headers.get('x-fine')).toBe('yes');
   const dump = JSON.stringify([...r.headers.entries()]) + (await r.text());
   expect(dump).not.toContain(KEY);
@@ -270,4 +271,82 @@ test.each(VARIANTS)('config/host path variant %s: PUT substitutes real key', asy
   });
   expect(await r.text()).not.toContain(KEY);
   expect(JSON.parse(await ups.requests[0]!.text())).toEqual({ APIKEY: KEY, port: 1 });
+});
+
+test.each([
+  'initialize.json',
+  'initialize.js',
+  '',
+  'login',
+  'api/v1/system/status',
+  'ApI/V3x/system/status',
+  'api%2Fv3/system/status',
+  'backup/manual/x.zip',
+])('path outside the allowlist (%j) → 404 not_found, upstream never contacted', async (path) => {
+  ups = await startFakeUpstream(() => Response.json({ apiKey: KEY }));
+  const r = await createApp(cfg()).request(`/api/radarr/${path}`);
+  expect(r.status).toBe(404);
+  expect(await r.json()).toEqual({ error: 'not_found' });
+  expect(ups.requests).toHaveLength(0);
+});
+
+test('allowlist is case-insensitive and Prowlarr uses api/v1', async () => {
+  ups = await startFakeUpstream(() => Response.json({ ok: 1 }));
+  const config = cfg();
+  config.services.prowlarr = { name: 'prowlarr', url: ups.url, apiKey: KEY };
+  const app = createApp(config);
+  expect((await app.request('/api/radarr/API/V3/movie')).status).toBe(200);
+  expect((await app.request('/api/radarr/mediacover/1/poster.jpg')).status).toBe(200);
+  expect((await app.request('/api/prowlarr/api/v1/indexer')).status).toBe(200);
+  expect((await app.request('/api/prowlarr/api/v3/indexer')).status).toBe(404);
+  expect(ups.requests).toHaveLength(3);
+});
+
+test('the configured API key is scrubbed from text and JSON bodies (stream split across chunks)', async () => {
+  ups = await startFakeUpstream((req) => {
+    if (new URL(req.url).pathname.endsWith('/text')) {
+      const enc = new TextEncoder();
+      const parts = ['{"a":"', KEY.slice(0, 5), KEY.slice(5), '","b":"x', KEY, '"}'];
+      const stream = new ReadableStream<Uint8Array>({
+        async start(ctl) {
+          for (const p of parts) {
+            ctl.enqueue(enc.encode(p));
+            await new Promise((res) => setTimeout(res, 5));
+          }
+          ctl.close();
+        },
+      });
+      return new Response(stream, { headers: { 'content-type': 'application/json' } });
+    }
+    return new Response(`key is ${KEY}.`, { headers: { 'content-type': 'text/plain' } });
+  });
+  const app = createApp(cfg());
+  const j = await app.request('/api/radarr/api/v3/text');
+  expect(await j.json()).toEqual({ a: '********', b: 'x********' });
+  const t = await app.request('/api/radarr/api/v3/plain');
+  expect(t.headers.get('content-length')).toBeNull();
+  expect(await t.text()).toBe('key is ********.');
+});
+
+test('MediaCover binary bodies stream through byte-for-byte (no scrubbing)', async () => {
+  const bytes = new Uint8Array([0xff, 0xd8, 0xff, 0x00, ...new TextEncoder().encode(KEY), 0x80]);
+  ups = await startFakeUpstream(
+    () =>
+      new Response(bytes, {
+        headers: { 'content-type': 'image/jpeg', 'content-length': String(bytes.length) },
+      }),
+  );
+  const r = await createApp(cfg()).request('/api/radarr/MediaCover/1/poster.jpg');
+  expect(r.status).toBe(200);
+  expect(r.headers.get('content-length')).toBe(String(bytes.length));
+  expect(new Uint8Array(await r.arrayBuffer())).toEqual(bytes);
+});
+
+test('every proxied response is nosniff and sandboxed', async () => {
+  ups = await startFakeUpstream(
+    () => new Response('<h1>x</h1>', { headers: { 'content-type': 'text/html' } }),
+  );
+  const r = await createApp(cfg()).request('/api/radarr/api/v3/movie');
+  expect(r.headers.get('x-content-type-options')).toBe('nosniff');
+  expect(r.headers.get('content-security-policy')).toBe('sandbox');
 });

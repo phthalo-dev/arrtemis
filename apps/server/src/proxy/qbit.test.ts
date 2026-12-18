@@ -147,8 +147,10 @@ test('SID cookie and password never reach the browser; browser creds are not for
     },
   });
   expect(r.headers.get('set-cookie')).toBeNull();
-  expect(r.headers.get('x-leak')).toBeNull();
+  // Header values are scrubbed, not dropped (M7).
+  expect(r.headers.get('x-leak')).toBe('********');
   expect(r.headers.get('x-ok')).toBe('fine');
+  expect(await r.text()).toBe('echo ********');
   const proxied = ups.requests[1]!;
   expect(proxied.headers.get('cookie')).toBe('SID=secretsid');
   expect(proxied.headers.get('authorization')).toBeNull();
@@ -240,4 +242,37 @@ test.skipIf(!live)('live qBittorrent: proxied app/version works', async () => {
   const r = await createApp(config).request('/api/qbittorrent/api/v2/app/version');
   console.log('live version', r.status, await r.clone().text());
   expect(r.status).toBe(200);
+});
+
+test.each([
+  'api/v2/auth/login',
+  'api/v2/auth/logout',
+  'API/V2/Auth/login',
+  'api/v2//auth/login',
+  'api/v2/auth',
+  '',
+  'index.html',
+  'api/v1/x',
+])('path %j is not proxied → 404 not_found, qBittorrent never contacted', async (path) => {
+  ups = await startFakeUpstream((req) => (isLogin(req) ? loginOk() : Response.json({})));
+  const r = await createApp(cfg()).request(`/api/qbittorrent/${path}`, {
+    method: 'POST',
+    body: 'username=admin&password=x',
+  });
+  expect(r.status).toBe(404);
+  expect(await r.json()).toEqual({ error: 'not_found' });
+  expect(ups.requests).toHaveLength(0);
+});
+
+test('the password is scrubbed from bodies and header values; responses are sandboxed', async () => {
+  ups = await startFakeUpstream((req) =>
+    isLogin(req)
+      ? loginOk()
+      : Response.json({ save_path: `/x/${PASSWORD}` }, { headers: { 'x-echo': `pw=${PASSWORD}` } }),
+  );
+  const r = await createApp(cfg()).request('/api/qbittorrent/api/v2/app/preferences');
+  expect(r.headers.get('x-echo')).toBe('pw=********');
+  expect(r.headers.get('x-content-type-options')).toBe('nosniff');
+  expect(r.headers.get('content-security-policy')).toBe('sandbox');
+  expect(await r.json()).toEqual({ save_path: '/x/********' });
 });

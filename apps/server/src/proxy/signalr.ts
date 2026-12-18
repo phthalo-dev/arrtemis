@@ -7,9 +7,9 @@ import { addressedHost, originMatchesHost } from '../auth/origin.js';
 import { verifySessionCookie } from '../auth/session.js';
 import type { ArrService, Config } from '../config.js';
 import {
-  buildResponseHeaders,
   buildUpstreamHeaders,
   parseProxyPath,
+  proxiedResponse,
   timedErrorStatus,
   UPSTREAM_TIMEOUT_MS,
   withHeaderTimeout,
@@ -72,10 +72,7 @@ export function signalrHttpRoutes(opts: { timeoutMs?: number } = {}): Hono<AppEn
       return c.get('upstreamFetch')(target, init);
     });
     if ('error' in result) return c.json({ error: result.error }, timedErrorStatus(result.error));
-    return new Response(result.res.body, {
-      status: result.res.status,
-      headers: buildResponseHeaders(result.res.headers, service.apiKey),
-    });
+    return proxiedResponse(result.res, service.apiKey);
   });
 
   return app;

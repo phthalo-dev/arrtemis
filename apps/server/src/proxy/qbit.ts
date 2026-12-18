@@ -3,9 +3,10 @@ import type { AppEnv } from '../app.js';
 import type { QbitService } from '../config.js';
 import {
   UPSTREAM_TIMEOUT_MS,
-  buildResponseHeaders,
   forwardableHeaders,
+  isAllowedPath,
   parseProxyPath,
+  proxiedResponse,
   timedErrorStatus,
   withHeaderTimeout,
 } from './arr.js';
@@ -89,6 +90,16 @@ export class QbitSession {
   }
 }
 
+/**
+ * The Web API is proxied, except `auth/*`: arrtemis owns the qBittorrent session, and a browser
+ * driving login would burn the upstream's failed-login budget (IP ban).
+ */
+function isProxiedQbitPath(rest: string, decoded: string): boolean {
+  if (!isAllowedPath(rest, decoded, ['api/v2/'])) return false;
+  const isAuth = (p: string) => /^api\/v2\/+auth(\/|$)/i.test(p);
+  return !isAuth(rest) && !isAuth(decoded);
+}
+
 export interface QbitProxyOptions {
   timeoutMs?: number;
   /** Shared session provider; defaults to a lazily created private session. */
@@ -107,6 +118,9 @@ export function qbitRoutes(opts: QbitProxyOptions = {}): Hono<AppEnv> {
 
     const parsed = parseProxyPath(c.req.url, `${config.basePath}/api/qbittorrent/`);
     if ('error' in parsed) return c.json({ error: parsed.error }, parsed.status);
+    if (!isProxiedQbitPath(parsed.rest, parsed.decoded)) {
+      return c.json({ error: 'not_found' }, 404);
+    }
 
     const qbit =
       opts.getSession?.() ??
@@ -135,8 +149,7 @@ export function qbitRoutes(opts: QbitProxyOptions = {}): Hono<AppEnv> {
     if (authFailed) return c.json({ error: 'upstream_auth_failed' }, 502);
     if ('error' in result) return c.json({ error: result.error }, timedErrorStatus(result.error));
 
-    const resHeaders = buildResponseHeaders(result.res.headers, service.password);
-    return new Response(result.res.body, { status: result.res.status, headers: resHeaders });
+    return proxiedResponse(result.res, service.password);
   });
 
   return app;

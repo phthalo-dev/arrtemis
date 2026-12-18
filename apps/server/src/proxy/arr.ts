@@ -1,6 +1,16 @@
 import { Hono } from 'hono';
 import type { AppEnv } from '../app.js';
 import type { ArrService } from '../config.js';
+import {
+  PROXY_SECURITY_HEADERS,
+  REDACTED,
+  isScrubbable,
+  scrubStream,
+  scrubText,
+  secretNeedles,
+} from './scrub.js';
+
+export { REDACTED } from './scrub.js';
 
 export const UPSTREAM_TIMEOUT_MS = 30_000;
 export const MEDIA_COVER_CACHE_CONTROL = 'public, max-age=604800';
@@ -96,19 +106,66 @@ export async function withHeaderTimeout(
 export const timedErrorStatus = (e: 'upstream_timeout' | 'upstream_unreachable') =>
   e === 'upstream_timeout' ? 504 : 502;
 
-export function buildResponseHeaders(upstream: Headers, apiKey: string): Headers {
+/**
+ * Response headers safe to hand to the browser: no cookies or hop-by-hop headers, any secret
+ * scrubbed out of the values, and the proxy security headers set.
+ */
+export function buildResponseHeaders(upstream: Headers, secret: string): Headers {
   const out = new Headers();
+  const needles = secretNeedles([secret]);
   // fetch has already decoded the body, so encoding/length no longer describe it.
   const decoded = upstream.has('content-encoding');
   upstream.forEach((value, name) => {
     const n = name.toLowerCase();
     if (n === 'set-cookie' || isHopByHop(n)) return;
     if (n === 'content-encoding' || (decoded && n === 'content-length')) return;
-    if (apiKey && value.includes(apiKey)) return;
-    out.set(name, value);
+    out.set(name, scrubText(value, needles));
   });
+  for (const [k, v] of Object.entries(PROXY_SECURITY_HEADERS)) out.set(k, v);
   return out;
 }
+
+/**
+ * The browser-facing response for an upstream one. Text bodies are streamed through a scrubber
+ * that replaces `secret`; binary bodies (images etc.) stream untouched.
+ */
+export function proxiedResponse(
+  upstream: Response,
+  secret: string,
+  headers = buildResponseHeaders(upstream.headers, secret),
+): Response {
+  let body = upstream.body;
+  if (body && isScrubbable(upstream.headers.get('content-type'))) {
+    body = scrubStream(body, secretNeedles([secret]));
+    headers.delete('content-length');
+  }
+  return new Response(body, { status: upstream.status, headers });
+}
+
+/** Maps an upstream 401 (rejected credentials) so the SPA never mistakes it for its own. */
+export async function upstreamUnauthorized(upstream: Response, service: string) {
+  await upstream.body?.cancel();
+  return Response.json(
+    { error: 'upstream_unauthorized', service },
+    { status: 502, headers: PROXY_SECURITY_HEADERS },
+  );
+}
+
+/**
+ * True if `rest` (raw) and `decoded` both start with one of `prefixes`, case-insensitively.
+ * Checking the raw form too stops `api%2Fv3/...` from reaching a different upstream route.
+ */
+export function isAllowedPath(rest: string, decoded: string, prefixes: readonly string[]) {
+  const ok = (p: string) => prefixes.some((pre) => p.toLowerCase().startsWith(pre));
+  return ok(rest) && ok(decoded);
+}
+
+/** Upstream path prefixes the *arr proxy forwards; everything else (UI, initialize.json) 404s. */
+const ARR_ALLOWED: Record<(typeof SERVICES)[number], readonly string[]> = {
+  radarr: ['api/v3/', 'mediacover/'],
+  sonarr: ['api/v3/', 'mediacover/'],
+  prowlarr: ['api/v1/', 'mediacover/'],
+};
 
 /** Drops any `apikey` query parameter (case-insensitive), keeping the rest byte-for-byte. */
 export function stripApiKeyParam(search: string): string {
@@ -130,7 +187,6 @@ export function stripApiKeyParam(search: string): string {
   return kept.length ? `?${kept.join('&')}` : '';
 }
 
-export const REDACTED = '********';
 const CONFIG_HOST_PATH = {
   radarr: /^api\/v3\/config\/host(\/\d+)?$/,
   sonarr: /^api\/v3\/config\/host(\/\d+)?$/,
@@ -176,6 +232,9 @@ export function arrRoutes(opts: ArrProxyOptions = {}): Hono<AppEnv> {
     const parsed = parseProxyPath(c.req.url, `${config.basePath}/api/${name}/`);
     if ('error' in parsed) return c.json({ error: parsed.error }, parsed.status);
     const { rest, decoded } = parsed;
+    if (!isAllowedPath(rest, decoded, ARR_ALLOWED[name])) {
+      return c.json({ error: 'not_found' }, 404);
+    }
 
     const target = `${service.url}/${rest}${stripApiKeyParam(url.search)}`;
     const headers = buildUpstreamHeaders(c.req.raw.headers, service.apiKey);
@@ -223,9 +282,12 @@ export function arrRoutes(opts: ArrProxyOptions = {}): Hono<AppEnv> {
       const obj = parseObject(text);
       resHeaders.delete('content-length');
       const body = obj ? JSON.stringify(mapApiKey(obj, () => REDACTED)) : text;
-      return new Response(body, { status: upstream.status, headers: resHeaders });
+      return new Response(scrubText(body, secretNeedles([service.apiKey])), {
+        status: upstream.status,
+        headers: resHeaders,
+      });
     }
-    return new Response(upstream.body, { status: upstream.status, headers: resHeaders });
+    return proxiedResponse(upstream, service.apiKey, resHeaders);
   });
 
   return app;
