@@ -24,6 +24,7 @@ const REQUEST_STRIP = new Set([
   'origin',
   'referer',
   'x-api-key',
+  'accept-encoding',
 ]);
 
 export function buildUpstreamHeaders(incoming: Headers, apiKey: string): Headers {
@@ -39,9 +40,12 @@ export function buildUpstreamHeaders(incoming: Headers, apiKey: string): Headers
 
 export function buildResponseHeaders(upstream: Headers, apiKey: string): Headers {
   const out = new Headers();
+  // fetch has already decoded the body, so encoding/length no longer describe it.
+  const decoded = upstream.has('content-encoding');
   upstream.forEach((value, name) => {
     const n = name.toLowerCase();
     if (n === 'set-cookie' || isHopByHop(n)) return;
+    if (n === 'content-encoding' || (decoded && n === 'content-length')) return;
     if (apiKey && value.includes(apiKey)) return;
     out.set(name, value);
   });
@@ -66,6 +70,24 @@ export function stripApiKeyParam(search: string): string {
       return key.toLowerCase() !== 'apikey';
     });
   return kept.length ? `?${kept.join('&')}` : '';
+}
+
+export const REDACTED = '********';
+const CONFIG_HOST_PATH = {
+  radarr: /^api\/v3\/config\/host(\/\d+)?$/,
+  sonarr: /^api\/v3\/config\/host(\/\d+)?$/,
+  prowlarr: /^api\/v1\/config\/host(\/\d+)?$/,
+} as const;
+
+function parseObject(text: string): Record<string, unknown> | undefined {
+  try {
+    const v: unknown = JSON.parse(text);
+    return v && typeof v === 'object' && !Array.isArray(v)
+      ? (v as Record<string, unknown>)
+      : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 export interface ArrProxyOptions {
@@ -98,22 +120,42 @@ export function arrRoutes(opts: ArrProxyOptions = {}): Hono<AppEnv> {
     const headers = buildUpstreamHeaders(c.req.raw.headers, service.apiKey);
     const hasBody = !['GET', 'HEAD'].includes(c.req.method) && c.req.raw.body !== null;
 
+    const isConfigHost = CONFIG_HOST_PATH[name].test(rest);
+
+    // The timeout only covers waiting for response headers; the client signal
+    // aborts the upstream request if the browser goes away.
+    const timeoutCtl = new AbortController();
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      timeoutCtl.abort();
+    }, timeoutMs);
+
     let upstream: Response;
     try {
       const init: RequestInit & { duplex?: 'half' } = {
         method: c.req.method,
         headers,
         redirect: 'manual',
-        signal: AbortSignal.timeout(timeoutMs),
+        signal: AbortSignal.any([timeoutCtl.signal, c.req.raw.signal]),
       };
-      if (hasBody) {
+      if (isConfigHost && c.req.method === 'PUT') {
+        // Buffered so the redacted placeholder can be swapped for the real key.
+        let text = await c.req.text();
+        const obj = parseObject(text);
+        if (obj && obj.apiKey === REDACTED) {
+          text = JSON.stringify({ ...obj, apiKey: service.apiKey });
+        }
+        headers.delete('content-length');
+        init.body = text;
+      } else if (hasBody) {
         init.body = c.req.raw.body;
         init.duplex = 'half';
       }
       upstream = await c.get('upstreamFetch')(target, init);
-    } catch (err) {
-      const timedOut =
-        err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError');
+      clearTimeout(timer);
+    } catch {
+      clearTimeout(timer);
       return timedOut
         ? c.json({ error: 'upstream_timeout' }, 504)
         : c.json({ error: 'upstream_unreachable' }, 502);
@@ -122,6 +164,13 @@ export function arrRoutes(opts: ArrProxyOptions = {}): Hono<AppEnv> {
     const resHeaders = buildResponseHeaders(upstream.headers, service.apiKey);
     if (rest.split('/')[0] === 'MediaCover' && upstream.status >= 200 && upstream.status < 300) {
       resHeaders.set('cache-control', MEDIA_COVER_CACHE_CONTROL);
+    }
+    if (isConfigHost && upstream.ok) {
+      const text = await upstream.text();
+      const obj = parseObject(text);
+      resHeaders.delete('content-length');
+      const body = obj && 'apiKey' in obj ? JSON.stringify({ ...obj, apiKey: REDACTED }) : text;
+      return new Response(body, { status: upstream.status, headers: resHeaders });
     }
     return new Response(upstream.body, { status: upstream.status, headers: resHeaders });
   });

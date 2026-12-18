@@ -1,4 +1,5 @@
 import { hash } from '@node-rs/argon2';
+import { gzipSync } from 'node:zlib';
 import { afterEach, expect, test } from 'vitest';
 import { createApp } from '../app.js';
 import type { Config } from '../config.js';
@@ -142,7 +143,8 @@ test('API key never appears in any response header or body', async () => {
         headers: { 'set-cookie': 'a=b', 'x-leak': `key=${KEY}`, 'x-fine': 'yes' },
       }),
   );
-  const r = await createApp(cfg()).request('/api/radarr/api/v3/movie');
+  const app = createApp(cfg());
+  const r = await app.request('/api/radarr/api/v3/movie');
   expect(r.headers.get('set-cookie')).toBeNull();
   expect(r.headers.get('x-leak')).toBeNull();
   expect(r.headers.get('x-fine')).toBe('yes');
@@ -150,9 +152,96 @@ test('API key never appears in any response header or body', async () => {
   expect(dump).not.toContain(KEY);
 });
 
+test('API key in config/host body never reaches the client', async () => {
+  ups = await startFakeUpstream(() => Response.json({ apiKey: KEY }));
+  const r = await createApp(cfg()).request('/api/radarr/api/v3/config/host');
+  expect(await r.text()).not.toContain(KEY);
+});
+
 test('rejects path traversal out of the service prefix', async () => {
   ups = await startFakeUpstream(() => Response.json({}));
   const r = await createApp(cfg({}, '/radarr')).request('/api/radarr/%2e%2e/secret');
   expect([400, 404]).toContain(r.status);
   expect(ups.requests).toHaveLength(0);
+});
+
+test('gzip upstream: decoded body, no content-encoding, accept-encoding not forwarded', async () => {
+  const payload = { hello: 'world', n: [1, 2, 3] };
+  const gz = gzipSync(JSON.stringify(payload));
+  ups = await startFakeUpstream(
+    () =>
+      new Response(gz, {
+        headers: {
+          'content-type': 'application/json',
+          'content-encoding': 'gzip',
+          'content-length': String(gz.length),
+        },
+      }),
+  );
+  const r = await createApp(cfg()).request('/api/radarr/api/v3/movie', {
+    headers: { 'accept-encoding': 'gzip, br' },
+  });
+  expect(r.headers.get('content-encoding')).toBeNull();
+  expect(await r.json()).toEqual(payload);
+  expect(ups.requests[0]!.headers.get('accept-encoding')).not.toMatch(/br/);
+});
+
+test('GET config/host redacts apiKey (radarr v3 and prowlarr v1)', async () => {
+  ups = await startFakeUpstream(() =>
+    Response.json({ id: 1, apiKey: KEY, port: 7878, authenticationMethod: 'none' }),
+  );
+  const config = cfg();
+  config.services.prowlarr = { name: 'prowlarr', url: ups.url, apiKey: KEY };
+  const app = createApp(config);
+  for (const path of ['/api/radarr/api/v3/config/host', '/api/prowlarr/api/v1/config/host']) {
+    const r = await app.request(path);
+    const text = await r.text();
+    expect(text).not.toContain(KEY);
+    expect(JSON.parse(text)).toEqual({
+      id: 1,
+      apiKey: '********',
+      port: 7878,
+      authenticationMethod: 'none',
+    });
+  }
+});
+
+test('PUT config/host: "********" is replaced by the real key; other values pass unchanged', async () => {
+  ups = await startFakeUpstream(() => Response.json({ id: 1, apiKey: KEY }));
+  const app = createApp(cfg());
+  const put = (apiKey: string) =>
+    app.request('/api/radarr/api/v3/config/host/1', {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ id: 1, apiKey, port: 1 }),
+    });
+  const r1 = await put('********');
+  expect(await r1.text()).not.toContain(KEY);
+  expect(JSON.parse(await ups.requests[0]!.text())).toEqual({ id: 1, apiKey: KEY, port: 1 });
+  await put('brand-new-key');
+  expect(JSON.parse(await ups.requests[1]!.text())).toEqual({
+    id: 1,
+    apiKey: 'brand-new-key',
+    port: 1,
+  });
+});
+
+test('timeout applies to headers only: slow body streams past it still complete', async () => {
+  ups = await startFakeUpstream(() => {
+    const enc = new TextEncoder();
+    const stream = new ReadableStream<Uint8Array>({
+      async start(ctl) {
+        for (const part of ['a', 'b', 'c']) {
+          ctl.enqueue(enc.encode(part));
+          await new Promise((res) => setTimeout(res, 120));
+        }
+        ctl.close();
+      },
+    });
+    return new Response(stream);
+  });
+  const app = createApp(cfg(), { upstreamTimeoutMs: 150 });
+  const r = await app.request('/api/radarr/api/v3/system/backup/x.zip');
+  expect(r.status).toBe(200);
+  expect(await r.text()).toBe('abc');
 });
