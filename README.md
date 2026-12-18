@@ -63,6 +63,18 @@ It prompts without echo on a terminal and reads stdin otherwise, then prints an 
 compose file, double every `$` in the hash (`$$argon2id$$v=19...`), or compose will try to
 interpolate it. Passing it through an `.env` file or `env_file` needs no escaping.
 
+arrtemis refuses to start if `AUTH_PASSWORD_HASH` is set but is not an argon2 hash (for example the
+`changeme` placeholder from the compose example).
+
+### `AUTH=none`
+
+> [!WARNING]
+> `AUTH=none` turns arrtemis' login off, and arrtemis holds every service's API key and password.
+> Only use it behind an authenticating reverse proxy (Authelia, authentik, oauth2-proxy, ...) that
+> routes by `Host`, and never publish arrtemis' port directly. Without a `Host`-routing proxy in
+> front, any web page you visit can use DNS rebinding to reach arrtemis on your LAN and drive your
+> services.
+
 ### Sessions
 
 Sessions are stateless signed cookies, so there is no server-side session list to clear. To sign
