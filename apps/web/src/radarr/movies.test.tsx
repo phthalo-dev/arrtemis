@@ -191,6 +191,18 @@ describe('/radarr/movies list', () => {
     await waitFor(() => expect(router.state.location.search).toEqual({}));
   });
 
+  test('v and / do nothing while the sort menu is open', async () => {
+    const { router } = renderApp('/radarr/movies');
+    await table();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: /^Sort by/ }));
+    await screen.findByRole('menu');
+    await user.keyboard('v/');
+    await new Promise((r) => setTimeout(r, 50));
+    expect(router.state.location.search).toEqual({});
+    expect(screen.getByRole('searchbox', { name: 'Filter movies' })).not.toHaveFocus();
+  });
+
   test('a bare URL shows the default list, whatever an older version stored', async () => {
     localStorage.setItem(
       VIEW_STORAGE_KEY,

@@ -210,6 +210,7 @@ function TorrentsPage() {
         group: 'Torrents',
         keywords: ['search', 'find'],
         shortcut: '/',
+        when: isIdle,
         run: () => {
           filterInput.current?.focus();
           filterInput.current?.select();

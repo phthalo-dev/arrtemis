@@ -220,6 +220,18 @@ describe('/qbittorrent/torrents list', () => {
     expect(input).toHaveValue('');
   });
 
+  test('/ does nothing while the category list is open', async () => {
+    scriptedQbit();
+    renderApp('/qbittorrent/torrents');
+    await table();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: /Category/ }));
+    await screen.findByRole('listbox');
+    await user.keyboard('/');
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.getByRole('searchbox', { name: 'Filter torrents' })).not.toHaveFocus();
+  });
+
   test('defaults to newest first; clicking Down sorts by download speed', async () => {
     scriptedQbit();
     const { router } = renderApp('/qbittorrent/torrents');

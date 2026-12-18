@@ -48,7 +48,7 @@ import { FilterBar, type FilterClause, type FilterField } from '../../ui/FilterB
 import { GridIcon, ListIcon, PlusIcon, SlidersIcon, SortIcon } from '../../ui/icons.js';
 import { PageHeader } from '../../ui/PageHeader.js';
 import { dot, dotColor } from '../../ui/styles.js';
-import { useListKeyboard } from '../../ui/useListKeyboard.js';
+import { isIdle, useListKeyboard } from '../../ui/useListKeyboard.js';
 
 export const Route = createFileRoute('/$service/movies/')({
   validateSearch: validateMoviesSearch,
@@ -248,6 +248,7 @@ function MoviesPage() {
         group: 'Movies',
         keywords: ['search', 'find'],
         shortcut: '/',
+        when: isIdle,
         run: () => {
           filterInput.current?.focus();
           filterInput.current?.select();
@@ -259,6 +260,7 @@ function MoviesPage() {
         group: 'Movies',
         keywords: ['posters', 'table', 'view'],
         shortcut: 'v',
+        when: isIdle,
         run: toggleView,
       },
       {
