@@ -105,6 +105,28 @@ describe.each([
     expect([400, 404]).toContain(res.status);
   });
 
+  test.each(['//index.html', '/index.html/', '/./index.html', '/assets/../index.html'])(
+    'index.html variant %s gets the injected <base>',
+    async (path) => {
+      const res = await app(base).request(p(path), html);
+      if (res.status === 200) {
+        const body = await res.text();
+        expect(body).toContain(`<base href="${href}" />`);
+        expect(res.headers.get('cache-control')).toBe('no-cache');
+      } else {
+        expect([400, 404]).toContain(res.status);
+      }
+    },
+  );
+
+  test('index responses cannot be framed', async () => {
+    for (const path of ['/', '/index.html', '/radarr/movies']) {
+      const res = await app(base).request(p(path), html);
+      expect(res.headers.get('content-security-policy'), path).toBe("frame-ancestors 'none'");
+      expect(res.headers.get('x-frame-options'), path).toBe('DENY');
+    }
+  });
+
   test('/healthz is unauthenticated and does not need a session', async () => {
     const res = await app(base, {
       mode: 'password',

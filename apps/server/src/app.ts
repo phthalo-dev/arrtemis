@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { HTTPException } from 'hono/http-exception';
 import { originCheck } from './auth/origin.js';
 import { authRoutes, sessionHandler } from './auth/routes.js';
 import { requireSession } from './auth/session.js';
@@ -67,6 +68,20 @@ export function createApp(config: Config, deps: AppDeps = {}): Hono<AppEnv> {
   const signalr = new Hono<AppEnv>();
   signalr.use('/signalr/*', requireSession);
   signalr.route('/', signalrHttpRoutes({ timeoutMs: deps.upstreamTimeoutMs }));
+
+  // Under /api and /signalr every miss and failure is JSON; nothing ever includes a stack trace.
+  const isApiPath = (path: string) =>
+    path.startsWith(base) && /^\/(api|signalr)(\/|$)/.test(path.slice(base.length));
+  app.notFound((c) =>
+    isApiPath(c.req.path) ? c.json({ error: 'not_found' }, 404) : c.text('Not Found', 404),
+  );
+  app.onError((err, c) => {
+    if (err instanceof HTTPException) return err.getResponse();
+    console.error(err);
+    return isApiPath(c.req.path)
+      ? c.json({ error: 'internal' }, 500)
+      : c.text('Internal Server Error', 500);
+  });
 
   app.route(base || '/', api);
   app.route(base || '/', signalr);

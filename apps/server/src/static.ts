@@ -26,6 +26,9 @@ const HTML_HEADERS = {
   'Cache-Control': 'no-cache',
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'same-origin',
+  // No framing (clickjacking). A full CSP comes later.
+  'Content-Security-Policy': "frame-ancestors 'none'",
+  'X-Frame-Options': 'DENY',
 };
 
 const wantsHtml = (accept: string | undefined) =>
@@ -66,6 +69,8 @@ export function staticRoutes(webDist: string, base: string): Hono<AppEnv> | unde
     if (rel === '/' || rel === '/index.html') return html(c);
 
     const file = resolve(root, `.${rel}`);
+    // `//index.html`, `/index.html/` etc. resolve to the shell too: never serve it without <base>.
+    if (file === indexPath) return html(c);
     if (file.startsWith(root + sep)) {
       const info = await stat(file).catch(() => undefined);
       if (info?.isFile()) {
