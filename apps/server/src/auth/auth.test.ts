@@ -17,10 +17,11 @@ beforeAll(async () => {
   passwordHash = await hash('pw');
 });
 
-function config(basePath = ''): Config {
+function config(basePath = '', trustProxy = true): Config {
   return {
     port: 3000,
     basePath,
+    trustProxy,
     auth: { mode: 'password', username: 'admin', passwordHash, sessionSecret: SECRET },
     services: {},
   };
@@ -85,7 +86,7 @@ test('cookie is Secure behind X-Forwarded-Proto https', async () => {
 });
 
 test('wrong password → 401; 6th failure in window → 429', async () => {
-  const ip = { 'x-forwarded-for': '10.0.0.1, 192.168.1.1' };
+  const ip = { 'x-forwarded-for': '10.0.0.1' };
   for (let i = 0; i < 5; i++) {
     const r = await login(app, 'admin', 'wrong', ip);
     expect(r.status).toBe(401);
@@ -234,7 +235,13 @@ test('origin check: same-origin, X-Forwarded-Host, no Origin, null Origin, GET',
 });
 
 test('AUTH=none: session authenticated, protected route open', async () => {
-  const none = appWith({ port: 3000, basePath: '', auth: { mode: 'none' }, services: {} });
+  const none = appWith({
+    port: 3000,
+    basePath: '',
+    trustProxy: false,
+    auth: { mode: 'none' },
+    services: {},
+  });
   expect(await session(none)).toEqual({ authenticated: true, mode: 'none' });
   expect((await none.request('/api/protected')).status).toBe(200);
   const r = await none.request('/api/auth/logout', { method: 'POST' });
@@ -312,4 +319,37 @@ test('rate limiter keeps bounded state', () => {
   expect(l.isBlocked('b', WINDOW_MS)).toBe(true);
   l.clear('b');
   expect(l.isBlocked('b', WINDOW_MS)).toBe(false);
+});
+
+test('parallel wrong logins from one IP cannot exceed the limit', async () => {
+  const ip = { 'x-forwarded-for': '10.0.1.1' };
+  const results = await Promise.all(
+    Array.from({ length: 20 }, () => login(app, 'admin', 'wrong', ip)),
+  );
+  const statuses = results.map((r) => r.status);
+  expect(statuses.filter((s) => s !== 429).length).toBeLessThanOrEqual(5);
+  expect(statuses.filter((s) => s === 401).length).toBe(5);
+  expect((await login(app, 'admin', 'pw', ip)).status).toBe(429);
+});
+
+test('TRUST_PROXY=true: rightmost X-Forwarded-For entry is the bucket; spoofed prefix ignored', async () => {
+  for (let i = 0; i < 5; i++) {
+    const spoof = { 'x-forwarded-for': `1.2.3.${i}, 10.0.2.1` };
+    expect((await login(app, 'admin', 'wrong', spoof)).status).toBe(401);
+  }
+  expect((await login(app, 'admin', 'pw', { 'x-forwarded-for': '9.9.9.9, 10.0.2.1' })).status).toBe(
+    429,
+  );
+  expect(
+    (await login(app, 'admin', 'pw', { 'x-forwarded-for': '10.0.2.1, 10.0.2.2' })).status,
+  ).toBe(204);
+});
+
+test('TRUST_PROXY=false: X-Forwarded-For is ignored (socket address used)', async () => {
+  const direct = appWith(config('', false));
+  for (let i = 0; i < 5; i++) {
+    const rotating = { 'x-forwarded-for': `10.0.3.${i}` };
+    expect((await login(direct, 'admin', 'wrong', rotating)).status).toBe(401);
+  }
+  expect((await login(direct, 'admin', 'pw', { 'x-forwarded-for': '10.0.3.99' })).status).toBe(429);
 });

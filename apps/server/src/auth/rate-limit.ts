@@ -26,6 +26,16 @@ export class LoginRateLimiter {
     return oldest === undefined ? 0 : Math.max(0, WINDOW_MS - (now - oldest));
   }
 
+  /**
+   * Atomically checks the limit and, if not blocked, records an attempt as a failure.
+   * Returns false (nothing recorded) when the IP is already blocked. Callers clear on success.
+   */
+  tryReserve(ip: string, now: number): boolean {
+    if (this.isBlocked(ip, now)) return false;
+    this.recordFailure(ip, now);
+    return true;
+  }
+
   recordFailure(ip: string, now: number): void {
     if (this.failures.size >= SWEEP_THRESHOLD) this.sweep(now);
     const list = this.recent(ip, now);

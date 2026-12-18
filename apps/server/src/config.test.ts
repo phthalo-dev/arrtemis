@@ -75,3 +75,12 @@ test('AUTH invalid value rejected; qbittorrent needs credentials', async () => {
     password: 'p',
   });
 });
+
+test('TRUST_PROXY defaults to false, accepts true/false, rejects anything else', async () => {
+  expect((await loadConfig({ AUTH: 'none' })).trustProxy).toBe(false);
+  expect((await loadConfig({ AUTH: 'none', TRUST_PROXY: '' })).trustProxy).toBe(false);
+  expect((await loadConfig({ AUTH: 'none', TRUST_PROXY: 'true' })).trustProxy).toBe(true);
+  expect((await loadConfig({ AUTH: 'none', TRUST_PROXY: 'false' })).trustProxy).toBe(false);
+  for (const v of ['1', 'yes', 'on', 'maybe'])
+    await expect(loadConfig({ AUTH: 'none', TRUST_PROXY: v })).rejects.toThrow(/TRUST_PROXY/);
+});

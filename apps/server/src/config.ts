@@ -16,6 +16,8 @@ export type ServiceConfig = ArrService | QbitService;
 export interface Config {
   port: number;
   basePath: string;
+  /** Trust the reverse proxy's X-Forwarded-For (rightmost entry) for client IPs. */
+  trustProxy: boolean;
   auth:
     | { mode: 'none' }
     | { mode: 'password'; username: string; passwordHash: string; sessionSecret: string };
@@ -70,6 +72,13 @@ function parseBasePath(raw: string | undefined): string {
   return trimmed ? `/${trimmed}` : '';
 }
 
+function parseTrustProxy(raw: string | undefined): boolean {
+  const v = nonEmpty(raw)?.toLowerCase();
+  if (v === undefined || v === 'false') return false;
+  if (v === 'true') return true;
+  throw new ConfigError(`TRUST_PROXY must be 'true' or 'false', got: ${raw?.trim()}`);
+}
+
 function parseServices(env: Env): Config['services'] {
   const services: Config['services'] = {};
   for (const name of ['radarr', 'sonarr', 'prowlarr'] as const) {
@@ -118,6 +127,7 @@ export async function loadConfig(env: Env): Promise<Config> {
   return {
     port: parsePort(env.PORT),
     basePath: parseBasePath(env.BASE_PATH),
+    trustProxy: parseTrustProxy(env.TRUST_PROXY),
     auth: await parseAuth(env),
     services: parseServices(env),
   };

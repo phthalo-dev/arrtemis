@@ -8,9 +8,15 @@ import { endSession, sessionUser, startSession } from './session.js';
 
 const MAX_FIELD_LENGTH = 1024;
 
-export function clientIp(c: Context): string {
-  const forwarded = c.req.header('x-forwarded-for')?.split(',')[0]?.trim();
-  if (forwarded) return forwarded;
+/**
+ * Client IP for rate limiting. With `trustProxy`, the rightmost X-Forwarded-For entry (the one
+ * appended by the reverse proxy; earlier entries are client-controlled). Otherwise the socket.
+ */
+export function clientIp(c: Context, trustProxy: boolean): string {
+  if (trustProxy) {
+    const forwarded = c.req.header('x-forwarded-for')?.split(',').at(-1)?.trim();
+    if (forwarded) return forwarded;
+  }
   try {
     return getConnInfo(c).remote.address ?? 'unknown';
   } catch {
@@ -44,16 +50,19 @@ export function authRoutes(): Hono<AppEnv> {
     const config = c.get('config');
     if (config.auth.mode !== 'password') return c.body(null, 204);
     const now = c.get('now');
-    const ip = clientIp(c);
-    if (limiter.isBlocked(ip, now())) {
+    const ip = clientIp(c, config.trustProxy);
+    const tooMany = () => {
       c.header('Retry-After', String(Math.ceil(limiter.retryAfterMs(ip, now()) / 1000)));
       return c.json({ error: 'too_many_attempts' }, 429);
-    }
+    };
+    if (limiter.isBlocked(ip, now())) return tooMany();
     const creds = await readCredentials(c);
     if (!creds) return c.json({ error: 'bad_request' }, 400);
 
-    // Count the attempt before the (slow) verify so concurrent guesses can't overshoot the limit.
-    limiter.recordFailure(ip, now());
+    // Check-and-reserve synchronously after the last await before verify: concurrent requests
+    // that all passed the pre-parse check can't all reach argon2. The reservation counts as a
+    // failure and is cleared on success.
+    if (!limiter.tryReserve(ip, now())) return tooMany();
     const userOk = safeEqual(creds.username, config.auth.username);
     // Always run argon2 so a wrong username costs the same as a wrong password.
     const passOk = await verify(config.auth.passwordHash, creds.password).catch(() => false);
